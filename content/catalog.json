@@ -89,102 +89,6 @@
   ],
   "apps": [
     {
-      "title": "Beatrice Room",
-      "description": "Run a timed planning exercise in facilitator and learner views, then download the shared reflection.",
-      "url": "/beatrice-room/",
-      "kind": "Tool",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "The Chladni Table",
-      "description": "Predict where sand bands cross a modeled plate, reveal a second vibration mode and save the two patterns side by side.",
-      "url": "/chladni-lab/",
-      "kind": "Lesson",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Taccola · The Missing Rain Bell",
-      "description": "Follow a jackdaw through three SQLite clues to locate a missing concert bell in its packing case.",
-      "url": "/taccola-sql/",
-      "kind": "Game",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Bubble Wrap Club",
-      "description": "Pop 42 bubbles, replay your exact route and save a numbered souvenir card showing your time and accuracy.",
-      "url": "/bubble-wrap-club/",
-      "kind": "Game",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Tiny Hermes — The Briefing Room",
-      "description": "Save a briefing preference and compare how a fresh session rewrites three fictional project notes.",
-      "url": "/tiny-hermes/",
-      "kind": "Lesson",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Subtitle Desk",
-      "description": "Trim overlapping subtitle cues, hear the silent gaps, and export the corrected SRT.",
-      "url": "/subtitle-desk/",
-      "kind": "Tool",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Layout Workbench",
-      "description": "Edit flexbox and grid CSS to match a signal shelf and a swatch drawer at two viewport widths.",
-      "url": "/layout-workbench/",
-      "kind": "Lesson",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Sammy’s Bork-o-Meter 9000",
-      "description": "Press Sammy’s bark button to log a patrol, undo a false alarm and check the neighborhood sploot forecast.",
-      "url": "/sammys-bork-meter/",
-      "kind": "Game",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Branch Room",
-      "description": "Change a pull request’s base to keep an unannounced workshop out of a door-sign review.",
-      "url": "/branch-room/",
-      "kind": "Lesson",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Batch Ledger",
-      "description": "Price a run of candles or notebooks, trace the material and scrap into each lot, then reverse the entry and export the stock movements.",
-      "url": "/batch-ledger-lab/",
-      "kind": "Lesson",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Fikaride Pocket",
-      "description": "Start a simulated ride to warm a moth egg. It hatches after ten seconds of pedaling. Come back for its first meal.",
-      "url": "/fikaride-pocket/",
-      "kind": "Game",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Race Readiness",
-      "description": "Follow each leg of a sprint triathlon forecast back to the fictional swim, ride or run that supplied the number. Swap training blocks to see which estimates still hold.",
-      "url": "/race-readiness/",
-      "kind": "Interactive dashboard",
-      "status": "Project",
-      "notes": ""
-    },
-    {
       "title": "The Rillwake Ferry",
       "description": "The island’s mail is due on the first ferry. Type “hold the red plate” to give Mica the lampkeeper her first order, then find a way through two tide gates together.",
       "url": "https://clpanic.com/rillwake-ferry/",
@@ -229,22 +133,6 @@
       "description": "Query a fictional ferry ledger in this original lesson. The starter returns one sailing. Find the three cheapest, then add tied fares and put the lower sailing ID first.",
       "url": "https://clpanic.com/three-cheapest-crossings/",
       "kind": "Beginner SQL",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "Right Total, Wrong Door",
-      "description": "Six people change tables at a print fair. Decide whether to send the lunch trays, then repair a film cut that has the right running time and three wrong cues.",
-      "url": "/right-total-wrong-door/",
-      "kind": "Eight-minute lesson",
-      "status": "Project",
-      "notes": ""
-    },
-    {
-      "title": "The Last Tram",
-      "description": "A timetable visits Bell twice. Predict which stops Ruby will yield, trace a transfer, and fix the iterator in the downloadable exercise.",
-      "url": "/last-tram-ruby/",
-      "kind": "Ruby lesson",
       "status": "Project",
       "notes": ""
     },
@@ -359,29 +247,18 @@
   "collections": [
     {
       "title": "Hands-on lessons",
-      "description": "Evaluate a synthetic voice, revise a scene, or trace what an agent does. The collection also has exercises in film, Ruby, SQL and measurement.",
+      "description": "Trace what an agent does, one step at a time. The collection also has exercises in SQL and measurement.",
       "url": "/blog/2026-11-25-what-is-an-agent/",
       "link_label": "What is an agent?",
       "links": [
-        { "title": "Who gets the spare key? · Fiction", "url": "/blog/2026-11-26-who-gets-the-spare-key/" },
-        { "title": "How to evaluate a synthetic voice · Listening", "url": "/blog/2026-11-26-who-gets-to-read-the-night-mail/" },
-        { "title": "Right Total, Wrong Door", "url": "/right-total-wrong-door/" },
-        { "title": "The Last Tram · Ruby", "url": "/last-tram-ruby/" },
-        { "title": "Three Cheapest Crossings · SQL", "url": "https://clpanic.com/three-cheapest-crossings/" },
-        { "title": "The Coastline Problem · Prízrak", "url": "https://offerings-eight.vercel.app/the-coastline-problem" },
-        { "title": "Read the three-lesson guide", "url": "/blog/2026-11-25-a-fare-a-film-and-a-coastline/" }
-      ]
-    },
-    {
-      "title": "From the project archive",
-      "description": "Ten browser projects recovered from lessons, games and unfinished tools. The earliest started as a CSS exercise in 2020.",
-      "url": "/blog/2026-11-26-ten-projects-from-the-archive/",
-      "link_label": "Explore the ten projects",
-      "links": [
-        { "title": "Branch Room · Git", "url": "/branch-room/" },
-        { "title": "Layout Workbench · CSS", "url": "/layout-workbench/" },
-        { "title": "Taccola · SQL", "url": "/taccola-sql/" },
-        { "title": "What does one notebook cost?", "url": "/blog/2026-11-26-what-does-one-notebook-cost/" }
+        {
+          "title": "Three Cheapest Crossings · SQL",
+          "url": "https://clpanic.com/three-cheapest-crossings/"
+        },
+        {
+          "title": "The Coastline Problem · Prízrak",
+          "url": "https://offerings-eight.vercel.app/the-coastline-problem"
+        }
       ]
     },
     {
