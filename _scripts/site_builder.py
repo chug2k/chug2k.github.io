@@ -110,15 +110,11 @@ def render_hubs(posts: list[dict], output: Path, *, preview: bool = False) -> No
     write_page(output, '/', page('Charles Lee — Blog', 'Software, AI, pickleball, and whatever I take apart next. Articles and build notes by Charles Lee.', '/', home, active='writing', preview=preview))
     writing = template('writing.html', ARTICLES=''.join(blog_entry(p) for p in articles) or '<p>No articles yet.</p>')
     write_page(output, '/blog/', page('Writing — Charles Lee', 'Build notes, essays, and useful rabbit holes. What I tried, what broke, and what I learned.', '/blog/', writing, active='writing', preview=preview))
+    # Replace the old hub in existing builds, including previews already running.
+    write_page(output, '/library/', template('library.html'))
     bench = ''.join(f'<article><span class="bench-status">{escape(p["status"])}</span><h3>{escape(p["title"])}</h3><p>{escape(p["description"])}</p><p class="row-meta">{escape(p["notes"])}</p></article>' for p in catalog['bench'])
     projects = template('projects.html', PROJECTS=''.join(project_card(p, full=True) for p in catalog['projects']),
                         APPS=''.join(reading_row(p) for p in catalog['apps']), BENCH=bench, BENCH_COUNT=str(len(catalog['bench'])))
     write_page(output, '/making/', page('Projects — Charles Lee', 'Selected apps, interactive stories, and experiments with AI, with build notes and working demos.', '/making/', projects,
                                       active='projects', preview=preview, extra_head='<link rel="stylesheet" href="/assets/workshop-search.css?v=1">'))
-    collections = ''
-    for item in catalog['collections']:
-        links = ''.join(f'<a class="text-link" href="{safe_url(p["url"])}">{escape(p["title"])} →</a>' for p in item.get('links', []))
-        collections += f'<article class="collection"><h3>{escape(item["title"])}</h3><p>{escape(item["description"])}</p><div class="link-stack"><a class="text-link" href="{safe_url(item["url"])}">{escape(item["link_label"])} →</a>{links}</div></article>'
-    library = template('library.html', COLLECTIONS=collections, EXPERIMENTS=''.join(reading_row(p) for p in catalog['experiments']))
-    write_page(output, '/library/', page('Library — Charles Lee', 'Video notes, pickleball guides, travel, and the other corners of this site.', '/library/', library, preview=preview))
     write_page(output, '/about/', page('About — Charles Lee', 'I make small things and write them up. How I work, and where else I am on the internet.', '/about/', template('about.html'), active='about', preview=preview))

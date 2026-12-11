@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static blog, homepage, project catalog, library, and About page.
+"""Build the static blog, homepage, project catalog, and About page.
 
 Use new-post.sh to create a draft; serve.py to preview it without writing published
 HTML; then set draft: false and run this script to build. Python stdlib + Node.js.
@@ -145,7 +145,7 @@ def main(output: Path = ROOT, include_drafts: bool = False) -> int:
                     '<header class="page-heading"><h1>Transmission interrupted.</h1><p>This post isn’t currently published.</p><a href="/blog/">Back to writing →</a></header>',
                     active="writing", extra_head='<meta name="robots" content="noindex,nofollow">'))
 
-    print(f"Rendered {len(posts)} post(s), homepage, writing, projects, library, and about" + (" (preview)" if include_drafts else ""))
+    print(f"Rendered {len(posts)} post(s), homepage, writing, projects, and about" + (" (preview)" if include_drafts else ""))
     return 0
 
 

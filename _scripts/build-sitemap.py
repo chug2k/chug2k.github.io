@@ -19,17 +19,12 @@ STATIC = [
     ("/blog/", "weekly", "0.9"),
     ("/making/", "monthly", "0.8"),
     ("/about/", "monthly", "0.6"),
-    ("/library/", "monthly", "0.7"),
     ("/v/", "weekly", "0.8"),
     ("/unhurried-guide/", "monthly", "0.7"),
-    ("/japan-2025/", "yearly", "0.6"),
-    ("/earth/", "yearly", "0.6"),
-    ("/verdict-cl-v-kj/", "yearly", "0.6"),
     ("/lottie-vs-remotion/", "monthly", "0.6"),
     ("/youtube-music-3mb/", "monthly", "0.6"),
     ("/paddle-buying-guide-2026/", "monthly", "0.7"),
     ("/user-guide/", "monthly", "0.6"),
-    ("/ocud3/", "monthly", "0.5"),
 ]
 
 def esc(s: str) -> str:

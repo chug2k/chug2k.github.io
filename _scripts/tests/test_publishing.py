@@ -107,6 +107,20 @@ class PublishingTests(unittest.TestCase):
         self.assertIn("Article 01", archive)
         self.assertNotIn("More articles", home)
 
+    def test_rebuild_replaces_retired_library_with_archive_redirect(self):
+        old_page = self.output / "library/index.html"
+        old_page.parent.mkdir(parents=True)
+        for preview in (False, True):
+            with self.subTest(preview=preview):
+                old_page.write_text("<h1>The library</h1>")
+                blog.main(self.output, include_drafts=preview)
+                tags = RenderedContent(old_page.read_text()).tags
+                self.assertIn(("meta", {"http-equiv": "refresh", "content": "0; url=/blog/"}), tags)
+                self.assertIn(("a", {"href": "/blog/"}), tags)
+                self.assertIn(("meta", {"name": "robots", "content": "noindex,follow"}), tags)
+                home = (self.output / "index.html").read_text()
+                self.assertNotIn('href="/library/"', home)
+
     def test_posts_and_standalone_articles_share_one_chronology(self):
         self.post("2026-06-18-middle", "June notebook entry")
         self.post("2026-06-01-older", "Older notebook entry")
