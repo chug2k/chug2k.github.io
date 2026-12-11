@@ -121,4 +121,4 @@ def render_hubs(posts: list[dict], output: Path, *, preview: bool = False) -> No
         collections += f'<article class="collection"><h3>{escape(item["title"])}</h3><p>{escape(item["description"])}</p><div class="link-stack"><a class="text-link" href="{safe_url(item["url"])}">{escape(item["link_label"])} →</a>{links}</div></article>'
     library = template('library.html', COLLECTIONS=collections, EXPERIMENTS=''.join(reading_row(p) for p in catalog['experiments']))
     write_page(output, '/library/', page('Library — Charles Lee', 'Video notes, pickleball guides, travel, and the other corners of this site.', '/library/', library, preview=preview))
-    write_page(output, '/about/', page('About — Charles Lee', 'I make small things and write them up. A few places to start, and how I work.', '/about/', template('about.html'), active='about', preview=preview))
+    write_page(output, '/about/', page('About — Charles Lee', 'I make small things and write them up. How I work, and where else I am on the internet.', '/about/', template('about.html'), active='about', preview=preview))

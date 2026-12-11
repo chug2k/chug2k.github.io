@@ -211,6 +211,18 @@ summary span { display: block; font-family: var(--sans); font-size: .75rem; font
 .photo-caption, .about-outtake figcaption { color: var(--muted); font-size: .75rem; margin-top: var(--space-md); }
 .about-outtake { margin: var(--space-3xl) auto 0; max-width: 800px; }
 .about-outtake figcaption { text-align: center; }
+.elsewhere .section-heading p { max-width: 62ch; }
+.elsewhere-group { font: 700 .7rem/1.2 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: var(--space-2xl) 0 0; padding-bottom: var(--space-sm); border-bottom: var(--border); }
+.elsewhere-list .row-meta strong { color: var(--ink); }
+.elsewhere-list h4 { font: 700 1.25rem/1.2 var(--font-display); letter-spacing: -.02em; text-wrap: balance; margin: 0 0 var(--space-xs); }
+.elsewhere-list h4 a { text-decoration: none; }
+.elsewhere-list h4 a:hover { text-decoration: underline; }
+.takeaways { max-width: 65ch; margin: var(--space-sm) 0 0; padding-left: 1.15rem; font-size: .9rem; }
+.takeaways li + li { margin-top: .3rem; }
+.takeaways li::marker { color: var(--accent); }
+.elsewhere-list .look { margin-top: var(--space-md); font-size: .8rem; }
+.look strong { color: var(--ink); }
+.look-stars { color: var(--accent); letter-spacing: .08em; margin-right: .35rem; white-space: nowrap; }
 
 /* Retain the existing standalone 404 page's small shared layout. */
 .wrap { width: min(760px, 100% - 40px); margin: var(--space-2xl) auto; }
