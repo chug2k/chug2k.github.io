@@ -102,6 +102,7 @@ module.exports = async function verifyLesson({ root, base, model, context }) {
     const preview = q.frameLocator("#previewFrame");
     assert.equal(await preview.locator(".standfirst").innerText(), sentence);
     await preview.getByText("A second paragraph belongs here.", { exact: true }).waitFor();
+    assert.equal(await preview.locator(".machine").evaluate((el) => getComputedStyle(el).display), "grid");
     await preview.getByRole("button", { name: /Advance 1 day/i }).first().click();
     await preview.locator("#toy-swept").filter({ hasText: /^40$/ }).waitFor({ timeout: 12000 });
     assert.equal(live.writes, 0);
@@ -116,7 +117,7 @@ module.exports = async function verifyLesson({ root, base, model, context }) {
     await published.goto(base + publicPath);
     assert.equal(await published.locator(".standfirst").innerText(), sentence + " Twice.");
     assert.equal(await published.locator("[contenteditable=true]").count(), 0);
-    assert.equal(await published.locator("section.reveal").count(), 13);
+    assert.equal(await published.locator("section.reveal").count(), 4);
     assert.equal(await published.locator("p").filter({ hasText: "A second paragraph belongs here." }).count(), 1);
     assert.deepEqual(errors, []);
   } finally {

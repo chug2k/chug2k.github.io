@@ -2,7 +2,7 @@
 // JSON bridge for Python. Packages are already included in the committed bundle.
 import { articleTemplate, renderMarkdown, renderExcerpt, renderPost } from "../assets/markdown.mjs";
 import { readFile } from "node:fs/promises";
-import { lessonSlug, renderLesson, templateUrl } from "../assets/lesson-copy.mjs";
+import { lessonSlug, lessonStylesheet, renderLesson, templateUrl } from "../assets/lesson-copy.mjs";
 let input = "";
 for await (const chunk of process.stdin) input += chunk;
 const request = JSON.parse(input);
@@ -14,7 +14,7 @@ const render = async value => {
     case "post":
       if (value.post.slug === lessonSlug) {
         const template = await readFile(new URL(".." + templateUrl, import.meta.url), "utf8");
-        return renderLesson(template, value.post);
+        return { content: await renderLesson(template, value.post, { fragment: true }), stylesheet: lessonStylesheet };
       }
       return renderPost(value.post);
     default: throw new Error(`Unknown render mode: ${value.mode}`);

@@ -122,17 +122,14 @@ def main(output: Path = ROOT, include_drafts: bool = False) -> int:
     # Validate the catalog before producing any article files.
     render_hubs(posts, output, preview=include_drafts)
     for post in posts:
+        content = post["article_html"]
+        extra_head = (f'<meta property="article:published_time" content="{post["date"]}">'
+                      f'<meta name="article-source-sha256" content="{post["source_sha256"]}">')
         if post["slug"] == AGENT_LESSON:
-            markup = post["article_html"]
-            if include_drafts:
-                markup = markup.replace("</head>", '<meta name="robots" content="noindex,nofollow"></head>', 1)
-            write_page(output, post["url"], markup)
-            continue
-        markup = page(post["title"] + " — Charles Lee", post["description"], post["url"],
-                      post["article_html"], active="writing", article=True,
-                      extra_head=(f'<meta property="article:published_time" content="{post["date"]}">'
-                                  f'<meta name="article-source-sha256" content="{post["source_sha256"]}">'),
-                      preview=include_drafts)
+            extra_head += f'<link rel="stylesheet" href="{escape(content["stylesheet"])}">'
+            content = content["content"]
+        markup = page(post["title"] + " — Charles Lee", post["description"], post["url"], content,
+                      active="writing", article=True, extra_head=extra_head, preview=include_drafts)
         write_page(output, post["url"], markup)
 
     # A previously published post switched to draft must stop serving its old body.

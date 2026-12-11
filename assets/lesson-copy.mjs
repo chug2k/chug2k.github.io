@@ -3,6 +3,7 @@ import { renderMarkdown, renderInline } from "./markdown.mjs?v=lesson-inline-1";
 export const lessonSlug = "2026-11-25-what-is-an-agent";
 export const lessonPath = "blog/posts/" + lessonSlug + ".md";
 export const templateUrl = "/assets/lessons/what-is-an-agent.template.txt";
+export const lessonStylesheet = "/assets/lessons/what-is-an-agent.css?v=174aaffa";
 const marker = /^<!-- passage: ([a-z0-9-]+) -->[ \t]*\r?$/gm;
 const slot = /<!--copy:([a-z0-9-]+):(flow|inline):([0-9a-f]{20})-->([\s\S]*?)<!--\/copy-->/g;
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({
@@ -33,7 +34,7 @@ async function fingerprint(text) {
 
 // Only the trusted template supplies markup for the interactive exercises.
 // Authored prose is rendered by the same HTML-escaping Markdown engine as other posts.
-export async function renderLesson(template, post, { editing = false } = {}) {
+export async function renderLesson(template, post, { editing = false, fragment = false } = {}) {
   const passages = readPassages(post.body);
   const slots = [...template.matchAll(slot)];
   const keys = new Set(slots.map((m) => m[1]));
@@ -49,8 +50,23 @@ export async function renderLesson(template, post, { editing = false } = {}) {
     const tag = kind === "flow" ? "div" : "span";
     return `<${tag} data-passage="${key}" data-kind="${kind}">${markup}</${tag}>`;
   }));
-  const metadata = { TITLE: post.title, DESCRIPTION: post.description, REVISION: post.source_sha256 || "" };
+  const date = post.date || lessonSlug.slice(0, 10);
+  const displayDate = new Intl.DateTimeFormat("en-US", {
+    year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+  }).format(new Date(date + "T12:00:00Z"));
   let index = 0;
-  return template.replace(/\{\{LESSON_(TITLE|DESCRIPTION|REVISION)\}\}/g, (_, key) => escape(metadata[key]))
-    .replace(slot, () => contents[index++]);
+  const article = template.replace(/\{\{LESSON_(DATE|DISPLAY_DATE)\}\}/g,
+    (_, key) => escape(key === "DATE" ? date : displayDate)).replace(slot, () => contents[index++]);
+  if (fragment) return article;
+
+  // The Writing Room renders the same article in a standalone preview frame.
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escape(post.title)}</title>
+<meta name="description" content="${escape(post.description)}">
+<meta name="article-source-sha256" content="${escape(post.source_sha256 || "")}">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="${lessonStylesheet}">
+</head><body><div class="site-shell"><main>${article}</main></div></body></html>`;
 }

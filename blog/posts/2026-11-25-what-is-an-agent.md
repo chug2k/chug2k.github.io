@@ -15,7 +15,7 @@ What is an agent?
 Most people can't tell an "agent" apart from a clever request to a chatbot. The line is real, and it's not about how many steps something takes. It's about who's holding the steering wheel — and whether anyone's even in the car.
 
 <!-- passage: judgment-01 -->
-Tasks and agents
+Tasks, tools and judgment
 
 <!-- passage: judgment-02 -->
 "Summarize this" is not an agent.
@@ -57,10 +57,10 @@ A clock ticks. A webhook fires. A condition changes. It wakes up, looks at the w
 That third row is the leap. The thing that makes it feel like an agent isn't the loop — it's that no human typed a prompt to start it. It has a job, and it shows up to do it.
 
 <!-- passage: vending-01 -->
-Vending machine
+The vending machine
 
 <!-- passage: vending-02 -->
-The same machine, three ways.
+The vending machine
 
 <!-- passage: vending-03 -->
 A vending machine is the cleanest picture of the whole spectrum, because you can watch the wheel change hands. Climb the levels. At each one, notice how much **you** do versus how much the **machine** does — and who decides to start.
@@ -72,7 +72,7 @@ Watch the three vending machines in 22 seconds
 First you put in a coin and choose cola. Next you put in a coin and the clock helps the machine choose coffee. Finally the machine watches on its own. It sends water when the day gets warm and waits when the glass is still half full.
 
 <!-- passage: senses-01 -->
-Sensors
+What the machine can sense
 
 <!-- passage: senses-02 -->
 An agent is only as smart as its senses.
@@ -129,10 +129,10 @@ This generalizes, and it's the half of agent-building everyone underestimates. T
 So before you ask what should the agent do, ask **what does it need to see**. Half the work of a useful agent lives in that question, and most failed agent demos fail there — not in the reasoning, in the perception.
 
 <!-- passage: field-notes-01 -->
-Chatbot or agent?
+The Reddit quiz
 
 <!-- passage: field-notes-02 -->
-People genuinely can't tell.
+The Reddit quiz
 
 <!-- passage: field-notes-03 -->
 Ask a room full of enthusiastic users what they do with AI agents and almost everyone answers with chatbot use cases — brilliantly used, but chatbots. It's not a dumb mistake. The line is subtle, and people keep catching themselves mid-sentence. Three real ones, lightly edited:
@@ -210,7 +210,7 @@ What an agent remembers
 A new human hire is dumb in week one and sharp by month three. An agent is exactly as sharp every time it wakes up — it doesn't learn your accounts unless you build memory in. So it's less "hiring someone" and more **"hiring someone with great instincts and total amnesia, who re-reads the same onboarding doc every morning."** Which tells you something load-bearing: the onboarding doc — the prompt, the examples, the guardrails — is the employee. With a person that doc decays in relevance as they learn. With an agent, it's the whole job.
 
 <!-- passage: account-manager-01 -->
-Managing accounts
+What an account manager watches
 
 <!-- passage: account-manager-02 -->
 Let's hire an Account Manager.
@@ -465,7 +465,7 @@ recent\_signals\[\]
 An account doesn't have a LinkedIn. People do. The moment people are first-class, both "schedule catch-ups" and "watch for job moves" fall out for free — they're the same move, the agent maintaining a relationship graph instead of an account row.
 
 <!-- passage: fixtures-01 -->
-Building a simulation
+Inside the simulation
 
 <!-- passage: fixtures-02 -->
 Everything fake, everything inspectable.
@@ -501,16 +501,16 @@ Limits of the simulation
 Real fund-subscription account management is high-stakes, compliance-heavy, LP/GP relationship work. Frame this explicitly as a **toy that teaches the agent pattern** — not a thing you'd point at real clients. That framing is free and it keeps the whole thing clean.
 
 <!-- passage: simulation-01 -->
-Account manager simulation
+Run an account manager
 
 <!-- passage: simulation-02 -->
-Press "advance one day." Watch it stay quiet.
+Run an account manager
 
 <!-- passage: simulation-03 -->
-Below is exactly the toy described above, simulated in your browser. Forty accounts, a stubbed people-feed, a fake clock. The "AM" is just deterministic judgment standing in for an LLM — but the pattern is real: it wakes up, looks at everything, decides whether anything deserves attention today, and either acts (within its authority), escalates to you, or — most days — does nothing.
+Give the account manager forty fictional accounts and advance the clock. Each day it checks renewals, account health and changes to the people on each account. Sometimes it sends a message. Sometimes it asks you to sign off. Most days it does neither.
 
 <!-- passage: simulation-04 -->
-Hold "Run 30 days" and watch the action log fill slowly. That gap between how often it works and how rarely it acts is the entire point.
+Select “Run 30 days” to watch a month go by. The counters show how many times it checked an account and how often it acted.
 
 <!-- passage: simulation-05 -->
 Reading the action log
@@ -519,10 +519,10 @@ Reading the action log
 Run 30 days. Notice: 1,200 account-checks, maybe 8 actions, maybe 2 escalations. That gap — between how often it woke up and how rarely it acted — is the entire difference between an agent and a chatbot, made visible. A chatbot does 100% of the work it's asked. An agent decides how much work even needs doing. That's the "oh, that's where this goes" beat.
 
 <!-- passage: builder-01 -->
-Agent builder
+Wire an agent
 
 <!-- passage: builder-02 -->
-Same brain. Your wiring.
+Wire an agent
 
 <!-- passage: builder-03 -->
 The toy above showed what a wired-up AM agent does. This shows you what the wiring is. Click an empty slot, pick something from the palette. Wires draw themselves. Hit **Run a tick** and watch a real event flow through the graph you built.

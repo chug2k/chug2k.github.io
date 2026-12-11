@@ -288,7 +288,15 @@ Some **bold**, *italic*, ~~struck~~, and [a link](https://example.org/?a=1&b=2).
         self.assertIn('id="toy-advance"', article)
         self.assertIn('href="/admin/?edit=what-is-an-agent"', article)
         self.assertNotIn("data-passage=", article)
-        self.assertEqual(article.count('<section class="reveal"'), 13)
+        self.assertEqual(article.count('<section class="reveal"'), 4)
+        self.assertIn('class="site-header"', article)
+        self.assertIn('class="site-footer"', article)
+        self.assertIn('href="/assets/site.css"', article)
+        self.assertIn('class="lesson-contents"', article)
+        for section in ("vending", "field-notes", "account-simulation", "agent-builder"):
+            self.assertIn(f'href="#{section}"', article)
+            self.assertIn(f'<section class="reveal" id="{section}"', article)
+        self.assertNotIn("what-is-an-agent.css", (self.output / "index.html").read_text())
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         self.assertIn(f'name="article-source-sha256" content="{digest}"', article)
 

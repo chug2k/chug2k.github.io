@@ -64,7 +64,7 @@ function markdownOf(node, flow) {
 
 export async function lessonMarkup(draft, editing = false) {
   return renderLesson(await template(), {
-    body: draft.markdown, title: draft.title, description: draft.dek,
+    body: draft.markdown, title: draft.title, description: draft.dek, date: draft.date,
   }, { editing });
 }
 
@@ -93,7 +93,7 @@ export async function prepareLesson(draft, onChange) {
     frame.onload = () => {
       const page = frame.contentDocument;
       if (!page?.querySelector("[data-passage]")) return;
-      const sections = [...page.querySelectorAll("header.masthead, section.reveal, body > footer")];
+      const sections = [...page.querySelectorAll("header.masthead, section.reveal, .agent-lesson .lesson-nav")];
       const heading = (section, index) => section.querySelector("h2")?.textContent.trim() ||
         (index === 0 ? "Opening" : "Closing");
       navigation.replaceChildren(...sections.map((section, i) => new Option(heading(section, i), String(i))));
