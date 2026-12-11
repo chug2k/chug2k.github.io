@@ -7,7 +7,7 @@
     <nav class="lesson-contents" aria-labelledby="lesson-contents-title">
       <p id="lesson-contents-title"><!--copy:opening-01:inline:437aea62a5bd6ad4762e-->Contents<!--/copy--></p>
       <ol>
-        <li><a href="#vending"><!--copy:vending-01:inline:735bd7ffc7d60e4d69b3-->The vending machine<!--/copy--></a></li>
+        <li><a href="#vending"><!--copy:vending-01:inline:bcf5a9953e3b6b2b20e3-->Vending and driving<!--/copy--></a></li>
         <li><a href="#field-notes"><!--copy:field-notes-01:inline:a40d776ccb01c863f04b-->The Reddit quiz<!--/copy--></a></li>
         <li><a href="#account-simulation"><!--copy:simulation-01:inline:894dbe1ff6efeeae5482-->Run an account manager<!--/copy--></a></li>
         <li><a href="#agent-builder"><!--copy:builder-01:inline:c10f264071a10705c03b-->Wire an agent<!--/copy--></a></li>
@@ -17,60 +17,111 @@
 
   <section class="reveal" id="vending" aria-labelledby="vending-title">
     <div class="prose">
-      <h2 id="vending-title"><!--copy:vending-02:inline:735bd7ffc7d60e4d69b3-->The vending machine<!--/copy--></h2>
+      <h2 id="vending-title"><!--copy:vending-02:inline:b38426370517b70b347c-->Vending machines and self-driving cars<!--/copy--></h2>
       <!--copy:judgment-03:flow:99b9ba4e69e95c486f62--><p>Ask a chatbot to summarize an email thread and it reads, writes, done. One call. No decisions, no tools, nobody to manage. That's a <strong>task</strong>. It's useful — most of what we do with these models is tasks — but it's a vending machine. Coin in, snack out.</p><!--/copy-->
-      <!--copy:vending-03:flow:92ef3ef62d84487e580a--><p>A vending machine is the cleanest picture of the whole spectrum, because you can watch the wheel change hands. Climb the levels. At each one, notice how much <strong>you</strong> do versus how much the <strong>machine</strong> does — and who decides to start.</p><!--/copy-->
+      <!--copy:vending-03:flow:ff72c1a853e0c72e4d9d--><p>At the vending machine, start by putting in a coin and picking a drink. In the car, you have one errand across six levels of automation. Go get ice cream. Try both and watch who starts the work, who makes the decisions, and who has to take over.</p><!--/copy-->
     </div>
 
-    <div class="lesson-widget">
-      <div class="vend-wrap">
-        <div class="vend-levels" id="vlevels">
-          <button type="button" class="vlevel active" data-lvl="1" aria-pressed="true"><b>Level 1 · Task</b><span>you do everything</span></button>
-          <button type="button" class="vlevel" data-lvl="2" aria-pressed="false" disabled><b>Level 2 · Assisted</b><span class="lock">🔒 beat level 1</span></button>
-          <button type="button" class="vlevel" data-lvl="3" aria-pressed="false" disabled><b>Level 3 · Agent</b><span class="lock">🔒 beat level 2</span></button>
-        </div>
+    <div class="autonomy-switch" aria-label="Choose an example">
+      <a id="vend-tab" href="#vending-machine">Vending machine</a>
+      <a id="drive-tab" href="#driving">Driving simulator</a>
+    </div>
 
-        <div class="machine">
-          <span class="machine-brand">VEND·O·MAT</span>
-
-          <div class="glass">
-            <div class="drinks" id="drinks"><!-- injected --></div>
+    <div class="autonomy-panel" id="vending-machine" aria-labelledby="vend-tab">
+      <div class="lesson-widget">
+        <div class="vend-wrap">
+          <div class="vend-levels" id="vlevels">
+            <button type="button" class="vlevel active" data-lvl="1" aria-pressed="true"><b>Level 1 · Task</b><span>you do everything</span></button>
+            <button type="button" class="vlevel" data-lvl="2" aria-pressed="false" disabled><b>Level 2 · Assisted</b><span class="lock">🔒 beat level 1</span></button>
+            <button type="button" class="vlevel" data-lvl="3" aria-pressed="false" disabled><b>Level 3 · Agent</b><span class="lock">🔒 beat level 2</span></button>
           </div>
 
-          <div class="panel">
-            <div class="display" id="display">
-              <div class="lcd-clock">
-                <span class="time" id="lcdtime">--:--</span>
-                <span class="state"><span class="s-dot" id="sdot"></span><span id="sstate">READY</span></span>
-              </div>
-              <div class="lcd-body" role="status">
-                <div class="lcd-obs" id="lcdobs"></div>
-                <div class="lcd-act" id="lcdact">Insert coin to begin.<span class="blink">_</span></div>
-              </div>
+          <div class="machine">
+            <span class="machine-brand">VEND·O·MAT</span>
+
+            <div class="glass">
+              <div class="drinks" id="drinks"><!-- injected --></div>
             </div>
-            <div class="coin-slot">
-              <button class="coin-btn" id="coinbtn">INSERT<br>COIN</button>
-              <div class="coin-label" id="coinlabel">you start it</div>
+
+            <div class="panel">
+              <div class="display" id="display">
+                <div class="lcd-clock">
+                  <span class="time" id="lcdtime">--:--</span>
+                  <span class="state"><span class="s-dot" id="sdot"></span><span id="sstate">READY</span></span>
+                </div>
+                <div class="lcd-body" role="status">
+                  <div class="lcd-obs" id="lcdobs"></div>
+                  <div class="lcd-act" id="lcdact">Insert coin to begin.<span class="blink">_</span></div>
+                </div>
+              </div>
+              <div class="coin-slot">
+                <button class="coin-btn" id="coinbtn">INSERT<br>COIN</button>
+                <div class="coin-label" id="coinlabel">you start it</div>
+              </div>
+              <div class="tray" id="tray"><span class="tray-label">collect drink below</span></div>
             </div>
-            <div class="tray" id="tray"><span class="tray-label">collect drink below</span></div>
+          </div>
+
+          <div class="vend-note" id="vendnote">
+            <b>Level 1 — the Task.</b> Insert the coin, pick your drink, collect it. You made every decision. This is "summarize this email": a vending machine — useful, dumb, entirely yours to drive. <span class="who">— like u/Philobus pasting in a message and getting text back. He sends it himself.</span>
           </div>
         </div>
+      </div>
 
-        <div class="vend-note" id="vendnote">
-          <b>Level 1 — the Task.</b> Insert the coin, pick your drink, collect it. You made every decision. This is "summarize this email": a vending machine — useful, dumb, entirely yours to drive. <span class="who">— like u/Philobus pasting in a message and getting text back. He sends it himself.</span>
+      <details class="vending-film" id="vending-film">
+        <summary><!--copy:vending-04:inline:4ef748f3665d55cbb674-->Watch the three vending machines in 22 seconds<!--/copy--></summary>
+        <video controls playsinline preload="none" width="1280" height="960" aria-label="Who starts the vending machine and who chooses the drink?" poster="/lesson-films/vending-machine/poster.webp">
+          <source src="/lesson-films/vending-machine/film.mp4" type="video/mp4">
+          <track kind="captions" srclang="en" label="English" src="/lesson-films/vending-machine/captions.vtt">
+          <a href="/lesson-films/vending-machine/film.mp4">Download the vending-machine animation.</a>
+        </video>
+        <!--copy:vending-05:flow:bf0a594db6e4a6bc01e9--><p>First you put in a coin and choose cola. Next you put in a coin and the clock helps the machine choose coffee. Finally the machine watches on its own. It sends water when the day gets warm and waits when the glass is still half full.</p><!--/copy-->
+      </details>
+    </div>
+
+    <div class="autonomy-panel" id="driving" aria-labelledby="drive-tab">
+      <div class="driving-game">
+        <div class="drive-levels" role="group" aria-label="Driving automation level">
+          <button type="button" data-level="0" aria-pressed="true"><span>0</span> Manual</button>
+          <button type="button" data-level="1" aria-pressed="false"><span>1</span> Assist</button>
+          <button type="button" data-level="2" aria-pressed="false"><span>2</span> Partial</button>
+          <button type="button" data-level="3" aria-pressed="false"><span>3</span> Conditional</button>
+          <button type="button" data-level="4" aria-pressed="false"><span>4</span> High</button>
+          <button type="button" data-level="5" aria-pressed="false"><span>5</span> Full</button>
+        </div>
+        <div class="drive-instrument">
+          <div class="drive-status">
+            <strong id="drive-status" role="status">Parked</strong>
+            <div class="drive-meter"><progress id="drive-progress" max="100" value="0" aria-label="Trip progress"></progress><span id="drive-percent" aria-hidden="true">0%</span></div>
+          </div>
+          <div class="drive-road" tabindex="0" aria-label="Two-lane road. Use up and down to steer when you have the wheel." aria-describedby="drive-message">
+            <div class="drive-verge" aria-hidden="true"></div>
+            <div class="drive-asphalt" aria-hidden="true">
+              <img class="drive-car" data-lane="0" src="/assets/lessons/driving-hatchback.webp" alt="" width="252" height="126" loading="lazy">
+              <div class="drive-hazards"></div>
+            </div>
+            <div class="drive-verge bottom" aria-hidden="true"></div>
+          </div>
+          <div class="drive-console">
+            <p id="drive-message" aria-live="polite">Get the ice cream. You work the pedals and steer around obstacles.</p>
+            <div class="drive-actions"></div>
+            <div class="drive-pad" hidden>
+              <div class="drive-pad-group" id="drive-steering">
+                <span>Steering <b>You</b></span>
+                <button type="button" id="drive-up" aria-label="Steer to the upper lane">↑</button>
+                <button type="button" id="drive-down" aria-label="Steer to the lower lane">↓</button>
+              </div>
+              <div class="drive-pad-group" id="drive-pedals">
+                <span>Pedals <b>You</b></span>
+                <button type="button" id="drive-brake">Brake</button>
+                <button type="button" id="drive-gas">Gas</button>
+              </div>
+            </div>
+            <noscript>Enable JavaScript to drive the six levels.</noscript>
+          </div>
         </div>
       </div>
     </div>
-
-    <details class="vending-film" id="vending-film">
-      <summary><!--copy:vending-04:inline:4ef748f3665d55cbb674-->Watch the three vending machines in 22 seconds<!--/copy--></summary>
-      <video controls playsinline preload="none" width="1280" height="960" aria-label="Who starts the vending machine and who chooses the drink?" poster="/lesson-films/vending-machine/poster.webp">
-        <source src="/lesson-films/vending-machine/film.mp4" type="video/mp4">
-        <track kind="captions" srclang="en" label="English" src="/lesson-films/vending-machine/captions.vtt">
-        <a href="/lesson-films/vending-machine/film.mp4">Download the vending-machine animation.</a>
-      </video>
-      <!--copy:vending-05:flow:bf0a594db6e4a6bc01e9--><p>First you put in a coin and choose cola. Next you put in a coin and the clock helps the machine choose coffee. Finally the machine watches on its own. It sends water when the day gets warm and waits when the glass is still half full.</p><!--/copy-->
-    </details>
 
     <details class="lesson-note" id="judgment">
       <summary><!--copy:judgment-01:inline:786da8d93f15b7bf0753-->Tasks, tools and judgment<!--/copy--></summary>
@@ -1845,4 +1896,404 @@
     renderAllSlots();
     updateHint();
   })();
+</script>
+
+<script>
+(() => {
+  const selector = document.querySelector('.agent-lesson .autonomy-switch');
+  const game = document.querySelector('.agent-lesson .driving-game');
+  if (!selector || !game) return;
+
+  const tabs = [...selector.querySelectorAll('a')];
+  const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
+  const road = game.querySelector('.drive-road');
+  const car = game.querySelector('.drive-car');
+  const scenery = game.querySelector('.drive-hazards');
+  const status = game.querySelector('#drive-status');
+  const meter = game.querySelector('progress');
+  const percent = game.querySelector('#drive-percent');
+  const message = game.querySelector('#drive-message');
+  const actions = game.querySelector('.drive-actions');
+  const pad = game.querySelector('.drive-pad');
+  const steering = game.querySelector('#drive-steering');
+  const pedals = game.querySelector('#drive-pedals');
+  const levels = [...game.querySelectorAll('[data-level]')];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // The original ice-cream trip has six lessons: pedals, steering, attention,
+  // handoff, destination and outcome. Every level can be played directly.
+  const trips = [
+    { intro: 'Get the ice cream. Tap Gas to build speed, brake to stop and change lanes around the roadworks. The whole trip is yours.',
+      success: 'You got the ice cream. Every tap of the gas and every lane change needed your attention.',
+      crash: 'You hit the obstacle. With manual controls, both the speed and the steering are yours.' },
+    { intro: 'Cruise control takes the pedals. You still have to steer around everything in your lane.',
+      success: 'Cruise control held the speed. Like autocomplete, it handled one part of the work. You still chose where to steer.',
+      crash: 'Cruise control did exactly what you asked. It held its speed all the way to the obstacle.' },
+    { intro: 'The car steers and sets its speed. Hold Eyes on road to supervise. Try letting go for a moment.',
+      success: 'The car handled the routine driving. You watched the entire trip, much like reviewing a chatbot’s draft before you send it.',
+      crash: 'While you looked away, a truck came into your lane. The system still depended on you to watch its work.' },
+    { intro: 'The car drives until it meets something it cannot handle. When it calls for you, take the wheel and steer around the hazard.',
+      success: 'You handled the deer and handed the wheel back. An agent can ask for help in much the same way.',
+      crash: 'You took the wheel but stayed in the path of the deer. A good handoff needs time to understand the problem and act.' },
+    { intro: 'Choose an ice cream shop. Within this service area the car can run the errand without handing the wheel back.',
+      success: 'You chose the destination. Within its service area, the car ran the whole errand. A managed agent can work the same way inside the permissions you give it.' },
+    { intro: 'Imagine the whole errand is in reach. Ask for ice cream and the car can collect it while you stay here.',
+      success: 'The ice cream came to you. You specified an outcome and left the entire errand to the machine.' },
+  ];
+  const shops = ['Scoops', 'Sundae’s', 'Frost'];
+  const plans = [
+    [[8, 0], [25, 1], [42, 0]],
+    [[8, 0], [24, 1], [40, 0, '🛻']],
+    [[10, 0], [26, 1], [42, 0, '🛻'], [58, 1]],
+    [[12, 1]], [[8, 0], [22, 1, '🛻'], [36, 0]], [],
+  ];
+  const carX = 14;
+  let hitRange = 4;
+  new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (width) hitRange = 100 * (car.offsetWidth * .34 + 9) / width;
+  }).observe(road);
+  let level = 0, phase = 'ready', lane = 0, speed = 0, distance = 0;
+  let obstacles = [], nextObstacle = 0, frame = 0, previousTime;
+  let watching = false, unattended = 0, surpriseTruck = false;
+  let handoff = false, countdown = 0, deliveryTime = 0, destination = '';
+  let supervisingButton;
+
+  function button(label, activate) {
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.textContent = label;
+    control.addEventListener('click', activate);
+    return control;
+  }
+
+  function say(text) {
+    if (status.textContent !== text) status.textContent = text;
+  }
+
+  function setDistance(value) {
+    distance = Math.min(100, value);
+    const rounded = Math.floor(distance);
+    if (meter.value !== rounded) {
+      meter.value = rounded;
+      percent.textContent = rounded + '%';
+    }
+  }
+
+  function setLane(value) {
+    lane = value;
+    car.dataset.lane = String(value);
+  }
+
+  function setWatching(value) {
+    watching = value;
+    if (value) unattended = 0;
+    supervisingButton?.setAttribute('aria-pressed', String(value));
+  }
+
+  function running() {
+    return ['driving', 'handoff', 'manual', 'delivery'].includes(phase);
+  }
+
+  function controlPad() {
+    pad.hidden = !running() || level > 3;
+    const ownsWheel = level < 2 || phase === 'manual';
+    [[steering, ownsWheel], [pedals, level === 0]].forEach(([group, yours]) => {
+      group.querySelector('b').textContent = yours ? 'You' : 'Auto';
+      group.querySelectorAll('button').forEach(control => { control.disabled = !yours; });
+    });
+  }
+
+  function stopClock() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    previousTime = undefined;
+    road.classList.remove('moving');
+  }
+
+  function resumeClock() {
+    if (!frame && running() && !game.closest('.autonomy-panel').hidden && !document.hidden) {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  function enterLevel(index) {
+    stopClock();
+    level = index;
+    phase = 'ready';
+    speed = 0;
+    obstacles = [];
+    scenery.replaceChildren();
+    nextObstacle = 0;
+    surpriseTruck = false;
+    handoff = false;
+    unattended = 0;
+    deliveryTime = 0;
+    destination = '';
+    supervisingButton = undefined;
+    setWatching(false);
+    setDistance(0);
+    setLane(0);
+    car.style.removeProperty('left');
+    game.dataset.phase = phase;
+    levels.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === level)));
+    message.textContent = trips[level].intro;
+    controlPad();
+    if (level === 4) {
+      say('Choose a destination');
+      actions.replaceChildren(...shops.map(shop => button(shop, () => startTrip(shop))));
+    } else {
+      say('Parked');
+      actions.replaceChildren(button(level === 5 ? 'I want ice cream' : 'Start trip', () => startTrip('')));
+    }
+  }
+
+  function startTrip(shop) {
+    if (phase !== 'ready') return;
+    destination = shop;
+    phase = level === 5 ? 'delivery' : 'driving';
+    game.dataset.phase = phase;
+    actions.replaceChildren();
+    controlPad();
+    const directions = [
+      'Tap Gas to go. Steer with the arrows or tap a lane. Brake to stop.',
+      'Cruise control has the pedals. Steer around the roadworks with the arrows or tap a lane.',
+      'Hold Eyes on road with a finger, or hold Space while the road has keyboard focus.',
+      'The car is watching the road. Keep an eye out for a takeover request.',
+      'The car is taking you to ' + shop + '.',
+      'The car is collecting your ice cream.',
+    ];
+    message.textContent = directions[level];
+    say(level === 0 ? 'Ready for gas' : level === 4 ? 'En route to ' + shop : level === 5 ? 'Collecting ice cream' : 'Cruising');
+    if (level === 2) {
+      const hold = button('Eyes on road · hold', () => {});
+      hold.setAttribute('aria-pressed', 'false');
+      hold.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        hold.focus({ preventScroll: true });
+        hold.setPointerCapture(event.pointerId);
+        setWatching(true);
+      });
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+        hold.addEventListener(name, () => setWatching(false));
+      }
+      hold.addEventListener('keydown', event => {
+        if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); setWatching(true); }
+      });
+      hold.addEventListener('keyup', event => {
+        if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); setWatching(false); }
+      });
+      supervisingButton = hold;
+      actions.append(hold);
+    }
+    road.focus({ preventScroll: true });
+    resumeClock();
+  }
+
+  function finish(ok, explanation) {
+    stopClock();
+    phase = ok ? 'done' : 'crashed';
+    game.dataset.phase = phase;
+    controlPad();
+    if (ok) {
+      setDistance(100);
+      levels[level].classList.add('completed');
+      levels[level].setAttribute('aria-label', 'Level ' + level + ', ' + levels[level].textContent.trim().slice(1).trim() + ', completed');
+    }
+    say(ok ? (level === 5 ? 'Ice cream delivered' : 'Ice cream collected') : 'Trip interrupted');
+    message.textContent = explanation;
+    function prepare(index) {
+      enterLevel(index);
+      actions.firstElementChild.focus({ preventScroll: true });
+    }
+    const again = button(ok ? 'Drive again' : 'Try again', () => prepare(level));
+    actions.replaceChildren();
+    if (ok && level < 5) actions.append(button('Next level', () => prepare(level + 1)));
+    actions.append(again);
+    if (game.contains(document.activeElement)) actions.firstElementChild.focus({ preventScroll: true });
+  }
+
+  function place(symbol, inLane, x = 105, kind = 'obstacle') {
+    const element = document.createElement('span');
+    element.className = 'drive-object';
+    element.textContent = symbol;
+    element.dataset.lane = String(inLane);
+    element.style.left = x + '%';
+    scenery.append(element);
+    obstacles.push({ element, lane: inLane, x, kind });
+  }
+
+  function requestTakeover() {
+    handoff = true;
+    phase = 'handoff';
+    game.dataset.phase = phase;
+    countdown = 3;
+    place('🦌', lane, 105, 'deer');
+    message.textContent = 'Deer ahead. Take the wheel, then steer into the other lane.';
+    const grab = button('Take the wheel', () => {
+      phase = 'manual';
+      game.dataset.phase = phase;
+      controlPad();
+      actions.replaceChildren();
+      say('You have the wheel');
+      road.focus({ preventScroll: true });
+    });
+    actions.replaceChildren(grab);
+    if (game.contains(document.activeElement)) grab.focus({ preventScroll: true });
+  }
+
+  function advance(dt) {
+    if (phase === 'delivery') {
+      deliveryTime += dt;
+      const t = Math.min(1, deliveryTime / (reducedMotion.matches ? 0.45 : 2));
+      setDistance(t * 100);
+      if (!reducedMotion.matches) car.style.left = (carX + Math.sin(t * Math.PI) * 105) + '%';
+      if (t === 1) {
+        car.style.removeProperty('left');
+        place('🍦', 0, carX + 11, 'goal');
+        finish(true, trips[level].success);
+      }
+      return;
+    }
+
+    speed = level === 0 ? Math.max(0, speed - dt * .09) : 1;
+    road.classList.toggle('moving', speed > 0);
+    setDistance(distance + dt * speed * 9.5);
+    if (level === 0) say(speed > .05 ? 'Driving' : 'Ready for gas');
+    const plan = plans[level];
+    if (nextObstacle < plan.length && distance >= plan[nextObstacle][0]) {
+      const [, inLane, symbol = '🚧'] = plan[nextObstacle++];
+      place(symbol, inLane);
+    }
+    if (level === 2 && !watching) {
+      unattended += dt;
+      if (unattended > .65) say('Eyes off road');
+      if (unattended > 1.5 && !surpriseTruck) {
+        surpriseTruck = true;
+        place('🛻', lane, carX + 36);
+      }
+    } else if (level === 2) {
+      say('Supervising');
+    }
+    if (level === 3 && !handoff && distance >= 38) requestTakeover();
+    if (phase === 'handoff') {
+      countdown -= dt;
+      say('Take over · ' + Math.max(0, Math.ceil(countdown)) + 's');
+      if (countdown <= 0) { finish(false, 'The car called for help and nobody answered. An escalation needs a person who can respond in time.'); return; }
+    }
+
+    for (const item of obstacles) {
+      const approach = item.kind === 'deer' ? (105 - carX - hitRange - 1) / 3 : 39 * speed;
+      item.x -= dt * approach;
+      item.element.style.left = item.x + '%';
+    }
+    const canAvoid = (level === 2 && watching) || (level === 3 && phase !== 'manual') || level === 4;
+    const threat = obstacles.find(item => item.kind === 'obstacle' && item.lane === lane && item.x > carX && item.x - carX < hitRange + 13);
+    if (canAvoid && threat && !obstacles.some(item => item.lane !== lane && Math.abs(item.x - carX) < hitRange + 4)) setLane(1 - lane);
+    if (obstacles.some(item => item.kind !== 'goal' && item.lane === lane && Math.abs(item.x - carX) < hitRange)) {
+      finish(false, trips[level].crash || 'The vehicle encountered an obstacle. Choose a destination to try again.');
+      return;
+    }
+    if (phase === 'manual' && obstacles.some(item => item.kind === 'deer' && item.x < carX - 6)) {
+      phase = 'driving';
+      game.dataset.phase = phase;
+      say('Autonomy resumed');
+      message.textContent = 'You cleared the deer. The car has taken the wheel again.';
+      controlPad();
+    }
+    obstacles = obstacles.filter(item => {
+      if (item.x > -12) return true;
+      item.element.remove();
+      return false;
+    });
+    if (distance >= 100 && phase === 'driving') {
+      place('🍦', lane, carX + 12, 'goal');
+      finish(true, level === 4 ? destination + '. ' + trips[4].success : trips[level].success);
+    }
+  }
+
+  function tick(now) {
+    frame = 0;
+    const dt = previousTime === undefined ? 0 : Math.min((now - previousTime) / 1000, .1);
+    previousTime = now;
+    advance(dt);
+    resumeClock();
+  }
+
+  function steer(value) {
+    if ((level <= 1 && phase === 'driving') || phase === 'manual') setLane(value);
+  }
+  function usePedal(gas) {
+    if (level === 0 && phase === 'driving') speed = gas ? Math.min(1, speed + .4) : 0;
+  }
+  game.querySelector('#drive-up').addEventListener('click', () => steer(0));
+  game.querySelector('#drive-down').addEventListener('click', () => steer(1));
+  game.querySelector('#drive-brake').addEventListener('click', () => usePedal(false));
+  game.querySelector('#drive-gas').addEventListener('click', () => usePedal(true));
+  road.addEventListener('click', event => {
+    const rect = road.getBoundingClientRect();
+    steer(event.clientY < rect.top + rect.height / 2 ? 0 : 1);
+  });
+  road.addEventListener('keydown', event => {
+    if (!running()) return;
+    const keys = { ArrowUp: () => steer(0), ArrowDown: () => steer(1), ArrowRight: () => usePedal(true), ArrowLeft: () => usePedal(false) };
+    if (keys[event.key]) { event.preventDefault(); keys[event.key](); }
+    if (level === 2 && event.key === ' ') { event.preventDefault(); setWatching(true); }
+  });
+  road.addEventListener('keyup', event => {
+    if (level === 2 && event.key === ' ') { event.preventDefault(); setWatching(false); }
+  });
+  road.addEventListener('blur', () => setWatching(false));
+  levels.forEach((control, index) => control.addEventListener('click', () => enterLevel(index)));
+
+  function selectPanel(index) {
+    panels.forEach((panel, i) => {
+      const selected = i === index;
+      panel.hidden = !selected;
+      tabs[i].setAttribute('aria-selected', String(selected));
+      tabs[i].tabIndex = selected ? 0 : -1;
+    });
+    if (index === 0) { stopClock(); setWatching(false); }
+    else resumeClock();
+  }
+  function followFragment() {
+    const target = document.getElementById(location.hash.slice(1));
+    const index = panels.findIndex(panel => panel.contains(target));
+    if (index >= 0) {
+      const hidden = panels[index].hidden;
+      selectPanel(index);
+      if (hidden) target.scrollIntoView({ block: 'start' });
+    } else if (location.hash === '#vending') {
+      selectPanel(0);
+    }
+  }
+  selector.setAttribute('role', 'tablist');
+  tabs.forEach((tab, i) => {
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', panels[i].id);
+    panels[i].setAttribute('role', 'tabpanel');
+    tab.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      selectPanel(i);
+      if (location.protocol !== 'about:') history.replaceState(history.state, '', tab.hash);
+    });
+    tab.addEventListener('keydown', event => {
+      if (event.key === ' ') { event.preventDefault(); tab.click(); return; }
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : 1 - i;
+      tabs[next].focus();
+      tabs[next].click();
+    });
+  });
+  enterLevel(0);
+  selectPanel(0);
+  followFragment();
+  window.addEventListener('hashchange', followFragment);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { stopClock(); setWatching(false); }
+    else resumeClock();
+  });
+})();
 </script>

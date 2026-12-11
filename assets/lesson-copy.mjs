@@ -3,7 +3,7 @@ import { renderMarkdown, renderInline } from "./markdown.mjs?v=lesson-inline-1";
 export const lessonSlug = "2026-11-25-what-is-an-agent";
 export const lessonPath = "blog/posts/" + lessonSlug + ".md";
 export const templateUrl = "/assets/lessons/what-is-an-agent.template.txt";
-export const lessonStylesheet = "/assets/lessons/what-is-an-agent.css?v=174aaffa";
+export const lessonStylesheet = "/assets/lessons/what-is-an-agent.css?v=694258ad";
 const marker = /^<!-- passage: ([a-z0-9-]+) -->[ \t]*\r?$/gm;
 const slot = /<!--copy:([a-z0-9-]+):(flow|inline):([0-9a-f]{20})-->([\s\S]*?)<!--\/copy-->/g;
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({

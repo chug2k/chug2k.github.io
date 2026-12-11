@@ -1,0 +1,203 @@
+.agent-lesson {
+  .autonomy-switch {
+    display: inline-flex;
+    max-width: 100%;
+    gap: .25rem;
+    margin: .25rem 0 1rem;
+    padding: .25rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: .45rem;
+    font: 600 .95rem/1.25 var(--sans);
+  }
+  .autonomy-switch a {
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+    padding: .4rem .9rem;
+    border-radius: .25rem;
+    color: var(--ink);
+    text-align: center;
+    text-decoration: none;
+  }
+  .autonomy-switch a[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .autonomy-switch a:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .autonomy-panel { scroll-margin-top: 4.75rem; }
+  .autonomy-panel > .lesson-widget > .vend-wrap { margin-top: 0; }
+}
+
+.agent-lesson .driving-game {
+  --drive-ink: #202d2d;
+  --drive-trim: #344644;
+  --drive-cream: #fffaf0;
+  --drive-metal: #cfcbbd;
+  --drive-panel: #efede2;
+  --drive-dim: #596460;
+  --drive-action: #a43a20;
+  --drive-alert: #96352b;
+  --drive-active: #b5dfcd;
+  --drive-road: #364144;
+  --drive-gravel: #52664f;
+  --drive-grass: #69805d;
+  --drive-mark: #e9e5c9;
+  --drive-stripe: #d19a5c;
+  --drive-shadow: rgb(25 42 37 / .2);
+  max-width: 100%;
+  margin: 0 0 1.5rem;
+  color: var(--drive-ink);
+  color-scheme: light;
+  font: 400 1rem/1.5 var(--sans);
+
+  .drive-levels {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-bottom: .65rem;
+    border: 1px solid var(--drive-metal);
+    border-radius: .4rem;
+    overflow: hidden;
+    background: var(--drive-panel);
+  }
+  button { font-family: inherit; }
+  .drive-levels button {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: .15rem;
+    min-width: 0;
+    padding: .55rem .7rem;
+    border: 0;
+    border-inline-end: 1px solid var(--drive-metal);
+    background: transparent;
+    color: var(--drive-ink);
+    text-align: left;
+    font-size: .81rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .drive-levels button:last-child { border-inline-end: 0; }
+  .drive-levels button > span { font: 600 .8rem/1.2 var(--font-code); }
+  .drive-levels button[aria-pressed="true"] {
+    background: var(--drive-ink);
+    color: var(--drive-cream);
+    box-shadow: inset 0 -3px var(--drive-active);
+  }
+  .drive-levels button:hover { box-shadow: inset 0 -3px var(--drive-stripe); }
+  .drive-levels button.completed::after {
+    position: absolute; right: .45rem; top: .4rem;
+    content: "✓"; color: currentColor; font-size: .7rem;
+  }
+  .drive-levels button:focus-visible { outline-offset: -4px; }
+  .drive-instrument {
+    overflow: hidden;
+    border: 2px solid var(--drive-ink);
+    border-radius: .6rem;
+    background: var(--drive-cream);
+    box-shadow: 0 3px 0 var(--drive-shadow);
+  }
+  .drive-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    min-height: 3rem;
+    padding: .5rem 1rem;
+    background: var(--drive-ink);
+    color: var(--drive-cream);
+  }
+  .drive-status strong { font: 600 1rem/1.25 var(--sans); }
+  .drive-meter { display: flex; flex: 0 1 9rem; align-items: center; gap: .55rem; }
+  .drive-meter span { min-width: 3.3ch; text-align: right; font: .75rem/1.2 var(--font-code); }
+  progress {
+    appearance: none; min-width: 0; width: 100%; height: 5px; overflow: hidden;
+    border: 0; border-radius: 2px; background: var(--drive-trim); color: var(--drive-active);
+  }
+  progress::-webkit-progress-bar { background: var(--drive-trim); }
+  progress::-webkit-progress-value { background: var(--drive-active); }
+  progress::-moz-progress-bar { background: var(--drive-active); }
+  .drive-road {
+    position: relative;
+    display: grid;
+    grid-template-rows: 15px minmax(0, 1fr) 15px;
+    height: clamp(7.5rem, 19vw, 11.5rem);
+    overflow: hidden;
+    background: var(--drive-gravel);
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .drive-road:focus-visible { outline: 3px solid var(--drive-active); outline-offset: -4px; }
+  .drive-verge {
+    border-bottom: 3px solid var(--drive-mark);
+    background: repeating-linear-gradient(115deg, var(--drive-grass) 0 18px, var(--drive-gravel) 18px 34px);
+  }
+  .drive-verge.bottom { border: 0; border-top: 3px solid var(--drive-mark); }
+  .drive-asphalt {
+    position: relative;
+    background: linear-gradient(0deg, var(--drive-ink), var(--drive-road) 15% 85%, var(--drive-ink));
+  }
+  .drive-asphalt::before {
+    content: "";
+    position: absolute; top: 50%; left: -60px; right: -60px; height: 3px;
+    background: repeating-linear-gradient(90deg, var(--drive-mark) 0 30px, transparent 30px 60px);
+  }
+  .drive-road.moving .drive-asphalt::before { animation: agent-drive-markings .55s linear infinite; }
+  .drive-car, .drive-object { position: absolute; top: 26%; transform: translate(-50%, -50%); }
+  [data-lane="1"] { top: 74%; }
+  .drive-car {
+    z-index: 1;
+    left: 14%;
+    width: clamp(44px, 10%, 80px);
+    height: auto;
+    filter: drop-shadow(1px 3px 2px var(--drive-shadow));
+    transition: top .14s ease-out;
+  }
+  .drive-object { font-size: clamp(1.5rem, 3.7vw, 2.15rem); line-height: 1; }
+  .drive-console { padding: 1rem 1.15rem 1.1rem; }
+  .drive-console p { max-width: 65ch; margin: 0; line-height: 1.55; }
+  .drive-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .drive-actions:not(:empty) { margin-top: .8rem; }
+  .drive-actions button, .drive-pad-group button {
+    min-height: 44px; border-radius: .35rem; font-weight: 650; line-height: 1.2;
+    touch-action: manipulation;
+  }
+  .drive-actions button {
+    border: 1px solid var(--drive-ink); padding: .6rem 1rem;
+    background: var(--drive-ink); color: var(--drive-cream);
+  }
+  .drive-actions button + button { background: var(--drive-cream); color: var(--drive-ink); }
+  .drive-actions button:hover, .drive-actions [aria-pressed="true"] { background: var(--drive-trim); color: var(--drive-cream); }
+  .drive-actions [aria-pressed] { touch-action: none; user-select: none; }
+  .drive-actions [aria-pressed="true"] { box-shadow: inset 0 -3px var(--drive-active); }
+  &[data-phase="handoff"] .drive-status, &[data-phase="crashed"] .drive-status { background: var(--drive-alert); }
+  &[data-phase="handoff"] .drive-actions button { background: var(--drive-action); border-color: var(--drive-action); }
+  .drive-pad {
+    display: flex; flex-wrap: wrap; gap: 1.1rem; border-top: 1px solid var(--drive-metal);
+    padding-top: .8rem; margin-top: .8rem;
+  }
+  .drive-pad-group { display: grid; grid-template-columns: repeat(2, minmax(2.75rem, auto)); gap: .3rem; }
+  .drive-pad-group > span { grid-column: 1 / -1; font-size: .8rem; color: var(--drive-dim); }
+  .drive-pad-group b { margin-left: .25rem; color: var(--drive-ink); }
+  .drive-pad-group button {
+    padding: .45rem .7rem; border: 1px solid var(--drive-metal); color: var(--drive-ink);
+    background: var(--drive-panel); box-shadow: 0 2px 0 var(--drive-metal);
+  }
+  .drive-pad-group button:active { transform: translateY(1px); box-shadow: none; }
+  .drive-pad-group button:disabled { opacity: .6; box-shadow: none; }
+  @media (max-width: 40rem) {
+    .drive-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .drive-levels button { min-height: 44px; grid-template-columns: auto 1fr; align-items: center; gap: .4rem; }
+    .drive-levels button:nth-child(-n+3) { border-bottom: 1px solid var(--drive-metal); }
+    .drive-levels button:nth-child(3) { border-inline-end: 0; }
+    .drive-levels button.completed::after { right: .15rem; top: .1rem; }
+    .drive-meter { flex-basis: 6rem; }
+    .drive-status, .drive-console { padding-inline: .75rem; }
+  }
+  @media (max-width: 23rem) {
+    .drive-levels button { padding-inline: .35rem; gap: .2rem; font-size: .72rem; }
+    .drive-pad { column-gap: .65rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drive-road.moving .drive-asphalt::before { animation: none; }
+    .drive-car { transition: none; }
+  }
+}
+@keyframes agent-drive-markings { to { transform: translateX(-60px); } }

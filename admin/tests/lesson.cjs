@@ -4,6 +4,64 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 
+async function verifyDriving(page, url) {
+  await page.goto(url + "#driving");
+  const game = page.locator(".driving-game");
+  const progress = game.locator("progress");
+  const driveTab = page.getByRole("tab", { name: "Driving simulator" });
+  const vendTab = page.getByRole("tab", { name: "Vending machine" });
+  assert.equal(await driveTab.getAttribute("aria-selected"), "true");
+  assert.equal(await game.locator("[data-level]").count(), 6);
+  await page.clock.install();
+
+  await game.getByRole("button", { name: "Start trip" }).click();
+  await game.getByRole("button", { name: "Gas", exact: true }).click();
+  await game.getByRole("button", { name: "Steer to the lower lane" }).click();
+  await page.clock.runFor(450);
+  assert.equal(await game.locator(".drive-car").getAttribute("data-lane"), "1");
+  assert.ok(Number(await progress.getAttribute("value")) > 0);
+  await vendTab.click();
+  const parked = await progress.getAttribute("value");
+  await page.clock.runFor(2500);
+  assert.equal(await progress.getAttribute("value"), parked);
+  await vendTab.press("ArrowRight");
+  assert.equal(await driveTab.getAttribute("aria-selected"), "true");
+
+  await game.locator('[data-level="1"]').click();
+  await game.getByRole("button", { name: "Start trip" }).click();
+  assert.equal(await game.getByRole("button", { name: "Gas", exact: true }).isDisabled(), true);
+  await page.clock.runFor(4000);
+  assert.equal(await game.getAttribute("data-phase"), "crashed");
+  await game.getByRole("button", { name: "Try again" }).click();
+  assert.equal(await game.getAttribute("data-phase"), "ready");
+
+  await game.locator('[data-level="2"]').click();
+  await game.getByRole("button", { name: "Start trip" }).click();
+  await page.keyboard.down("Space");
+  await page.clock.runFor(11500);
+  await page.keyboard.up("Space");
+  assert.equal(await game.getAttribute("data-phase"), "done");
+
+  await game.locator('[data-level="3"]').click();
+  await game.getByRole("button", { name: "Start trip" }).click();
+  await page.clock.runFor(4300);
+  assert.equal(await game.getAttribute("data-phase"), "handoff");
+  await game.getByRole("button", { name: "Take the wheel" }).click();
+  await game.locator(".drive-road").press("ArrowDown");
+  await page.clock.runFor(7000);
+  assert.equal(await game.getAttribute("data-phase"), "done");
+
+  await game.locator('[data-level="4"]').click();
+  await game.getByRole("button", { name: "Scoops" }).click();
+  await page.clock.runFor(11500);
+  assert.match(await game.locator("#drive-message").innerText(), /Scoops/);
+  assert.equal(await game.getAttribute("data-phase"), "done");
+  await game.getByRole("button", { name: "Next level" }).click();
+  await game.getByRole("button", { name: "I want ice cream" }).click();
+  await page.clock.runFor(2400);
+  assert.equal(await game.locator("#drive-status").innerText(), "Ice cream delivered");
+}
+
 module.exports = async function verifyLesson({ root, base, model, context }) {
   const { lessonSlug, lessonPath, templateUrl, renderLesson } =
     await import(pathToFileURL(path.join(root, "assets/lesson-copy.mjs")));
@@ -60,6 +118,7 @@ module.exports = async function verifyLesson({ root, base, model, context }) {
     const reader = await desktop.newPage();
     await reader.goto(base + publicPath);
     assert.equal(await lead(p).innerText(), await reader.locator(".standfirst").innerText());
+    await verifyDriving(reader, base + publicPath);
     await reader.close();
     assert.equal(await p.locator("#markdownSource").isVisible(), false);
     assert.equal(await p.locator("#editor").isVisible(), false);

@@ -57,13 +57,13 @@ A clock ticks. A webhook fires. A condition changes. It wakes up, looks at the w
 That third row is the leap. The thing that makes it feel like an agent isn't the loop — it's that no human typed a prompt to start it. It has a job, and it shows up to do it.
 
 <!-- passage: vending-01 -->
-The vending machine
+Vending and driving
 
 <!-- passage: vending-02 -->
-The vending machine
+Vending machines and self-driving cars
 
 <!-- passage: vending-03 -->
-A vending machine is the cleanest picture of the whole spectrum, because you can watch the wheel change hands. Climb the levels. At each one, notice how much **you** do versus how much the **machine** does — and who decides to start.
+At the vending machine, start by putting in a coin and picking a drink. In the car, you have one errand across six levels of automation. Go get ice cream. Try both and watch who starts the work, who makes the decisions, and who has to take over.
 
 <!-- passage: vending-04 -->
 Watch the three vending machines in 22 seconds
