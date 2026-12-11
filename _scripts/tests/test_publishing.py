@@ -288,12 +288,16 @@ Some **bold**, *italic*, ~~struck~~, and [a link](https://example.org/?a=1&b=2).
         self.assertIn('id="toy-advance"', article)
         self.assertIn('href="/admin/?edit=what-is-an-agent"', article)
         self.assertNotIn("data-passage=", article)
-        self.assertEqual(article.count('<section class="reveal"'), 4)
+        self.assertEqual(article.count('<section class="reveal"'), 3)
+        self.assertNotIn('id="builder"', article)
+        bundle = self.original_root / "assets/lessons/driving-cockpit.min.js"
+        camera_version = hashlib.sha256(bundle.read_bytes()).hexdigest()[:12]
+        self.assertIn(f"/assets/lessons/{bundle.name}?v={camera_version}", article)
         self.assertIn('class="site-header"', article)
         self.assertIn('class="site-footer"', article)
         self.assertIn('href="/assets/site.css"', article)
         self.assertIn('class="lesson-contents"', article)
-        for section in ("vending", "field-notes", "account-simulation", "agent-builder"):
+        for section in ("vending", "field-notes", "account-simulation"):
             self.assertIn(f'href="#{section}"', article)
             self.assertIn(f'<section class="reveal" id="{section}"', article)
         self.assertNotIn("what-is-an-agent.css", (self.output / "index.html").read_text())

@@ -105,6 +105,19 @@
     color: var(--drive-cream);
   }
   .drive-status strong { font: 600 1rem/1.25 var(--sans); }
+  .drive-readout { display: flex; flex-wrap: wrap; flex: 1; align-items: center; gap: .4rem 1rem; }
+  .drive-views {
+    display: flex; padding: 2px; border: 1px solid #788983; border-radius: .4rem;
+    background: var(--drive-ink);
+  }
+  .drive-views button {
+    min-height: 2.5rem; padding: .35rem .65rem; border: 0; border-radius: .22rem;
+    background: transparent; color: var(--drive-cream); font: 600 .85rem/1.2 var(--sans); white-space: nowrap;
+  }
+  .drive-views [aria-pressed="true"] { background: var(--drive-cream); color: var(--drive-ink); }
+  .drive-views button:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .drive-views button:focus-visible { outline: 2px solid var(--drive-stripe); outline-offset: -3px; }
+  #cockpit { scroll-margin-top: 8rem; }
   .drive-meter { display: flex; flex: 0 1 9rem; align-items: center; gap: .55rem; }
   .drive-meter span { min-width: 3.3ch; text-align: right; font: .75rem/1.2 var(--font-code); }
   progress {
@@ -125,6 +138,10 @@
     touch-action: manipulation;
   }
   .drive-road:focus-visible { outline: 3px solid var(--drive-active); outline-offset: -4px; }
+  &[data-camera="first-person"] .drive-road { height: clamp(13rem, 36vw, 21rem); }
+  &[data-camera="first-person"] :is(.drive-verge, .drive-asphalt) { visibility: hidden; }
+  .drive-cockpit { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .drive-cockpit[hidden] { display: none; }
   .drive-verge {
     border-bottom: 3px solid var(--drive-mark);
     background: repeating-linear-gradient(115deg, var(--drive-grass) 0 18px, var(--drive-gravel) 18px 34px);
@@ -153,6 +170,7 @@
   .drive-object { font-size: clamp(1.5rem, 3.7vw, 2.15rem); line-height: 1; }
   .drive-console { padding: 1rem 1.15rem 1.1rem; }
   .drive-console p { max-width: 65ch; margin: 0; line-height: 1.55; }
+  #drive-view-status { margin-bottom: .45rem; color: var(--drive-dim); font-size: .9rem; }
   .drive-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
   .drive-actions:not(:empty) { margin-top: .8rem; }
   .drive-actions button, .drive-pad-group button {
@@ -188,7 +206,10 @@
     .drive-levels button:nth-child(-n+3) { border-bottom: 1px solid var(--drive-metal); }
     .drive-levels button:nth-child(3) { border-inline-end: 0; }
     .drive-levels button.completed::after { right: .15rem; top: .1rem; }
-    .drive-meter { flex-basis: 6rem; }
+    .drive-meter { flex: 0 1 7.5rem; width: 100%; }
+    .drive-readout { flex-direction: column; align-items: stretch; }
+    .drive-readout .drive-meter { flex-basis: auto; max-width: 8rem; }
+    .drive-views button { min-height: 44px; padding-inline: .5rem; }
     .drive-status, .drive-console { padding-inline: .75rem; }
   }
   @media (max-width: 23rem) {

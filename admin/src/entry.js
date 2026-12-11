@@ -1101,7 +1101,7 @@ async function refreshPreview() {
     const doc = new DOMParser().parseFromString(await lessonMarkup(d), "text/html");
     const policy = doc.createElement("meta");
     policy.httpEquiv = "Content-Security-Policy";
-    policy.content = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' " + location.origin + " https://fonts.googleapis.com; font-src " + location.origin + " https://fonts.gstatic.com; img-src data: " + location.origin + "; media-src " + location.origin + "; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    policy.content = "default-src 'none'; script-src 'unsafe-inline' " + location.origin + "/assets/lessons/driving-cockpit.min.js; style-src 'unsafe-inline' " + location.origin + " https://fonts.googleapis.com; font-src " + location.origin + " https://fonts.gstatic.com; img-src data: " + location.origin + "; media-src " + location.origin + "; connect-src 'none'; form-action 'none'; base-uri 'none'";
     doc.head.prepend(policy);
     $("previewFrame").setAttribute("sandbox", "allow-scripts");
     $("previewFrame").srcdoc = "<!doctype html>" + doc.documentElement.outerHTML;

@@ -10,7 +10,6 @@
         <li><a href="#vending"><!--copy:vending-01:inline:bcf5a9953e3b6b2b20e3-->Vending and driving<!--/copy--></a></li>
         <li><a href="#field-notes"><!--copy:field-notes-01:inline:a40d776ccb01c863f04b-->The Reddit quiz<!--/copy--></a></li>
         <li><a href="#account-simulation"><!--copy:simulation-01:inline:894dbe1ff6efeeae5482-->Run an account manager<!--/copy--></a></li>
-        <li><a href="#agent-builder"><!--copy:builder-01:inline:c10f264071a10705c03b-->Wire an agent<!--/copy--></a></li>
       </ol>
     </nav>
   </header>
@@ -30,40 +29,59 @@
     <div class="autonomy-panel" id="vending-machine" aria-labelledby="vend-tab">
       <div class="lesson-widget">
         <div class="vend-wrap">
-          <div class="vend-levels" id="vlevels">
-            <button type="button" class="vlevel active" data-lvl="1" aria-pressed="true"><b>Level 1 · Task</b><span>you do everything</span></button>
-            <button type="button" class="vlevel" data-lvl="2" aria-pressed="false" disabled><b>Level 2 · Assisted</b><span class="lock">🔒 beat level 1</span></button>
-            <button type="button" class="vlevel" data-lvl="3" aria-pressed="false" disabled><b>Level 3 · Agent</b><span class="lock">🔒 beat level 2</span></button>
+          <div class="vend-levels" id="vlevels" role="group" aria-label="Vending machine levels">
+            <button type="button" class="vlevel active" data-lvl="1" aria-pressed="true">
+              <span class="vlevel-number"><span class="vend-sr">Level </span>1</span>
+              <span class="vlevel-copy"><b>Task</b><small>You choose</small></span>
+            </button>
+            <button type="button" class="vlevel" data-lvl="2" aria-pressed="false" disabled>
+              <span class="vlevel-number"><span class="vend-sr">Level </span>2</span>
+              <span class="vlevel-copy"><b>Assisted</b><small>Finish level 1</small></span>
+            </button>
+            <button type="button" class="vlevel" data-lvl="3" aria-pressed="false" disabled>
+              <span class="vlevel-number"><span class="vend-sr">Level </span>3</span>
+              <span class="vlevel-copy"><b>Agent</b><small>Finish level 2</small></span>
+            </button>
           </div>
 
           <div class="machine">
-            <span class="machine-brand">VEND·O·MAT</span>
-
+            <div class="machine-head">
+              <span class="machine-brand">VEND·O·MAT</span>
+              <span class="machine-ribs" aria-hidden="true"></span>
+            </div>
             <div class="glass">
-              <div class="drinks" id="drinks"><!-- injected --></div>
+              <div class="drinks" id="drinks" role="group" aria-label="Drink selections"></div>
             </div>
 
             <div class="panel">
-              <div class="display" id="display">
+              <div class="display" id="display" tabindex="-1">
                 <div class="lcd-clock">
                   <span class="time" id="lcdtime">--:--</span>
-                  <span class="state"><span class="s-dot" id="sdot"></span><span id="sstate">READY</span></span>
+                  <span class="state"><span class="s-dot" id="sdot" aria-hidden="true"></span><span id="sstate">READY</span></span>
                 </div>
-                <div class="lcd-body" role="status">
+                <div class="lcd-body" role="status" aria-atomic="true">
                   <div class="lcd-obs" id="lcdobs"></div>
-                  <div class="lcd-act" id="lcdact">Insert coin to begin.<span class="blink">_</span></div>
+                  <div class="lcd-act" id="lcdact">Insert coin to begin.</div>
                 </div>
               </div>
               <div class="coin-slot">
-                <button class="coin-btn" id="coinbtn">INSERT<br>COIN</button>
-                <div class="coin-label" id="coinlabel">you start it</div>
+                <button type="button" class="coin-btn" id="coinbtn"><span class="coin-token" aria-hidden="true"></span>Insert coin</button>
+                <span class="coin-label" id="coinlabel">You start it</span>
               </div>
-              <div class="tray" id="tray"><span class="tray-label">collect drink below</span></div>
             </div>
+            <button type="button" class="tray" id="tray" disabled>
+              <span class="tray-copy"><b>Delivery tray</b><span class="tray-label" id="traylabel">Empty</span></span>
+              <span class="tray-well" aria-hidden="true"><span id="trayitem"></span></span>
+            </button>
           </div>
 
-          <div class="vend-note" id="vendnote">
-            <b>Level 1 — the Task.</b> Insert the coin, pick your drink, collect it. You made every decision. This is "summarize this email": a vending machine — useful, dumb, entirely yours to drive. <span class="who">— like u/Philobus pasting in a message and getting text back. He sends it himself.</span>
+          <div class="vend-note">
+            <div id="vendnote"><b>Level 1 — the Task.</b> Insert the coin, pick your drink, collect it. You made every decision. This is "summarize this email": a vending machine — useful, dumb, entirely yours to drive. <span class="who">— like u/Philobus pasting in a message and getting text back. He sends it himself.</span></div>
+            <div class="vend-note-controls">
+              <button type="button" class="vend-action" id="vendnext" hidden></button>
+              <button type="button" class="vend-action" id="vend-clock-toggle" hidden>Pause clock</button>
+              <button type="button" class="vend-action" id="simreplay" hidden>↺ Run the day again</button>
+            </div>
           </div>
         </div>
       </div>
@@ -80,7 +98,7 @@
     </div>
 
     <div class="autonomy-panel" id="driving" aria-labelledby="drive-tab">
-      <div class="driving-game">
+      <div class="driving-game" data-camera="overhead">
         <div class="drive-levels" role="group" aria-label="Driving automation level">
           <button type="button" data-level="0" aria-pressed="true"><span>0</span> Manual</button>
           <button type="button" data-level="1" aria-pressed="false"><span>1</span> Assist</button>
@@ -91,8 +109,14 @@
         </div>
         <div class="drive-instrument">
           <div class="drive-status">
-            <strong id="drive-status" role="status">Parked</strong>
-            <div class="drive-meter"><progress id="drive-progress" max="100" value="0" aria-label="Trip progress"></progress><span id="drive-percent" aria-hidden="true">0%</span></div>
+            <div class="drive-readout">
+              <strong id="drive-status" role="status">Parked</strong>
+              <div class="drive-meter"><progress id="drive-progress" max="100" value="0" aria-label="Trip progress"></progress><span id="drive-percent" aria-hidden="true">0%</span></div>
+            </div>
+            <div class="drive-views" role="group" aria-label="Camera view">
+              <button type="button" id="drive-overhead" aria-pressed="true">Overhead</button>
+              <button type="button" id="cockpit" aria-pressed="false">First person</button>
+            </div>
           </div>
           <div class="drive-road" tabindex="0" aria-label="Two-lane road. Use up and down to steer when you have the wheel." aria-describedby="drive-message">
             <div class="drive-verge" aria-hidden="true"></div>
@@ -101,8 +125,10 @@
               <div class="drive-hazards"></div>
             </div>
             <div class="drive-verge bottom" aria-hidden="true"></div>
+            <canvas class="drive-cockpit" hidden aria-hidden="true"></canvas>
           </div>
           <div class="drive-console">
+            <p id="drive-view-status" role="status" hidden></p>
             <p id="drive-message" aria-live="polite">Get the ice cream. You work the pedals and steer around obstacles.</p>
             <div class="drive-actions"></div>
             <div class="drive-pad" hidden>
@@ -178,7 +204,7 @@
 
         <p class="pull"><!--copy:senses-17:inline:d32313499ccf2ce83d04-->The model thinks. The sensors give it something to think about.<!--/copy--></p>
 
-        <!--copy:senses-18:flow:5fa9310206302a650006--><p>This generalizes, and it's the half of agent-building everyone underestimates. The AM you'll meet in a few sections has sensors too: renewal dates, account-health scores, news feeds, a people-signal feed for job moves. Same pattern. The clock isn't the only sensor — the clock is just the cheapest one everyone starts with.</p><!--/copy-->
+        <!--copy:senses-18:flow:ad77b452db383e370657--><p>This generalizes, and it's the half of agent-building everyone underestimates. The account manager later in the lesson watches renewal dates, account health, company news, and job changes. Same pattern. The clock isn't the only sensor — the clock is just the cheapest one everyone starts with.</p><!--/copy-->
 
         <!--copy:senses-19:flow:e9b77ece294cbf75eb56--><p>So before you ask what should the agent do, ask <strong>what does it need to see</strong>. Half the work of a useful agent lives in that question, and most failed agent demos fail there — not in the reasoning, in the perception.</p><!--/copy-->
       </div>
@@ -197,14 +223,16 @@
           <!--copy:field-notes-04:flow:c28b533ee9bd873e6fd4--><p>"Apparently myself (and many others) misunderstood the difference between a Chatbot and an 'Agent'. A chatbot has access to a data source and responds to prompts whereas an agent takes action on your behalf."</p><!--/copy-->
           <cite><!--copy:field-notes-05:inline:8999610bf691200f2837-->— u/Philobus · then described a pure chatbot use case two sentences later<!--/copy--></cite>
         </blockquote>
-        <blockquote class="mq">
-          <!--copy:field-notes-06:flow:9569444dc9c521ebe4f6--><p>"90% of people in these comments don't know what an AI Agent is."</p><!--/copy-->
-          <cite><!--copy:field-notes-07:inline:44e2c0066b6a3b6b15c1-->— u/wilsonifl · roughly correct<!--/copy--></cite>
-        </blockquote>
-        <blockquote class="mq">
-          <!--copy:field-notes-08:flow:1de7076a7cf2ed06cbb1--><p>"They'll say this model's agentic.. and it's just like a web search tool. So people think normal LLMs are agentic and have no clue otherwise, because it's advertised that way everywhere by major AI companies."</p><!--/copy-->
-          <cite><!--copy:field-notes-09:inline:10883c39dba2ceb379be-->— u/Jogdoffondaplg2ce · the actual root cause<!--/copy--></cite>
-        </blockquote>
+        <div class="mq-notes">
+          <blockquote class="mq">
+            <!--copy:field-notes-06:flow:9569444dc9c521ebe4f6--><p>"90% of people in these comments don't know what an AI Agent is."</p><!--/copy-->
+            <cite><!--copy:field-notes-07:inline:44e2c0066b6a3b6b15c1-->— u/wilsonifl · roughly correct<!--/copy--></cite>
+          </blockquote>
+          <blockquote class="mq">
+            <!--copy:field-notes-08:flow:1de7076a7cf2ed06cbb1--><p>"They'll say this model's agentic.. and it's just like a web search tool. So people think normal LLMs are agentic and have no clue otherwise, because it's advertised that way everywhere by major AI companies."</p><!--/copy-->
+            <cite><!--copy:field-notes-09:inline:10883c39dba2ceb379be-->— u/Jogdoffondaplg2ce · the actual root cause<!--/copy--></cite>
+          </blockquote>
+        </div>
       </div>
     </div>
 
@@ -213,18 +241,30 @@
     </div>
 
     <div class="lesson-widget">
-      <div class="game" id="game">
+      <div class="game" id="game" role="region" aria-labelledby="quiz-title">
         <div class="game-head">
-          <span class="game-title">Agent, or Not?</span>
-          <span class="game-score" id="score">0 / 0</span>
+          <h3 class="game-title" id="quiz-title">Agent, or Not?</h3>
+          <span class="game-score">Score <b id="score">0 / 0</b></span>
         </div>
-        <div class="game-stage" id="stage"></div>
+        <div class="game-progress" id="pbar" aria-hidden="true"></div>
+        <div class="game-stage" id="stage">
+          <div class="case-count" id="case-count"></div>
+          <blockquote class="quiz-excerpt" id="topcard" aria-live="polite" aria-atomic="true">
+            <p class="card-quote" id="card-quote"></p>
+            <cite class="card-src" id="card-src"></cite>
+          </blockquote>
+          <div class="verdict" id="verdict" role="status" aria-atomic="true"></div>
+          <div class="game-end" id="game-end" hidden>
+            <div class="big" id="end-score"></div>
+            <p class="end-msg" id="end-msg"></p>
+          </div>
+        </div>
         <div class="game-controls" id="controls">
-          <button class="gbtn chatbot" id="btn-chatbot"><span class="gbtn-key">←</span> Just a chatbot</button>
-          <button class="gbtn agent" id="btn-agent">Actual agent <span class="gbtn-key">→</span></button>
-          <button type="button" class="gbtn agent" id="next-case" hidden>Next case →</button>
+          <button type="button" class="gbtn" id="btn-chatbot"><span class="gbtn-key" aria-hidden="true">←</span>Just a chatbot</button>
+          <button type="button" class="gbtn" id="btn-agent">Actual agent<span class="gbtn-key" aria-hidden="true">→</span></button>
+          <button type="button" class="gbtn quiz-next" id="next-case" hidden>Next case →</button>
+          <button type="button" class="gbtn quiz-next" id="replay" hidden>↺ Play again</button>
         </div>
-        <div class="game-progress"><div class="game-progress-bar" id="pbar"></div></div>
         <p class="game-hint" id="hint">Tap a button, or use ← / → arrow keys.</p>
       </div>
     </div>
@@ -237,435 +277,81 @@
   <section class="reveal" id="account-simulation" aria-labelledby="account-simulation-title">
     <div class="prose">
       <h2 id="account-simulation-title"><!--copy:simulation-02:inline:894dbe1ff6efeeae5482-->Run an account manager<!--/copy--></h2>
-      <!--copy:simulation-03:flow:237417175e640ff73c07--><p>Give the account manager forty fictional accounts and advance the clock. Each day it checks renewals, account health and changes to the people on each account. Sometimes it sends a message. Sometimes it asks you to sign off. Most days it does neither.</p><!--/copy-->
-      <!--copy:simulation-04:flow:01417861d2c4ad465b1f--><p>Select “Run 30 days” to watch a month go by. The counters show how many times it checked an account and how often it acted.</p><!--/copy-->
+      <!--copy:simulation-03:flow:124e8fd9e40569eced72--><p>Give the account manager forty fictional accounts. Advance a day to see what changed, what it handled, and what it needs you to approve.</p><!--/copy-->
+      <!--copy:simulation-04:flow:08bf1ba11fe21e18d4e6--><p>Run a month to see how often it checks an account and decides to leave it alone.</p><!--/copy-->
     </div>
 
-    <div class="lesson-widget">
+    <div class="lesson-widget ledger-widget">
       <div class="toy" id="toy">
         <div class="toy-top">
-          <div class="toy-date">
-            <small>Today</small>
-            <span id="toy-day-label">Day 1 — Mon, Jun 1</span>
+          <div class="toy-title"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13a1 1 0 0 1 1 1v16H7a3 3 0 0 1-3-3V6a3 3 0 0 1 2-3Zm2 0v14m-4 1a2 2 0 0 1 2-2h14M11 7h6m-6 3h4"/></svg>Account manager</div>
+          <button type="button" class="toy-btn reset" id="toy-reset"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1 0 7M3 4v6h6"/></svg>Reset</button>
+        </div>
+        <div class="day-sheet">
+          <div class="toy-date" id="toy-day-label">
+            <b id="toy-day-number">Day 1</b>
+            <span id="toy-calendar-date">Mon, Jun 1</span>
           </div>
+          <div class="toy-narration" id="toy-narration" role="status" aria-atomic="true">
+            <h4 id="toy-decision">Ready for the first sweep</h4>
+            <p id="toy-reason">Advance one day to see which accounts need attention.</p>
+          </div>
+        </div>
+        <div class="review-queue" id="toy-queue" hidden>
+          <svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5zM9 12l2 2 4-5"/></svg><strong id="toy-queue-count"></strong><button class="review-btn" type="button" id="toy-review">Review request</button>
+        </div>
+        <div class="day-runbar">
           <div class="toy-controls">
-            <button class="toy-btn" id="toy-advance">▶ Advance 1 day</button>
-            <button class="toy-btn ghost" id="toy-run30">⏭ Run 30 days</button>
-            <button class="toy-btn ghost" id="toy-reset">↺ Reset</button>
+            <button type="button" class="toy-btn primary" id="toy-advance"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6 8 6-8 6z" fill="currentColor" stroke="none"/><path d="M18 6v12"/></svg>Advance 1 day</button>
+            <button type="button" class="toy-btn" id="toy-run30"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 14 8-14 8z" fill="currentColor" stroke="none"/></svg>Run 30 days</button>
           </div>
-          <div class="toy-counters">
-            <div class="toy-count"><b id="toy-swept">0</b><span>account-days swept</span></div>
-            <div class="toy-count acted"><b id="toy-acted">0</b><span>acted on</span></div>
-          </div>
-        </div>
-
-        <div class="toy-grid">
-          <div class="toy-pane book">
-            <div class="pane-head">
-              <span>The Book — 40 accounts</span>
-              <span class="ph-sub" id="toy-book-sub">○ idle · ● scanning · ● flagged today</span>
-            </div>
-            <div class="book-list" id="toy-book"></div>
-          </div>
-          <div class="toy-pane">
-            <div class="pane-head">
-              <span>Today's Diary</span>
-              <span class="ph-sub">what the AM thought</span>
-            </div>
-            <div class="diary" id="toy-diary">
-              <div class="diary-empty">Press <b>Advance 1 day</b> to start the AM's first day.</div>
-            </div>
+          <div class="sweep">
+            <div class="sweep-marks" id="toy-sweep-marks" aria-hidden="true"></div>
+            <span id="toy-sweep-status">40 accounts per sweep</span>
           </div>
         </div>
-
-        <div class="toy-log">
-          <div class="log-head">
-            <span>Action Log — what it actually did</span>
-            <span class="ph-sub" style="font-family:var(--body); font-size:11px; color:var(--ink-soft); text-transform:none; letter-spacing:0;" id="toy-log-sub">empty — most days it does nothing</span>
+        <details class="toy-details">
+          <summary><span>Activity history</span><small><b id="toy-swept">0</b> checks · <b id="toy-acted">0</b> <span id="toy-action-unit">actions</span></small></summary>
+          <div class="archive-body">
+            <h4>Action log</h4>
+            <div class="log-rows" id="toy-log" tabindex="0" role="region" aria-label="Action log"></div>
+            <h4>Agent diary</h4>
+            <div class="diary" id="toy-diary" tabindex="0" role="region" aria-label="Agent diary"><div class="diary-empty">Each sweep adds the day’s observations and decisions here.</div></div>
           </div>
-          <div class="log-rows" id="toy-log">
-            <div class="log-empty">No actions yet. The AM is on the clock.</div>
+        </details>
+        <details class="toy-details">
+          <summary><span>Account roster</span><small>40 accounts</small></summary>
+          <div class="book-list" tabindex="0" role="region" aria-label="Account ledger, 40 accounts">
+            <table><thead><tr><th scope="col">Account</th><th scope="col">Health</th><th scope="col">Renews in</th></tr></thead><tbody id="toy-book"></tbody></table>
           </div>
-        </div>
+        </details>
       </div>
 
-      <div class="toy-narration" id="toy-narration">
-        <b>The AM is on the clock.</b> It runs a daily sweep across the whole book — 40 accounts — and looks at three things for each: renewal proximity, account health, and any fresh people-signals (a champion leaving, a promotion, a job change). Hit advance and watch what gets surfaced. Most days, almost nothing.
-        <span class="who">— scheduled trigger · fake LLM · stub tools · all in your browser</span>
-      </div>
-
-      <div class="esc-modal" id="esc-modal" role="dialog" aria-modal="true" aria-labelledby="esc-title">
-        <div class="esc-card">
-          <div class="esc-head">
-            <span>⚠ Escalation — needs your sign-off</span>
-            <span id="esc-day-label" style="font-size:10px; opacity:0.85;">Day —</span>
-          </div>
-          <div class="esc-body">
-            <h4 id="esc-title">—</h4>
-            <div class="esc-sub" id="esc-sub">—</div>
-            <div class="esc-why" id="esc-why">—</div>
-            <div class="esc-draft" id="esc-draft"><b>Drafted by AM</b>—</div>
-          </div>
-          <div class="esc-foot">
-            <button class="btn-reject" id="esc-reject">Reject</button>
-            <button class="btn-approve" id="esc-approve">Approve &amp; send</button>
-          </div>
+      <dialog class="esc-modal" id="esc-modal" aria-labelledby="esc-title" aria-describedby="esc-why">
+        <div class="esc-head"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5zM9 12l2 2 4-5"/></svg><strong>Approval request</strong><span id="esc-day-label"></span><button type="button" class="esc-later" id="esc-later" aria-label="Close and review later">×</button></div>
+        <div class="esc-body">
+          <h4 id="esc-title" tabindex="-1"></h4>
+          <div class="esc-sub" id="esc-sub"></div>
+          <p class="esc-why" id="esc-why"></p>
+          <div class="esc-draft"><b id="esc-draft-label">Drafted by the agent</b><div id="esc-draft"></div></div>
         </div>
-      </div>
+        <div class="esc-foot">
+          <button type="button" class="btn-reject" id="esc-reject">Reject</button>
+          <button type="button" class="btn-approve" id="esc-approve"><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Approve &amp; send</span></button>
+        </div>
+      </dialog>
     </div>
-
-    <div class="prose">
-      <div class="box">
-        <h3><!--copy:simulation-05:inline:35aea2d860df79205c38-->Reading the action log<!--/copy--></h3>
-        <!--copy:simulation-06:flow:ba0723fcc757fdc0804b--><p>Run 30 days. Notice: 1,200 account-checks, maybe 8 actions, maybe 2 escalations. That gap — between how often it woke up and how rarely it acted — is the entire difference between an agent and a chatbot, made visible. A chatbot does 100% of the work it's asked. An agent decides how much work even needs doing. That's the "oh, that's where this goes" beat.</p><!--/copy-->
-      </div>
-    </div>
-
-    <details class="lesson-note" id="account-manager">
-      <summary><!--copy:account-manager-01:inline:15d82c47484924e65e34-->What an account manager watches<!--/copy--></summary>
-      <div class="prose">
-        <h3><!--copy:account-manager-02:inline:6200f3c25c1850e32ab2-->Let's hire an Account Manager.<!--/copy--></h3>
-        <!--copy:account-manager-03:flow:de35e3dc39295d100c19--><p>Customer service is the easy demo — it's reactive, a ticket comes in and you answer it. Boring. A great <strong>Account Manager</strong> is a far better example because the job isn't reactive at all. An AM owns a book of business and works it proactively. They're never surprised and always early. That "always early" is exactly the thing people don't realize is now automatable.</p><!--/copy-->
-
-        <!--copy:account-manager-04:flow:6464571a164be11a4ef9--><p>The mediocre AM processes renewals. The amazing one is running a quiet intelligence operation on every account. So the real thesis here:</p><!--/copy-->
-
-        <p class="pull"><!--copy:account-manager-05:inline:edd7f77ea9cfbd41ee1e-->The leap isn't automating the AM's tasks. It's automating the AM's attention.<!--/copy--></p>
-
-        <!--copy:account-manager-06:flow:f8b2e5aa0dbceb2ed63d--><p>The tasks — send the renewal email, route the ticket, grant the discount — are the boring 20%. The 80% that makes a great AM great is <strong>deciding what to pay attention to</strong>: across the whole book, against the open world, over time. A chatbot can't do that. An agent with tools, memory, and its own clock can start to. Here's what a world-class AM actually does, and note how little of it is reactive:</p><!--/copy-->
-
-        <h4><!--copy:account-manager-07:inline:c63e74a2073124adf759-->They know before you do.<!--/copy--></h4>
-        <!--copy:account-manager-08:flow:0ef29ab1804fef6220df--><p>The client raised a Series B → that's an expansion conversation, not a renewal. New regulation hit their industry → proactive outreach. And the dangerous one: <strong>the champion just changed their LinkedIn headline to a new company.</strong> Your internal advocate is leaving — and you also just got a warm lead wherever they landed. One signal, two plays. None of this is in your CRM. It's out in the world.</p><!--/copy-->
-
-        <h4><!--copy:account-manager-09:inline:3f17cdc3f0b058ed5523-->They connect dots across the book.<!--/copy--></h4>
-        <!--copy:account-manager-10:flow:4ce26ddae4360a52f8f8--><p>Three accounts asked about the same missing feature this month → that's not three tickets, it's a product signal. A human juggling 40 accounts struggles to see it. An agent watching all of them at once is structurally good at this — a place it could plausibly beat the human, which is a more interesting claim than "it's as good as a person."</p><!--/copy-->
-
-        <h4><!--copy:account-manager-11:inline:1c5dd794f06f79d443ba-->They maintain relationships, not transactions.<!--/copy--></h4>
-        <!--copy:account-manager-12:flow:a416c1bb404a26023dd3--><p>They schedule regular catch-ups — per person, not per account, because an account doesn't have a LinkedIn but people do. They notice 60 days of silence on a healthy account is itself a risk. They remember the client mentioned a Q3 launch and check in on it. This is where memory and proactivity compound into something a chatbot fundamentally cannot do: hold a relationship over time.</p><!--/copy-->
-
-        <h4><!--copy:account-manager-13:inline:f3f2ff5ef35183d13ba6-->They triage the whole book every morning.<!--/copy--></h4>
-        <!--copy:account-manager-14:flow:20db0d368ad769cd52b3--><p>Not "is there a ticket" — but "rank my 40 accounts by risk and opportunity today, and tell me where to spend my attention." They walk in knowing the three accounts that need them today and ignore the 37 that are fine. That triage-and-prioritize move is the most senior-employee behavior there is.</p><!--/copy-->
-
-        <div class="box">
-          <h4><!--copy:account-manager-15:inline:c8b8932f552f80bb665f-->Contact data and privacy<!--/copy--></h4>
-          <p><!--copy:account-manager-16:inline:3aa969e8ee92c40a4f40--><strong>Scraping LinkedIn is against their ToS and they block it hard.</strong> In a real build, "check LinkedIn" means consuming a people-intelligence feed — a CRM enrichment vendor, Clay, a sales-intel provider — not literally scraping. Which source is a swappable detail; the agent pattern is identical. In a toy, you just hand it a faked table of person-events.<!--/copy--></p>
-          <!--copy:account-manager-17:flow:cd6294eb6adfa1dc152b--><p><strong>And there's a privacy line.</strong> A great human AM quietly tracking a named person's job moves is normal and nobody blinks. An automated system doing it at scale reads differently, even when every fact is public. Naming that shows you've thought about where this goes — not just that it's cool.</p><!--/copy-->
-        </div>
-      </div>
-    </details>
 
     <details class="lesson-note" id="responsibilities">
-      <summary><!--copy:responsibilities-01:inline:8c127f0c5f668b668508-->Renewals, tickets and discounts<!--/copy--></summary>
+      <summary><!--copy:responsibilities-01:inline:661a3f73c759b877f48e-->How the account manager decides<!--/copy--></summary>
       <div class="prose">
-        <h3><!--copy:responsibilities-02:inline:bf70846317a91d210378-->The features aren't features. They're the curriculum.<!--/copy--></h3>
-        <!--copy:responsibilities-03:flow:018d455c02857637d271--><p>Give the AM three jobs and each one teaches a distinct, load-bearing concept. That's why this example is worth building: it covers the whole surface without feeling like a checklist.</p><!--/copy-->
-
-        <div class="lessons">
-          <div class="lesson">
-            <h4><!--copy:responsibilities-05:inline:6bb027cae12f08252ecc-->Renewals<!--/copy--> <!--copy:responsibilities-04:inline:274e78fad04392faca3d-->on a schedule<!--/copy--></h4>
-            <!--copy:responsibilities-06:flow:82c3a5bb82f11435818b--><p>The showpiece. No human starts it — the agent works backward from renewal dates on its own clock. 90 days out it glances, 60 it checks health, 30 it reaches out. Most accounts on most days, it does nothing. Choosing who and when is the agentic move. This is the thing that makes it an agent and not a chatbot.</p><!--/copy-->
-          </div>
-          <div class="lesson">
-            <h4><!--copy:responsibilities-07:inline:bcba696f3eb100537ab0-->Routing<!--/copy--> <!--copy:responsibilities-08:inline:638c01303ad71c23d2d4-->support tickets<!--/copy--></h4>
-            <!--copy:responsibilities-09:flow:8aebd1a0df12915bd257--><p>A ticket lands and the agent decides: answer it, send to eng, jump on a churn risk, or recognize a renewal conversation in disguise — then hooks the right system (open a Linear issue, ping eng in Slack, reply). The webhook fires identically every time; the judgment is the agent. Your event-triggered counterpart to the scheduled renewals.</p><!--/copy-->
-          </div>
-          <div class="lesson">
-            <h4><!--copy:responsibilities-11:inline:bbf45efe4f37dcd66b38-->Discounts<!--/copy--> <!--copy:responsibilities-10:inline:3539683bfd5c88554777-->that need approval<!--/copy--></h4>
-            <!--copy:responsibilities-12:flow:1707a991482775908986--><p>The most important one. You'd never let a new AM hand out unlimited discounts. There's a ladder — and that ladder is the permission boundary. Without it, discounts are the scariest thing in the build. With it, they're the whole point.</p><!--/copy-->
-          </div>
-        </div>
-
-        <!--copy:responsibilities-13:flow:75303c96178ffdf75120--><p>And catch-ups and people-monitoring aren't two more features bolted on — they're the <strong>people layer</strong> that turns "account manager" into "relationship manager," which is what a great one actually is.</p><!--/copy-->
+        <!--copy:responsibilities-06:flow:f2510c826151ae58dca1--><p>Renewals. It checks the renewal date and the health of the account before deciding whether to reach out.</p><!--/copy-->
+        <!--copy:responsibilities-09:flow:0d5d1e93fc3c71dc234a--><p>Support. A routine ticket goes to the right team. A ticket from an account about to renew can also trigger a personal follow-up.</p><!--/copy-->
+        <!--copy:responsibilities-12:flow:4f875f4161920797d3ea--><p>Discounts. It can grant a small discount on its own. A bigger exception comes to you with a draft and a reason.</p><!--/copy-->
       </div>
     </details>
-
-    <details class="lesson-note" id="hiring">
-      <summary><!--copy:hiring-01:inline:619cd9f7e38bcc96fb3c-->Giving an agent a job<!--/copy--></summary>
-      <div class="prose">
-        <h3><!--copy:hiring-02:inline:057eaa891e498996c0cf-->Stop thinking "automation." Think "hiring."<!--/copy--></h3>
-        <!--copy:hiring-03:flow:3d29e8a4e7d5f5c9ab8d--><p>The cleanest mental model isn't in any framework doc. It's this: <strong>what would a person you hired do?</strong> A human employee already is a trigger, a loop, tools, memory, and judgment all bundled together — and nobody had to explain any of that to you. So borrow it.</p><!--/copy-->
-
-        <p class="pull"><!--copy:hiring-04:inline:90b095cffac94ed92322-->You don't tell a hire "at 9:00 do X, at 9:05 do Y." You give them a job and they figure out the steps.<!--/copy--></p>
-
-        <!--copy:hiring-05:flow:f68aa4a4220d1bbc98f9--><p>Watch how every piece of the architecture maps onto something obvious about employing a person:</p><!--/copy-->
-
-        <div class="lessons">
-          <div class="lesson">
-            <h4><!--copy:hiring-06:inline:7e2c3cdbe5733f1a88eb-->They have a job, not a script.<!--/copy--></h4>
-            <!--copy:hiring-07:flow:31a90e1fd1a1f0bb3776--><p>"Own the renewals." They work out the steps themselves. That's goal-not-instructions — the prompt defines a role, not a procedure.</p><!--/copy-->
-          </div>
-          <div class="lesson">
-            <h4><!--copy:hiring-08:inline:714dd58c73225ea88561-->They notice things on their own.<!--/copy--></h4>
-            <!--copy:hiring-09:flow:db8427209731b0b75cc8--><p>They don't sit frozen waiting to be poked. A request lands, they handle it; a slow afternoon, they get ahead. You don't cron a person — they have a calendar and they can see their inbox. The "trigger problem" solves itself when the employee manages their own attention.</p><!--/copy-->
-          </div>
-          <div class="lesson">
-            <h4><!--copy:hiring-10:inline:9d86ded69366822e7779-->They escalate.<!--/copy--></h4>
-            <!--copy:hiring-11:flow:a6cf18c99808fa5805dc--><p>Routine thing, they just handle it. Weird or expensive thing, they walk over and ask. The permission boundary is literally seniority — a junior checks more, a senior you trust to act.</p><!--/copy-->
-          </div>
-          <div class="lesson">
-            <h4><!--copy:hiring-12:inline:500e58d28d42b007b731-->They report back.<!--/copy--></h4>
-            <!--copy:hiring-13:flow:4088f204ec1b58b33a46--><p>End of day: "handled 12, drafted 3 for your review, flagged one." You're not watching them work. You're getting the summary. That's supervision instead of driving.</p><!--/copy-->
-          </div>
-        </div>
-
-        <!--copy:hiring-14:flow:d3d597ef5cf88dcba191--><p>So "managed agents" collapses into something you already know how to think about: <strong>you scoped a job, set what they can do solo versus check with you on, and they tell you what they did.</strong> All the cron-vs-webhook-vs-queue stuff is just "how does this employee know it's time to work." For a person the answer is eyes and a clock — boring plumbing we don't notice because it comes standard. For an agent you have to wire it up, but it's the same boring plumbing.</p><!--/copy-->
-
-        <div class="box">
-          <h4><!--copy:hiring-15:inline:51a72556b1ec022dea8b-->What an agent remembers<!--/copy--></h4>
-          <!--copy:hiring-16:flow:d89ebb38336dc5b65dc8--><p>A new human hire is dumb in week one and sharp by month three. An agent is exactly as sharp every time it wakes up — it doesn't learn your accounts unless you build memory in. So it's less "hiring someone" and more <strong>"hiring someone with great instincts and total amnesia, who re-reads the same onboarding doc every morning."</strong> Which tells you something load-bearing: the onboarding doc — the prompt, the examples, the guardrails — is the employee. With a person that doc decays in relevance as they learn. With an agent, it's the whole job.</p><!--/copy-->
-        </div>
-      </div>
-    </details>
-
-    <details class="lesson-note" id="fixtures">
-      <summary><!--copy:fixtures-01:inline:cdd909c65946e6218e40-->Inside the simulation<!--/copy--></summary>
-      <div class="prose">
-        <h3><!--copy:fixtures-02:inline:4f20cdd87e67024c1ab2-->Everything fake, everything inspectable.<!--/copy--></h3>
-        <!--copy:fixtures-03:flow:9cfbc45cb92ee361462d--><p>For a 101, in-process and observable beats deployed every time. The entire pedagogical value is that you can watch the judgment happen. So:</p><!--/copy-->
-        <ol class="loop">
-          <li><!--copy:fixtures-04:inline:c3361e7edf9a7a27ebf8--><b>A <code>now()</code> you control.</b> Advance the clock one day at a time and watch the renewal logic fire. Simulating a date approaching is trivial.<!--/copy--></li>
-          <li><!--copy:fixtures-05:inline:ea54c4fc50dcbbbb86ef--><b>An accounts table and a people table you can edit by hand.</b> The memory, in plain JSON or a single DB file.<!--/copy--></li>
-          <li><!--copy:fixtures-06:inline:e6c954fca3327620b129--><b>A stubbed people-signal feed.</b> A little table of events — <code>champion_left</code>, <code>promoted</code>, <code>new_hire</code> — standing in for the LinkedIn/enrichment layer.<!--/copy--></li>
-          <li><!--copy:fixtures-07:inline:8e6e5c6405b150dae567--><b>Real web search for company news.</b> This one you don't fake — let it actually go find that a real, public company raised a round, and watch it change its plan. The bit that reaches into the real world lands hardest.<!--/copy--></li>
-          <li><!--copy:fixtures-08:inline:c1e1094fcf25c57cb3a2--><b>The LLM does the judgment.</b> The sweep, the scoring, the per-person catch-up drafting.<!--/copy--></li>
-          <li><!--copy:fixtures-09:inline:6dde8fd596546ec2376c--><b>Tools are logged stubs.</b> "send email," "open ticket," "grant discount," "escalate" just log what they would do. You read the log and see the decisions.<!--/copy--></li>
-        </ol>
-
-        <!--copy:fixtures-10:flow:fe7d5c3e8c80a4096ca3--><p>One screen. You press "advance one day" and watch your AM think: account #12 is fine, skip it. Account #7's champion just left and there's a renewal in 90 days — draft a re-engagement play, flag it for you. Account #3 is renewal-due and happy — auto-send the standard renewal. The boring actions become the output of the interesting thinking, instead of being the whole thing.</p><!--/copy-->
-
-        <div class="box">
-          <h4><!--copy:fixtures-11:inline:86875e4b6638c2876fb6-->Limits of the simulation<!--/copy--></h4>
-          <!--copy:fixtures-12:flow:dd81ff800b1a689b16f0--><p>Real fund-subscription account management is high-stakes, compliance-heavy, LP/GP relationship work. Frame this explicitly as a <strong>toy that teaches the agent pattern</strong> — not a thing you'd point at real clients. That framing is free and it keeps the whole thing clean.</p><!--/copy-->
-        </div>
-      </div>
-    </details>
-  </section>
-
-  <section class="reveal" id="agent-builder" aria-labelledby="agent-builder-title">
-    <div class="prose">
-      <h2 id="agent-builder-title"><!--copy:builder-02:inline:c10f264071a10705c03b-->Wire an agent<!--/copy--></h2>
-      <!--copy:builder-03:flow:2877358872fedfc4143f--><p>The toy above showed what a wired-up AM agent does. This shows you what the wiring is. Click an empty slot, pick something from the palette. Wires draw themselves. Hit <strong>Run a tick</strong> and watch a real event flow through the graph you built.</p><!--/copy-->
-      <!--copy:builder-04:flow:132c8854a8345b7f8017--><p>Most agent tutorials lead with <code>cron</code> and <code>webhook</code> and the whole thing feels like plumbing. It's not. <strong>A trigger is anything that changes in the world.</strong> A wearable. A door sensor. An energy price. A champion's job title on LinkedIn. The palette below is a buffet — most options have nothing to do with account management, on purpose. Same brain, swap the trigger, completely different employee.</p><!--/copy-->
-    </div>
-
-    <div class="lesson-widget">
-      <div class="builder" id="builder">
-        <div class="builder-top">
-          <span class="builder-title"><span class="dot"></span>Agent Builder · live</span>
-          <div class="builder-ctrl">
-            <button class="b-btn primary" id="bb-run">▶ Run a tick</button>
-            <button class="b-btn" id="bb-am">📒 Load AM preset</button>
-            <button class="b-btn" id="bb-self">🧍 Personal preset</button>
-            <button class="b-btn" id="bb-clear">↺ Clear</button>
-          </div>
-        </div>
-
-        <div class="builder-canvas" id="b-canvas">
-          <svg class="wires" id="b-wires" aria-hidden="true"></svg>
-
-          <div class="b-col triggers-col">
-            <div class="b-col-head">🔔 Triggers — what wakes it up</div>
-            <div class="b-slot" data-slot="t1" data-kind="trigger"></div>
-            <div class="b-slot" data-slot="t2" data-kind="trigger"></div>
-            <div class="b-slot" data-slot="t3" data-kind="trigger"></div>
-          </div>
-
-          <div class="b-col brain-col">
-            <div class="b-brain" id="b-brain">
-              <div class="b-brain-icon">🧠</div>
-              <div class="b-brain-label">The Brain</div>
-              <div class="b-brain-sub">decides what to do</div>
-            </div>
-          </div>
-
-          <div class="b-col tools-col">
-            <div class="b-col-head">🛠 Tools — what it can do</div>
-            <div class="b-slot" data-slot="x1" data-kind="tool"></div>
-            <div class="b-slot" data-slot="x2" data-kind="tool"></div>
-            <div class="b-slot" data-slot="x3" data-kind="tool"></div>
-            <div class="b-slot" data-slot="x4" data-kind="tool"></div>
-            <div class="b-slot" data-slot="x5" data-kind="tool"></div>
-          </div>
-        </div>
-
-        <div class="b-readout" id="b-readout" role="log" aria-label="Agent run">
-          <div class="ro-line ro-idle">click an empty slot, then pick something from the palette below — or load a preset and hit ▶</div>
-        </div>
-
-        <div class="palette">
-          <div class="palette-head">
-            <span class="palette-title">Palette — <b id="b-palette-hint">click a slot first ↑</b></span>
-            <div class="palette-tabs">
-              <button class="palette-tab active" data-cat="trigger" aria-pressed="true">🔔 Triggers · 16</button>
-              <button class="palette-tab" data-cat="tool" aria-pressed="false">🛠 Tools · 14</button>
-            </div>
-          </div>
-          <div class="palette-grid" id="b-palette"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="prose">
-      <div class="box">
-        <h3><!--copy:builder-05:inline:2d24b3eeebdee7eac6cd-->Two configurations to try<!--/copy--></h3>
-        <p><!--copy:builder-06:inline:fcb0d31ad64898872140-->Hit <strong>Clear</strong>, then build an <strong>Anniversary Agent</strong>: drop &quot;7 days before anniversary&quot; in a trigger slot, &quot;Place an order&quot; and &quot;Send email&quot; in tool slots. Run a tick. Same brain. Totally different employee — and notice &quot;Place an order&quot; has a gold rule marking its approval limit. Above the spend threshold it'll draft instead of just charging your card.<!--/copy--></p>
-        <!--copy:builder-07:flow:b3768269b801e4449267--><p>Or try wiring an <strong>HRV+Sleep Wellness Agent</strong> with just two triggers (sleep score &lt; 60, HRV spike) and one tool (push you a reminder). Run it five times. Same brain reads the signals differently and writes different reminders — the judgment lives in the brain, not in your wiring.</p><!--/copy-->
-      </div>
-
-      <p><!--copy:builder-08:inline:9d9feff1492b4f9e265a-->The leap from this toy to real code is small. Each node maps to a real construct: triggers are functions registered with a scheduler or webhook handler, tools are function definitions handed to the LLM, the gate is a permission check before the tool fires. In a real implementation each card would have a second tab — <code>Behavior | Code</code> — showing the actual snippet: <code>cron('0 9 * * *', () =&gt; agent.run())</code> on the trigger, <code>tools.sendEmail({to, subject, body})</code> on the tool. The wiring you just did is the architecture. Wrap each node in real code and you have the agent.<!--/copy--></p>
-    </div>
-
-    <details class="lesson-note" id="architecture">
-      <summary><!--copy:architecture-01:inline:850b127379033d94e744-->The agent loop<!--/copy--></summary>
-      <div class="prose">
-        <h3><!--copy:architecture-02:inline:81d5026253d43d936348-->The architecture.<!--/copy--></h3>
-        <!--copy:architecture-03:flow:1dfb908be001f18c767b--><p>Strip the romance off and a proactive agent is a <strong>dumb trigger plus a smart body.</strong> The trigger isn't the agent any more than your alarm clock is you — it just wakes the thing up. Here's the shape:</p><!--/copy-->
-
-        <figure>
-          <div class="diagram" role="region" aria-label="Agent architecture diagram" tabindex="0">
-            <svg role="img" aria-label="Triggers, agent loop, tools, permissions and human supervision" viewBox="0 0 760 560" xmlns="http://www.w3.org/2000/svg" font-family="Spline Sans Mono, monospace">
-              <defs>
-                <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
-                  <path d="M0,0 L7,3.2 L0,6.4 z" fill="#1a1814"/>
-                </marker>
-                <marker id="arrR" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
-                  <path d="M0,0 L7,3.2 L0,6.4 z" fill="#c4451f"/>
-                </marker>
-              </defs>
-              <text x="20" y="30" font-size="12" letter-spacing="2" fill="#c4451f">① TRIGGERS — "the plumbing"</text>
-              <g font-size="13" fill="#1a1814">
-                <rect x="20" y="44" width="180" height="44" rx="4" fill="#ebe6d8" stroke="#1a1814" stroke-width="1.5"/>
-                <text x="34" y="64" font-weight="600">⏰ Clock / cron</text>
-                <text x="34" y="80" font-size="11" fill="#4a463d">"every morning, sweep"</text>
-                <rect x="20" y="98" width="180" height="44" rx="4" fill="#ebe6d8" stroke="#1a1814" stroke-width="1.5"/>
-                <text x="34" y="118" font-weight="600">📨 Webhook / event</text>
-                <text x="34" y="134" font-size="11" fill="#4a463d">"a ticket just arrived"</text>
-                <rect x="20" y="152" width="180" height="44" rx="4" fill="#ebe6d8" stroke="#1a1814" stroke-width="1.5"/>
-                <text x="34" y="172" font-weight="600">🔁 Self-scheduled</text>
-                <text x="34" y="188" font-size="11" fill="#4a463d">"recheck this in 4h"</text>
-              </g>
-              <path d="M200,66 C260,66 270,250 318,272" fill="none" stroke="#1a1814" stroke-width="1.5" marker-end="url(#arr)"/>
-              <path d="M200,120 C270,120 280,260 318,282" fill="none" stroke="#1a1814" stroke-width="1.5" marker-end="url(#arr)"/>
-              <path d="M200,174 C270,200 280,280 318,292" fill="none" stroke="#1a1814" stroke-width="1.5" marker-end="url(#arr)"/>
-              <text x="330" y="200" font-size="12" letter-spacing="2" fill="#2b4a6f">② THE BODY — "the judgment"</text>
-              <rect x="330" y="214" width="220" height="150" rx="6" fill="#fbf9f3" stroke="#2b4a6f" stroke-width="2.5"/>
-              <text x="440" y="244" font-size="15" font-weight="600" fill="#1a1814" text-anchor="middle" font-family="Fraunces, serif">The agent loop</text>
-              <text x="346" y="272" font-size="12" fill="#1a1814">observe state</text>
-              <text x="346" y="294" font-size="12" fill="#1a1814">→ decide if anything matters</text>
-              <text x="346" y="316" font-size="12" fill="#1a1814">→ pick a tool &amp; act</text>
-              <text x="346" y="338" font-size="12" fill="#1a1814">→ check result · repeat</text>
-              <text x="346" y="357" font-size="11" fill="#8a8475">…until the goal's met (or it escalates)</text>
-              <path d="M440,364 L440,398" fill="none" stroke="#1a1814" stroke-width="1.5" marker-end="url(#arr)"/>
-              <path d="M460,398 L460,372" fill="none" stroke="#1a1814" stroke-width="1.5" marker-end="url(#arr)"/>
-              <rect x="330" y="400" width="220" height="56" rx="6" fill="#f4ead0" stroke="#b08428" stroke-width="2"/>
-              <text x="440" y="424" font-size="13" font-weight="600" fill="#1a1814" text-anchor="middle">🧠 Memory (the onboarding doc</text>
-              <text x="440" y="442" font-size="13" font-weight="600" fill="#1a1814" text-anchor="middle">it re-reads every wake-up)</text>
-              <text x="580" y="30" font-size="12" letter-spacing="2" fill="#3d5e3a">③ TOOLS</text>
-              <g font-size="11.5" fill="#1a1814">
-                <rect x="580" y="44" width="160" height="34" rx="4" fill="#e8efe5" stroke="#3d5e3a" stroke-width="1.5"/>
-                <text x="592" y="65">🔎 web / news search</text>
-                <rect x="580" y="84" width="160" height="34" rx="4" fill="#e8efe5" stroke="#3d5e3a" stroke-width="1.5"/>
-                <text x="592" y="105">👤 people-signal feed</text>
-                <rect x="580" y="124" width="160" height="34" rx="4" fill="#e8efe5" stroke="#3d5e3a" stroke-width="1.5"/>
-                <text x="592" y="145">✉️ send / draft email</text>
-                <rect x="580" y="164" width="160" height="34" rx="4" fill="#e8efe5" stroke="#3d5e3a" stroke-width="1.5"/>
-                <text x="592" y="185">🎫 open eng ticket</text>
-                <rect x="580" y="204" width="160" height="34" rx="4" fill="#e8efe5" stroke="#3d5e3a" stroke-width="1.5"/>
-                <text x="592" y="225">💸 grant discount</text>
-              </g>
-              <path d="M550,272 C566,150 568,120 580,100" fill="none" stroke="#3d5e3a" stroke-width="1.4" marker-end="url(#arr)"/>
-              <path d="M550,290 C566,260 568,240 580,222" fill="none" stroke="#3d5e3a" stroke-width="1.4" marker-end="url(#arr)"/>
-              <text x="330" y="492" font-size="12" letter-spacing="2" fill="#c4451f">④ PERMISSION GATE — "seniority"</text>
-              <rect x="330" y="500" width="410" height="48" rx="6" fill="#fbf9f3" stroke="#c4451f" stroke-width="2"/>
-              <text x="346" y="522" font-size="12" fill="#3d5e3a" font-weight="600">within authority → act solo</text>
-              <text x="346" y="540" font-size="12" fill="#c4451f" font-weight="600">past the line → draft &amp; escalate to a human</text>
-              <path d="M440,456 L440,500" fill="none" stroke="#c4451f" stroke-width="1.5" marker-end="url(#arrR)"/>
-              <text x="20" y="430" font-size="12" letter-spacing="2" fill="#2b4a6f">⑤ THE HUMAN</text>
-              <rect x="20" y="444" width="180" height="104" rx="6" fill="#e6ecf2" stroke="#2b4a6f" stroke-width="2"/>
-              <text x="110" y="472" font-size="14" font-weight="600" fill="#1a1814" text-anchor="middle" font-family="Fraunces, serif">You — supervising</text>
-              <text x="36" y="496" font-size="11.5" fill="#1a1814">· approve escalations</text>
-              <text x="36" y="514" font-size="11.5" fill="#1a1814">· read the EOD report</text>
-              <text x="36" y="532" font-size="11.5" fill="#1a1814">· give feedback → memory</text>
-              <path d="M330,524 C260,524 230,500 200,498" fill="none" stroke="#c4451f" stroke-width="1.5" marker-end="url(#arrR)"/>
-            </svg>
-          </div>
-          <figcaption class="caption"><!--copy:architecture-04:inline:f8af4d91e62bd74486e9-->dumb triggers wake it · the loop decides · tools act · the gate decides solo-vs-escalate · the human supervises &amp; feeds memory<!--/copy--></figcaption>
-        </figure>
-
-        <h4><!--copy:architecture-05:inline:f0fccd6f6de42a96e98a-->The loop, in plain words<!--/copy--></h4>
-        <ol class="loop">
-          <li><!--copy:architecture-06:inline:8c5480cdcd204ddde88d--><b>Something wakes it.</b> A clock, an event, or its own previously-set reminder. The least cronjobby version lets the agent set its own next wake-time — "nothing's happening, check back in 4 hours" vs. "this is hot, recheck in 5 minutes." Deciding when to care is itself an agent decision.<!--/copy--></li>
-          <li><!--copy:architecture-07:inline:fd67edf2ec410174e4c9--><b>It reads its memory.</b> Per-account and per-person state — last contact, open tickets, sentiment, prior discounts, the relationship history. Without this it has no relationship, and an AM with no memory is just a mail merge.<!--/copy--></li>
-          <li><!--copy:architecture-08:inline:77bd8c8a370ed4c1b98f--><b>It goes and gets fresh signal.</b> Web/news search on the company; the people-signal feed for job moves and promotions. This is the part that reaches into the actual world, not the database.<!--/copy--></li>
-          <li><!--copy:architecture-09:inline:da5c1e5ad1bcb9abad8f--><b>It thinks.</b> Fuse account risk with people events — champion-left on a renewal-due account = top of the list — and rank the whole book by where attention should go today.<!--/copy--></li>
-          <li><!--copy:architecture-10:inline:1e1c82993dc03579919d--><b>It acts — within the gate.</b> Clear-cut and within authority: auto-send the renewal, grant the small discount, route the ticket. Past the line: draft it and escalate.<!--/copy--></li>
-          <li><!--copy:architecture-11:inline:0f031ec1b3fd0c50e68a--><b>It reports back.</b> End-of-day summary of what it did, drafted, and flagged. (Note: that report is itself just a humble cron job — the reactive work is event-driven, the reporting is scheduled. Both, each doing what it's good at.)<!--/copy--></li>
-        </ol>
-
-        <h4><!--copy:architecture-12:inline:fdd0d440de0b8d23b2d8-->The permission ladder, concretely<!--/copy--></h4>
-        <!--copy:architecture-13:flow:e4b57d02e316bb94d4fd--><p>This is what "managed" means. It's a seniority ladder, and it makes the abstract idea of guardrails completely obvious:</p><!--/copy-->
-
-        <div class="table-scroll" role="region" tabindex="0" aria-label="Discount permissions"><table class="ladder">
-            <thead><tr><th scope="col"><!--copy:architecture-14:inline:cb72ec985b5f3d754e23-->Discount<!--/copy--></th><th scope="col"><!--copy:architecture-15:inline:b3aeeb32a0c7c5d45b6e-->Situation<!--/copy--></th><th scope="col"><!--copy:architecture-16:inline:b80e403d2645d45e3503-->Authority<!--/copy--></th></tr></thead>
-            <tbody>
-              <tr><td><!--copy:architecture-17:inline:939f896845017f6b3fbb-->≤ 10%<!--/copy--></td><td><!--copy:architecture-18:inline:8e031259b3cd12d00062-->Routine retention, healthy account<!--/copy--></td><td><!--copy:architecture-19:inline:0ec90e110ba3a2963173-->acts solo<!--/copy--></td></tr>
-              <tr><td><!--copy:architecture-20:inline:d1c54344a2c36f6f982f-->10–20%<!--/copy--></td><td><!--copy:architecture-21:inline:a82244505c5b9c6cb34b-->At-risk account, bigger ask<!--/copy--></td><td><!--copy:architecture-22:inline:1ec8622da196a90e8a74-->drafts → you approve<!--/copy--></td></tr>
-              <tr><td><!--copy:architecture-23:inline:9c6bd99baea783583ad4-->&gt; 20%<!--/copy--></td><td><!--copy:architecture-24:inline:c9ca6c338fbf1f9686c5-->Strategic / unusual terms<!--/copy--></td><td><!--copy:architecture-25:inline:88e3091120372cb78677-->deal desk / human only<!--/copy--></td></tr>
-            </tbody>
-        </table></div>
-
-        <h4><!--copy:architecture-26:inline:ad1c7fce19f21772a9aa-->The data model is the whole upgrade<!--/copy--></h4>
-        <!--copy:architecture-27:flow:7ede94d2f1d2dad3a682--><p>Two tables turn "account bot" into "relationship manager":</p><!--/copy-->
-        <div class="fields">
-          <div><!--copy:architecture-28:inline:72b18a42176eeddfe314-->accounts: renewal_date<!--/copy--> · <!--copy:architecture-29:inline:a4978c0cc5980fd52fa0-->plan · usage_trend<!--/copy--> · <!--copy:architecture-30:inline:8a530fb95f6c31a1d929-->health · discount_history<!--/copy--></div>
-          <div><!--copy:architecture-31:inline:5cc323883e2ad1aa8835-->people: name · role<!--/copy--> <!--copy:architecture-32:inline:e146ccd82c0f9c49fed8-->→ account_id<!--/copy--> · <!--copy:architecture-33:inline:9b2ee9ad7cf8a0a4cb1f-->relationship_strength<!--/copy--> · <!--copy:architecture-34:inline:c73ac7cec7d68f535383-->last_real_contact · cadence<!--/copy--> · <!--copy:architecture-35:inline:785cf307d22aea1a0238-->recent_signals[]<!--/copy--></div>
-        </div>
-        <!--copy:architecture-36:flow:16806aedf5ad92caa976--><p>An account doesn't have a LinkedIn. People do. The moment people are first-class, both "schedule catch-ups" and "watch for job moves" fall out for free — they're the same move, the agent maintaining a relationship graph instead of an account row.</p><!--/copy-->
-      </div>
-    </details>
-
-    <details class="lesson-note" id="compliance">
-      <summary><!--copy:compliance-01:inline:8b6b4b8c7fdac5114c07-->Employee security checks<!--/copy--></summary>
-      <div class="prose">
-        <h3><!--copy:compliance-02:inline:2684d3968802838777bc-->Now hire one more — somewhere weirder.<!--/copy--></h3>
-        <!--copy:compliance-03:flow:0764949f3c53dc0d9990--><p>The AM isn't a special case. The pattern — own a domain, watch your sensors, decide what deserves attention today, act within your authority — runs everywhere. Here's the same shape in a totally different domain, just to prove it isn't AM-flavored.</p><!--/copy-->
-
-        <h4><!--copy:compliance-04:inline:f9ab8d688d292d48d73e-->The security-checklist person.<!--/copy--></h4>
-        <!--copy:compliance-05:flow:1ee63f9831ad99115902--><p>Every company has one — or a team, or a Notion page nobody reads. Their job: make sure every employee follows the security checklist. New hire started Monday? Confirm WARP is installed. Background check submitted but not back yet? Don't grant prod. Annual training due in 7 days? Nudge. Still not done at 0 days? Nudge again, with feeling. Escalating? Loop in their manager.</p><!--/copy-->
-
-        <!--copy:compliance-06:flow:6a1fdef48e51554270d9--><p>Mediocre version of this job: a quarterly spreadsheet someone audits by hand. Great version: a quiet agent watching the whole company, every day, doing nothing on most days. Sound familiar?</p><!--/copy-->
-
-        <!--copy:compliance-07:flow:71a4cbe19222e658ecf2--><p>Same three layers from the architecture you're about to see, named for this job:</p><!--/copy-->
-
-        <div class="spectrum">
-          <div class="srow">
-            <div class="slabel"><!--copy:compliance-08:inline:76140e34f635bb941ff5-->Sensors<!--/copy--></div>
-            <div class="sbody"><b><!--copy:compliance-09:inline:6674a5198b8330f5d365-->What it can perceive.<!--/copy--></b><span><!--copy:compliance-10:inline:de721ff1a9cd72e8c25e-->HR system → new hires, terminations, role changes · MDM → is WARP running, OS up to date, disk encrypted · background-check API → status of each open check · LMS → who's completed training, who's overdue · Slack → did the nudge get an ack · calendar → is this person on PTO (don't bug them).<!--/copy--></span></div>
-          </div>
-          <div class="srow">
-            <div class="slabel"><!--copy:compliance-11:inline:d8211e24e83d1600a1b0-->Reasoning<!--/copy--></div>
-            <div class="sbody"><b><!--copy:compliance-12:inline:b26e04d9bcd0aac7a66e-->What it decides.<!--/copy--></b><span><!--copy:compliance-13:inline:7d25ebb9ea479b9becc5-->Who's out of compliance, by what, and how overdue. Have I already nudged them today (don't be the annoying agent). Is this routine, or has it crossed into "tell their manager." New-hire week is gentle; day 30 with no WARP isn't gentle.<!--/copy--></span></div>
-          </div>
-          <div class="srow">
-            <div class="slabel"><!--copy:compliance-14:inline:90087245130446b5bc33-->Actuators<!--/copy--></div>
-            <div class="sbody"><b><!--copy:compliance-15:inline:86f1e62db519467dbc62-->What it can do.<!--/copy--></b><span><!--copy:compliance-16:inline:0b4f853ebd63dfba57a6-->Slack DM the employee · email with a how-to link · ping the manager once it crosses the line · open an IT ticket when a check is stuck on someone else · mark complete when the sensor confirms it.<!--/copy--></span></div>
-          </div>
-        </div>
-
-        <!--copy:compliance-17:flow:34a35f3e5836415fa0c4--><p>Two agents now — Account Manager and Security Compliance. Two domains, one shape. Renewal date maps to background-check status. People-signal feed maps to MDM. Discount cap maps to "can DM the employee but can't loop in their manager without my approval." Find the job at your company where someone is the human glue keeping a long-running thing on track, list the sensors it'd need, and you've found an agent-shaped hole.</p><!--/copy-->
-
-        <div class="box">
-          <h4><!--copy:compliance-18:inline:4819f14c4b49ed7cf00b-->Changes that need approval<!--/copy--></h4>
-          <!--copy:compliance-19:flow:80d81ba91e95f1a8cc3a--><p>"DM Chu about training" — easy, agent acts solo. "Revoke Chu's prod access for non-compliance" — never without a human approving. Security is the domain where the difference between act solo and draft and escalate stops being a design exercise and starts mattering. The ladder isn't paranoia — it's how the agent earns the right to keep its job.</p><!--/copy-->
-        </div>
-      </div>
-    </details>
-
     <div class="prose" id="takeaway">
-      <h3><!--copy:takeaway-01:inline:fa7b526d25bad6d28ab3-->Supervising an agent<!--/copy--></h3>
-      <p><strong><!--copy:takeaway-02:inline:7b5e9f01c49e23a3eeeb-->It's an employee you onboard with a prompt.<!--/copy--></strong></p>
-      <!--copy:takeaway-03:flow:0308fea5e3a9da5c577b--><p>A task is a vending machine. An agent is a hire: you scope its job, set what it can do alone versus escalate, give it memory so it holds a relationship over time, let it manage its own attention — and it reports back. The interesting design questions aren't technical (cron? webhook? queue?). They're <strong>management</strong> questions: how much do you trust it unsupervised, where's the line it has to ask, what does the end-of-day report look like, how does your feedback make it better next week.</p><!--/copy-->
-      <!--copy:takeaway-04:flow:1725d95aa0192ccfac50--><p>You already know how to think about those. You've managed people.</p><!--/copy-->
-      <p><!--copy:takeaway-05:inline:3c44a9d9e7c061e8aeba-->The trigger is plumbing. The agent is the judgment between trigger and action — and the most advanced version decides, on its own, when to care.<!--/copy--></p>
+      <!--copy:takeaway-03:flow:c487a881ed5229a612ad--><p>Give an agent a job, the information it needs, and a clear point where it has to ask you. In this simulation, leaving most accounts alone is part of doing the job.</p><!--/copy-->
     </div>
   </section>
 
@@ -687,232 +373,318 @@
   window.addEventListener('hashchange', openLessonNote);
 
   /* ============ VENDING MACHINE — three levels ============ */
-  (function(){
-    const DRINKS = [
-      { id:'cola',  can:'🥤', name:'COLA' },
-      { id:'water', can:'💧', name:'WATER' },
-      { id:'coffee',can:'☕', name:'COFFEE' },
-      { id:'energy',can:'⚡', name:'ENERGY' },
-      { id:'juice', can:'🧃', name:'JUICE' },
-      { id:'decaf', can:'🫖', name:'DECAF' },
+  (function () {
+    const byId = id => document.getElementById(id);
+    const shelf = byId('drinks');
+    if (!shelf) return;
+    const drinks = [
+      { id: 'cola', name: 'Cola', slot: 'A1' },
+      { id: 'water', name: 'Water', slot: 'A2' },
+      { id: 'coffee', name: 'Coffee', slot: 'A3' },
+      { id: 'energy', name: 'Energy', slot: 'B1' },
+      { id: 'juice', name: 'Juice', slot: 'B2' },
+      { id: 'decaf', name: 'Decaf', slot: 'B3' }
     ];
-    const $ = id => document.getElementById(id);
-    const drinksEl=$('drinks'), coinbtn=$('coinbtn'), coinlabel=$('coinlabel'),
-          tray=$('tray'), note=$('vendnote'), vlevels=$('vlevels'),
-          lcdtime=$('lcdtime'), sdot=$('sdot'), sstate=$('sstate'),
-          lcdobs=$('lcdobs'), lcdact=$('lcdact');
-    if(!drinksEl) return;
+    const shift = [
+      { hour: 9, obs: 'shift start · watching', kind: 'idle', action: 'On duty. Watching.' },
+      { hour: 11, obs: '26°C · you hydrate this hour', kind: 'drink', id: 'water', action: 'Warm out — sending <b>water</b> before you ask' },
+      { hour: 13, obs: '11am water still half-full', kind: 'wait', action: "You haven't finished it — <b>doing nothing</b>" },
+      { hour: 14, obs: "water empty, but you're settled", kind: 'wait', action: 'Nothing needed. <b>Staying quiet</b>' },
+      { hour: 15, obs: 'your daily 3pm slump', kind: 'drink', id: 'coffee', action: 'Right on schedule — <b>coffee</b> in the tray' },
+      { hour: 16, obs: 'only 1 energy drink left', kind: 'restock', action: 'Low stock — <b>reordering</b> ahead of the gap' },
+      { hour: 21, obs: "late · you'd want a pick-me-up", kind: 'drink', id: 'decaf', action: 'Caffeine now wrecks sleep — giving you <b>decaf</b> instead' }
+    ];
+    const modes = byId('vlevels');
+    const coin = byId('coinbtn');
+    const tray = byId('tray');
+    const trayItem = byId('trayitem');
+    const note = byId('vendnote');
+    const nextLevel = byId('vendnext');
+    const clockToggle = byId('vend-clock-toggle');
+    const replay = byId('simreplay');
+    const notes = [
+      '',
+      note.innerHTML,
+      `<b>Level 2 — Assisted.</b> You still start it with a coin, but now the machine makes the call — it reads the actual time of day and picks. One real decision, but still asleep until you walk up. The research assistant that loops and reasons, then waits. <span class="who">— smart, still reactive. The wheel's half in its hands.</span>`,
+      `<b>Level 3 — the Agent.</b> Nobody walks up — notice there's <span class="log-note">no button for you to press.</span> It has a <span class="log-note">job</span> (keep this person going) and runs the day itself. Watch the screen. <span class="who">— this is u/god_johnson's Sunday meal agent, in a different cabinet.</span>`
+    ];
+    const states = { ready: 'READY', choose: 'SELECT', think: 'THINKING', busy: 'VENDING', duty: 'ON DUTY', restock: 'RESTOCK', closed: 'OFF DUTY' };
+    const completed = new Set();
+    let level = 1;
+    let unlocked = 1;
+    let hasCoin = false;
+    let delivered = null;
+    let state = 'ready';
+    let shiftIndex = 0;
+    let liveClock;
+    let timer;
+    let pending = null;
+    let paused = false;
 
-    let level=1, unlocked=1, hasCoin=false, busy=false;
-    let dayIdx=0, simToken=0;
-
-    function lcdClock(txt){ lcdtime.innerHTML=txt; }
-    function lcdState(s){
-      if(s==='think'){ sdot.className='s-dot think'; sstate.textContent='THINKING'; }
-      else if(s==='busy'){ sdot.className='s-dot busy'; sstate.textContent='VENDING'; }
-      else if(s==='duty'){ sdot.className='s-dot'; sstate.textContent='ON DUTY'; }
-      else { sdot.className='s-dot'; sstate.textContent='READY'; }
+    // The current level owns one pending mechanical or clock step.
+    function armTimer() {
+      pending.started = performance.now();
+      timer = setTimeout(() => {
+        const action = pending.action;
+        timer = null;
+        pending = null;
+        action();
+      }, pending.remaining);
     }
-    function lcdObs(txt){ lcdobs.innerHTML = txt? ('→ '+txt) : ''; }
-    function lcdAct(txt){ lcdact.innerHTML = txt; }
-
-    function buildDrinks(){
-      drinksEl.innerHTML='';
-      DRINKS.forEach((d,idx)=>{
-        const el=document.createElement('button');
-        el.type='button';
-        el.className='drink disabled';
-        el.dataset.id=d.id;
-        el.innerHTML=`<span class="slot">${String.fromCharCode(65+Math.floor(idx/3))}${idx%3+1}</span><span class="can">${d.can}</span><span class="dname">${d.name}</span>`;
-        el.addEventListener('click',()=>pickDrink(d));
-        drinksEl.appendChild(el);
-      });
+    function after(delay, action) {
+      pending = { remaining: delay, action };
+      armTimer();
     }
-    function markDrinks(on){
-      [...drinksEl.children].forEach(c=>{
-        c.tabIndex=on ? 0 : -1;
-        c.setAttribute('aria-disabled', String(!on));
-        c.classList.toggle('selectable', on);
-        c.classList.toggle('disabled', !on);
-      });
+    function stopTimers() {
+      clearInterval(liveClock);
+      clearTimeout(timer);
+      timer = liveClock = null;
+      paused = false;
+      pending = null;
     }
-    function pickDrink(d){
-      if(busy) return;
-      if(level===1){
-        if(!hasCoin){ lcdAct('⚠ Insert a coin first.<span class="blink">_</span>'); return; }
-        hasCoin=false; coinbtn.disabled=false;
-        markDrinks(false);
-        dispense(d, ()=>completeLevel(1));
-      } else if(level===2){
-        lcdAct('In Level 2 the machine chooses.<br>Just insert the coin.<span class="blink">_</span>');
+    function updateLamp() {
+      byId('sdot').dataset.state = paused ? 'paused' : state;
+      byId('sstate').textContent = paused ? 'PAUSED' : states[state];
+    }
+    function screen(nextState, message, observation = '') {
+      state = nextState;
+      updateLamp();
+      byId('lcdact').innerHTML = message;
+      byId('lcdobs').textContent = observation;
+    }
+    function writeTime(hour, minute) {
+      const time = byId('lcdtime');
+      time.innerHTML = `${hour % 12 || 12}:${String(minute).padStart(2, '0')}<small>${hour < 12 ? 'AM' : 'PM'}</small>`;
+    }
+    function localTime() {
+      const now = new Date();
+      writeTime(now.getHours(), now.getMinutes());
+    }
+    function setShelf(selectable) {
+      for (const button of shelf.children) {
+        button.setAttribute('aria-disabled', String(!selectable));
+        button.tabIndex = selectable ? 0 : -1;
+        button.classList.toggle('selectable', selectable);
       }
     }
-    function dispense(d, done){
-      busy=true; lcdState('busy');
-      lcdAct(`Dispensing ${d.name}…`);
-      tray.innerHTML='<span class="tray-label">…</span>';
-      setTimeout(()=>{
-        tray.innerHTML=`<span class="got">${d.can}</span>`;
-        lcdAct(`Enjoy your ${d.name}!<span class="blink">_</span>`);
-        busy=false; lcdState(level===3?'duty':'idle');
-        if(done) done();
-      },650);
-    }
-    function fmtNow(){
-      const d=new Date(); let h=d.getHours(); const m=d.getMinutes();
-      const ap=h>=12?'pm':'am'; const h12=(h%12)||12;
-      return `${h12}:${String(m).padStart(2,'0')}<span style="font-size:11px">${ap}</span>`;
-    }
-    let liveTimer=null;
-    function startLiveClock(){
-      stopLiveClock();
-      lcdClock(fmtNow());
-      liveTimer=setInterval(()=>{ if(level===1||level===2) lcdClock(fmtNow()); }, 10000);
-    }
-    function stopLiveClock(){ if(liveTimer){ clearInterval(liveTimer); liveTimer=null; } }
-    coinbtn.addEventListener('click',event=>{
-      if(busy) return;
-      if(level===1){
-        hasCoin=true; coinbtn.disabled=true;
-        lcdObs('coin accepted');
-        lcdAct('Choose your drink →<span class="blink">_</span>');
-        markDrinks(true);
-        if (event.detail === 0) drinksEl.firstElementChild.focus();
-      } else if(level===2){
-        coinbtn.disabled=true; lcdState('think');
-        lcdObs('coin accepted'); lcdAct('Reading the room…');
-        setTimeout(()=>{
-          const ctx=pickContext();
-          const d=DRINKS.find(x=>x.id===ctx.id);
-          const el=[...drinksEl.children].find(c=>c.dataset.id===ctx.id);
-          if(el) el.classList.add('agent-pick');
-          lcdObs(ctx.reason);
-          lcdAct(`Picking <b>${d.name}</b> for you…`);
-          lcdState('idle');
-          setTimeout(()=>{ if(el) el.classList.remove('agent-pick'); dispense(d, ()=>{coinbtn.disabled=false; completeLevel(2);}); },950);
-        },1100);
+    function showSelection(id) {
+      for (const button of shelf.children) {
+        button.classList.toggle('agent-pick', button.dataset.id === id);
       }
-    });
-    function pickContext(){
-      const h=new Date().getHours();
-      if(h>=22 || h<5)  return {id:'decaf',  reason:`it's late (${h12(h)}) — caffeine would hurt your sleep`};
-      if(h>=5 && h<11)  return {id:'coffee', reason:`morning (${h12(h)}) — you'll want the caffeine`};
-      if(h>=11 && h<14) return {id:'water',  reason:`midday (${h12(h)}) — time to hydrate`};
-      if(h>=14 && h<17) return {id:'energy', reason:`afternoon (${h12(h)}) — the usual dip`};
-      return {id:'juice', reason:`evening (${h12(h)}) — something easy`};
     }
-    function h12(h){ const ap=h>=12?'pm':'am'; return `${(h%12)||12}${ap}`; }
-
-    const DAY=[
-      { time:'9:00<span style="font-size:11px">am</span>', obs:'shift start · watching', kind:'idle' },
-      { time:'11:00<span style="font-size:11px">am</span>', obs:'26°C · you hydrate this hour', kind:'act', drink:'water', act:'Warm out — sending <b>water</b> before you ask' },
-      { time:'1:00<span style="font-size:11px">pm</span>', obs:'11am water still half-full', kind:'nothing', act:'You haven\'t finished it — <b>doing nothing</b>' },
-      { time:'2:00<span style="font-size:11px">pm</span>', obs:'water empty, but you\'re settled', kind:'nothing', act:'Nothing needed. <b>Staying quiet</b>' },
-      { time:'3:00<span style="font-size:11px">pm</span>', obs:'your daily 3pm slump', kind:'act', drink:'coffee', act:'Right on schedule — <b>coffee</b> in the tray' },
-      { time:'4:00<span style="font-size:11px">pm</span>', obs:'only 1 energy drink left', kind:'restock', act:'Low stock — <b>reordering</b> ahead of the gap' },
-      { time:'9:00<span style="font-size:11px">pm</span>', obs:'late · you\'d want a pick-me-up', kind:'act', drink:'decaf', act:'Caffeine now wrecks sleep — giving you <b>decaf</b> instead' },
-    ];
-
-    function enterLevel3(){
-      coinbtn.disabled=true; coinlabel.textContent='nobody starts it';
-      markDrinks(false);
-      dayIdx=0; lcdState('duty'); lcdObs(''); lcdClock('9:00<span style="font-size:11px">am</span>');
-      lcdAct('On duty. Watching.<span class="blink">_</span>');
-      note.className='vend-note agent';
-      note.innerHTML=`<b>Level 3 — the Agent.</b> Nobody walks up — notice there's <span class="log-note">no button for you to press.</span> It has a <span class="log-note">job</span> (keep this person going) and runs the day itself. Watch the screen. <span class="who">— this is u/god_johnson's Sunday meal agent, in a different cabinet.</span>`;
-      simToken++;
-      const t=simToken;
-      setTimeout(()=>runStep(t), 1400);
+    function setTray(drink, label) {
+      delivered = drink;
+      tray.disabled = !drink || level === 3;
+      byId('traylabel').textContent = label;
+      trayItem.replaceChildren();
+      if (drink) {
+        const item = document.createElement('span');
+        item.className = 'vend-pack';
+        item.dataset.id = drink.id;
+        trayItem.appendChild(item);
+      }
+    }
+    function updateLevels() {
+      const descriptions = ['', 'You choose', 'It chooses', 'Runs itself'];
+      for (const button of modes.children) {
+        const n = Number(button.dataset.lvl);
+        button.disabled = n > unlocked;
+        button.classList.toggle('active', n === level);
+        button.setAttribute('aria-pressed', String(n === level));
+        button.classList.toggle('done', completed.has(n));
+        button.querySelector('small').textContent = button.disabled ? `Finish level ${n - 1}` : descriptions[n];
+      }
+      nextLevel.hidden = level === 3 || unlocked <= level;
+      if (!nextLevel.hidden) nextLevel.textContent = `Try level ${level + 1} →`;
+    }
+    function completeLevel() {
+      completed.add(level);
+      unlocked = Math.max(unlocked, Math.min(3, level + 1));
+      updateLevels();
     }
 
-    function runStep(t){
-      if(t!==simToken || level!==3) return;
-      if(dayIdx>=DAY.length){ endDay(); return; }
-      const s=DAY[dayIdx++];
-      lcdClock(s.time);
-      if(s.kind==='idle'){ lcdState('duty'); lcdObs(s.obs); lcdAct('On duty. Watching.<span class="blink">_</span>'); setTimeout(()=>runStep(t), 1700); return; }
-      lcdState('think'); lcdObs(s.obs); lcdAct('deciding…');
-      setTimeout(()=>{
-        if(t!==simToken || level!==3) return;
-        if(s.kind==='nothing'){
-          lcdState('duty'); lcdAct(s.act+'<span class="blink">_</span>');
-          setTimeout(()=>runStep(t), 2300);
-        } else if(s.kind==='restock'){
-          lcdState('busy'); lcdAct(s.act+'…');
-          setTimeout(()=>{ if(t!==simToken)return; lcdState('duty'); lcdAct('Restocked.<span class="blink">_</span>'); setTimeout(()=>runStep(t),2100); },800);
-        } else {
-          const d=DRINKS.find(x=>x.id===s.drink);
-          const el=[...drinksEl.children].find(c=>c.dataset.id===s.drink);
-          if(el) el.classList.add('agent-pick');
-          lcdAct(s.act);
-          setTimeout(()=>{
-            if(t!==simToken)return;
-            if(el) el.classList.remove('agent-pick');
-            busy=true; lcdState('busy'); tray.innerHTML='<span class="tray-label">…</span>';
-            setTimeout(()=>{
-              if(t!==simToken){busy=false;return;}
-              tray.innerHTML=`<span class="got">${d.can}</span>`;
-              busy=false; lcdState('duty');
-              setTimeout(()=>runStep(t), 1900);
-            },600);
-          },900);
+    function dispense(drink, observation, onDelivery) {
+      showSelection(drink.id);
+      screen('busy', `Dispensing <b>${drink.name}</b>…`, observation);
+      setTray(null, 'Dispensing…');
+      after(580, () => {
+        setTray(drink, level === 3 ? `${drink.name} delivered` : `Collect ${drink.id}`);
+        showSelection(null);
+        onDelivery();
+      });
+    }
+    function manualDelivery(drink, reason, origin) {
+      const justUnlocked = level === unlocked;
+      dispense(drink, reason, () => {
+        coin.disabled = false;
+        completeLevel();
+        const unlockMessage = justUnlocked ? ` Level ${level + 1} unlocked.` : '';
+        screen('ready', `${drink.name} is in the tray.${unlockMessage}`, reason);
+        if (document.activeElement === origin && origin.matches(':focus-visible')) {
+          tray.focus({ preventScroll: true });
         }
-      },1050);
+      });
     }
-
-    function endDay(){
-      lcdClock('— done —'); lcdState('idle'); lcdObs('shift complete');
-      lcdAct('Ran all day.<br>You inserted <b>zero</b> coins.<span class="blink">_</span>');
-      note.innerHTML=`<b>That's the agent.</b> It watched the clock, the weather, the shelf, and what you'd actually drunk — acted when it helped, stayed silent when it didn't, restocked ahead of a problem, and overrode what you'd have asked for, in your interest. You did nothing. <span class="who">— a dedicated employee whose whole job is keeping you going.</span> <button class="sim-replay" id="simreplay">↺ run the day again</button>`;
-      const rb=document.getElementById('simreplay'); if(rb) rb.onclick=()=>{ if(level===3) enterLevel3(); };
-      completeLevel(3);
-    }
-
-    function completeLevel(n){
-      const tab=[...vlevels.children].find(c=>+c.dataset.lvl===n);
-      tab.classList.add('done');
-      if(n>=unlocked && n<3){
-        unlocked=n+1;
-        const nxt=[...vlevels.children].find(c=>+c.dataset.lvl===unlocked);
-        nxt.disabled=false;
-        nxt.classList.add('unlocked');
-        nxt.querySelector('.lock').textContent='tap to play →';
-        setTimeout(()=>{ if(level===n) lcdObs(`level ${unlocked} unlocked ↑`); },700);
+    function choose(drink, button) {
+      if (state === 'busy' || state === 'think' || level === 3) return;
+      if (level === 2) {
+        screen('ready', "Insert coin. I'll choose for you.");
+        return;
       }
+      if (!hasCoin) {
+        screen('ready', 'Insert a coin first.');
+        return;
+      }
+      hasCoin = false;
+      setShelf(false);
+      manualDelivery(drink, 'Your selection · ' + drink.slot, button);
     }
-
-    vlevels.addEventListener('click',e=>{
-      const tab=e.target.closest('.vlevel'); if(!tab) return;
-      const n=+tab.dataset.lvl;
-      if(n>unlocked) return;
-      setLevel(n);
+    for (const drink of drinks) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'drink';
+      button.dataset.id = drink.id;
+      button.innerHTML = `<span class="vend-pack" data-id="${drink.id}" aria-hidden="true"></span><span class="drink-ticket"><span class="slot">${drink.slot}</span><span class="dname">${drink.name}</span></span>`;
+      button.addEventListener('click', () => choose(drink, button));
+      shelf.appendChild(button);
+    }
+    tray.addEventListener('click', () => {
+      if (!delivered || level === 3) return;
+      const name = delivered.name;
+      const restoreFocus = tray.matches(':focus-visible');
+      setTray(null, 'Empty');
+      if (!hasCoin && state === 'ready') screen('ready', `${name} collected.`, byId('lcdobs').textContent);
+      if (restoreFocus) {
+        const target = hasCoin ? shelf.firstElementChild : coin.disabled ? byId('display') : coin;
+        target.focus({ preventScroll: true });
+      }
+    });
+    function pickContext() {
+      const hour = new Date().getHours();
+      const time = `${hour % 12 || 12}${hour < 12 ? 'am' : 'pm'}`;
+      if (hour >= 22 || hour < 5) return ['decaf', `it's late (${time}) — caffeine would hurt your sleep`];
+      if (hour < 11) return ['coffee', `morning (${time}) — you'll want the caffeine`];
+      if (hour < 14) return ['water', `midday (${time}) — time to hydrate`];
+      if (hour < 17) return ['energy', `afternoon (${time}) — the usual dip`];
+      return ['juice', `evening (${time}) — something easy`];
+    }
+    coin.addEventListener('click', event => {
+      if (coin.disabled) return;
+      coin.disabled = true;
+      if (level === 1) {
+        hasCoin = true;
+        screen('choose', 'Choose your drink.', 'Coin accepted');
+        setShelf(true);
+        if (event.detail === 0) shelf.firstElementChild.focus();
+      } else if (level === 2) {
+        screen('think', 'Reading the clock…', 'Coin accepted');
+        const origin = event.detail === 0 ? byId('display') : coin;
+        if (event.detail === 0) origin.focus({ preventScroll: true });
+        after(650, () => {
+          const [id, reason] = pickContext();
+          const drink = drinks.find(item => item.id === id);
+          showSelection(id);
+          screen('think', `Picking <b>${drink.name}</b> for you…`, reason);
+          after(1800, () => manualDelivery(drink, reason, origin));
+        });
+      }
     });
 
-    function setLevel(n){
-      level=n; simToken++;
-      [...vlevels.children].forEach(c=>{
-        c.classList.toggle('active', +c.dataset.lvl===n);
-        c.setAttribute('aria-pressed', String(+c.dataset.lvl===n));
+    function endShift() {
+      screen('closed', 'Ran all day. You inserted <b>zero</b> coins.', 'Shift complete');
+      note.innerHTML = `<b>That's the agent.</b> It watched the clock, the weather, the shelf, and what you'd actually drunk — acted when it helped, stayed silent when it didn't, restocked ahead of a problem, and overrode what you'd have asked for, in your interest. You did nothing. <span class="who">— a dedicated employee whose whole job is keeping you going.</span>`;
+      const hadFocus = document.activeElement === clockToggle;
+      clockToggle.hidden = true;
+      replay.hidden = false;
+      completeLevel();
+      if (hadFocus) replay.focus({ preventScroll: true });
+    }
+    function runShiftStep() {
+      if (shiftIndex === shift.length) {
+        endShift();
+        return;
+      }
+      const step = shift[shiftIndex++];
+      writeTime(step.hour, 0);
+      if (step.kind === 'idle') {
+        screen('duty', step.action, step.obs);
+        after(1700, runShiftStep);
+        return;
+      }
+      screen('think', 'Deciding…', step.obs);
+      after(690, () => {
+        if (step.kind === 'wait') {
+          screen('duty', step.action, step.obs);
+          after(2600, runShiftStep);
+        } else if (step.kind === 'restock') {
+          screen('restock', step.action, step.obs);
+          after(1700, () => {
+            screen('duty', 'Restocked.', step.obs);
+            after(1500, runShiftStep);
+          });
+        } else {
+          const drink = drinks.find(item => item.id === step.id);
+          showSelection(drink.id);
+          screen('think', step.action, step.obs);
+          after(1500, () => dispense(drink, step.obs, () => {
+            screen('duty', step.action, step.obs);
+            after(1950, runShiftStep);
+          }));
+        }
       });
-      hasCoin=false; busy=false; dayIdx=0;
-      tray.innerHTML='<span class="tray-label">collect drink below</span>';
-      markDrinks(false); coinbtn.disabled=false; note.className='vend-note';
-      lcdObs('');
-      if(n===1){
-        coinlabel.textContent='you start it'; lcdState('idle'); startLiveClock();
-        lcdAct('Insert coin to begin.<span class="blink">_</span>');
-        note.innerHTML=`<b>Level 1 — the Task.</b> Insert the coin, pick your drink, collect it. You made every decision. This is "summarize this email": a vending machine — useful, dumb, entirely yours to drive. <span class="who">— like u/Philobus pasting in a message and getting text back. He sends it himself.</span>`;
-      } else if(n===2){
-        coinlabel.textContent='you start it, it decides'; lcdState('idle'); startLiveClock();
-        lcdAct('Insert coin.<br>I\'ll choose for you.<span class="blink">_</span>');
-        note.innerHTML=`<b>Level 2 — Assisted.</b> You still start it with a coin, but now the machine makes the call — it reads the actual time of day and picks. One real decision, but still asleep until you walk up. The research assistant that loops and reasons, then waits. <span class="who">— smart, still reactive. The wheel's half in its hands.</span>`;
+    }
+    clockToggle.addEventListener('click', () => {
+      if (!pending) return;
+      paused = !paused;
+      if (paused) {
+        clearTimeout(timer);
+        pending.remaining = Math.max(0, pending.remaining - (performance.now() - pending.started));
       } else {
-        stopLiveClock();
-        enterLevel3();
+        armTimer();
+      }
+      updateLamp();
+      clockToggle.textContent = paused ? 'Resume clock' : 'Pause clock';
+    });
+
+    function setLevel(number) {
+      stopTimers();
+      level = number;
+      hasCoin = false;
+      coin.disabled = level === 3;
+      clockToggle.hidden = level !== 3;
+      clockToggle.textContent = 'Pause clock';
+      replay.hidden = true;
+      showSelection(null);
+      setShelf(false);
+      setTray(null, 'Empty');
+      updateLevels();
+      note.innerHTML = notes[level];
+      const labels = ['', 'You start it', 'You start it. It decides.', 'Runs without a coin'];
+      byId('coinlabel').textContent = labels[level];
+      if (level === 3) {
+        shiftIndex = 0;
+        runShiftStep();
+      } else {
+        localTime();
+        liveClock = setInterval(localTime, 10000);
+        screen('ready', level === 1 ? 'Insert coin to begin.' : "Insert coin. I'll choose for you.");
       }
     }
-
-    buildDrinks();
+    modes.addEventListener('click', event => {
+      const button = event.target.closest('button[data-lvl]');
+      if (!button || button.disabled) return;
+      const number = Number(button.dataset.lvl);
+      if (number !== level) setLevel(number);
+    });
+    nextLevel.addEventListener('click', () => {
+      if (level >= unlocked) return;
+      setLevel(level + 1);
+      modes.children[level - 1].focus();
+    });
+    replay.addEventListener('click', () => {
+      setLevel(3);
+      clockToggle.focus({ preventScroll: true });
+    });
     setLevel(1);
   })();
 
@@ -932,108 +704,107 @@
     { quote: "An OpenClaw bot on cron, talking to my wife and me in a Telegram group, keeping our lists, schedules and reminders. Each morning it starts a session, re-reads its memory files, and summarises the day.", src: "the full stack · cron + memory + channel · u/horuschilling", answer: true, why: "Scheduled triggers, persistent memory it re-reads each morning, a messaging channel, and it manages real state across the household. The builder shrugs: 'it mostly runs on simple cron jobs.' That's the agent — the cron is just the alarm clock. Agent." }
   ];
 
-  (function(){
-    const stage = document.getElementById('stage');
-    const btnA = document.getElementById('btn-agent');
-    const btnC = document.getElementById('btn-chatbot');
-    const nextCase = document.getElementById('next-case');
-    const scoreEl = document.getElementById('score');
-    const pbar = document.getElementById('pbar');
-    const hint = document.getElementById('hint');
-    const controls = document.getElementById('controls');
-    if (!stage) return;
+  (function () {
+    const byId = id => document.getElementById(id);
+    const game = byId('game');
+    if (!game) return;
+    const agent = byId('btn-agent');
+    const chatbot = byId('btn-chatbot');
+    const nextCase = byId('next-case');
+    const replay = byId('replay');
+    const source = byId('card-src');
+    const verdict = byId('verdict');
+    const progress = byId('pbar');
+    const count = byId('case-count');
+    const excerpt = byId('topcard');
+    const end = byId('game-end');
+    let index = 0;
+    let score = 0;
+    let answered = false;
 
-    let i = 0, score = 0, answered = false;
-    function render() {
-      stage.innerHTML = '';
-      if (i >= CARDS.length) { showEnd(); return; }
-      if (i + 1 < CARDS.length) {
-        const behind = document.createElement('div');
-        behind.className = 'card behind';
-        behind.setAttribute('aria-hidden', 'true');
-        behind.innerHTML = `<div class="card-quote">"${CARDS[i+1].quote}"</div><div class="card-src">${CARDS[i+1].src}</div>`;
-        stage.appendChild(behind);
+    progress.replaceChildren(...CARDS.map(() => document.createElement('span')));
+    function renderCase() {
+      answered = false;
+      count.hidden = excerpt.hidden = false;
+      agent.hidden = chatbot.hidden = false;
+      nextCase.hidden = replay.hidden = end.hidden = true;
+      byId('hint').hidden = false;
+      verdict.replaceChildren();
+      const card = CARDS[index];
+      const creditStart = card.src.lastIndexOf('u/');
+      if (creditStart < 0) {
+        source.textContent = card.src;
+      } else {
+        const author = document.createElement('strong');
+        author.textContent = card.src.slice(creditStart);
+        source.replaceChildren(card.src.slice(0, creditStart), author);
       }
-      const c = CARDS[i];
-      const card = document.createElement('div');
-      card.className = 'card'; card.id = 'topcard';
-      card.innerHTML = `<div class="card-quote">"${c.quote}"</div><div class="card-src">${c.src}</div>`;
-      stage.appendChild(card);
-      const verdict = document.createElement('div');
-      verdict.className = 'verdict'; verdict.id = 'verdict';
-      verdict.setAttribute('role', 'status');
-      stage.appendChild(verdict);
-      pbar.style.width = ((i) / CARDS.length * 100) + '%';
+      byId('card-quote').textContent = '"' + card.quote + '"';
+      count.textContent = `Case ${String(index + 1).padStart(2, '0')} of ${CARDS.length}`;
+      progress.children[index].className = 'current';
     }
     function answer(guessAgent) {
-      if (answered) return;
+      if (answered || index >= CARDS.length) return;
       answered = true;
-      const c = CARDS[i];
-      const correct = (guessAgent === c.answer);
+      const card = CARDS[index];
+      const correct = guessAgent === card.answer;
       if (correct) score++;
-      scoreEl.textContent = `${score} / ${i+1}`;
-      const card = document.getElementById('topcard');
-      card.setAttribute('aria-hidden', 'true');
-      card.classList.add(guessAgent ? 'gone-right' : 'gone-left');
-      const v = document.getElementById('verdict');
-      v.innerHTML = `
-        <span class="v-badge ${correct ? 'v-right' : 'v-wrong'}">${correct ? '✓ Right' : '✗ Nope'}</span>
-        <div class="v-call">It's <span class="em">${c.answer ? 'an agent' : 'just a chatbot'}</span>.</div>
-        <div class="v-why">${c.why}</div>`;
-      setTimeout(() => v.classList.add('show'), 280);
-      btnA.hidden = btnC.hidden = true;
-      nextCase.textContent = i+1 < CARDS.length ? 'Next case →' : 'See your score →';
+      byId('score').textContent = `${score} / ${index + 1}`;
+      progress.children[index].className = correct ? 'right' : 'wrong';
+      verdict.className = correct ? 'verdict right' : 'verdict wrong';
+      verdict.innerHTML = `<div class="v-head"><span class="v-badge">${correct ? '✓ Right' : '✗ Nope'}</span><b class="v-call">It's ${card.answer ? 'an agent' : 'just a chatbot'}.</b></div><p class="v-why"></p>`;
+      verdict.querySelector('.v-why').textContent = card.why;
+      agent.hidden = chatbot.hidden = true;
+      nextCase.textContent = index + 1 < CARDS.length ? 'Next case →' : 'See your score →';
       nextCase.hidden = false;
-      nextCase.focus({preventScroll:true});
-    }
-    function next() {
-      if (!answered) return;
-      answered = false; i++;
-      nextCase.hidden = true;
-      btnA.hidden = btnC.hidden = false;
-      render();
-      if (i < CARDS.length) btnC.focus({preventScroll:true});
-      else document.getElementById('replay').focus({preventScroll:true});
+      nextCase.focus({ preventScroll: true });
     }
     function showEnd() {
-      pbar.style.width = '100%';
-      controls.style.display = 'none';
-      hint.style.display = 'none';
       const pct = Math.round(score / CARDS.length * 100);
       let msg;
       if (pct >= 90) msg = "You can tell the difference. Most people can't.";
       else if (pct >= 65) msg = "Solid instincts — the gray-area ones get everyone.";
       else if (pct >= 40) msg = "Right in the muddle with everyone else. That's the point.";
       else msg = "Don't sweat it — this is exactly the confusion the whole piece is about.";
-      const end = document.createElement('div');
-      end.className = 'game-end show';
-      end.innerHTML = `
-        <div class="big">${score}<span> / ${CARDS.length}</span></div>
-        <div class="end-msg">${msg}</div>
-        <button class="replay" id="replay">↺ Play again</button>`;
-      stage.appendChild(end);
-      document.getElementById('replay').onclick = () => {
-        i = 0; score = 0; answered = false;
-        scoreEl.textContent = '0 / 0';
-        controls.style.display = 'flex';
-        hint.style.display = 'block';
-        render();
-        btnC.focus({preventScroll:true});
-      };
+      verdict.replaceChildren();
+      excerpt.hidden = nextCase.hidden = count.hidden = byId('hint').hidden = true;
+      end.hidden = replay.hidden = false;
+      byId('end-score').innerHTML = `${score}<span> / ${CARDS.length}</span>`;
+      byId('end-msg').textContent = msg;
+      replay.focus({ preventScroll: true });
     }
-    btnA.addEventListener('click', () => answered ? next() : answer(true));
-    btnC.addEventListener('click', () => answered ? next() : answer(false));
+    function next() {
+      if (!answered || index >= CARDS.length) return;
+      index++;
+      if (index === CARDS.length) {
+        showEnd();
+      } else {
+        renderCase();
+        chatbot.focus({ preventScroll: true });
+      }
+    }
+    agent.addEventListener('click', () => answer(true));
+    chatbot.addEventListener('click', () => answer(false));
     nextCase.addEventListener('click', next);
-    const game = document.getElementById('game');
-    document.addEventListener('keydown', (e) => {
-      if (i >= CARDS.length) return;
-      if (e.target !== document.body && !game.contains(e.target)) return;
-      const r = stage.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); answered ? next() : answer(true); }
-      if (e.key === 'ArrowLeft')  { e.preventDefault(); answered ? next() : answer(false); }
+    replay.addEventListener('click', () => {
+      score = index = 0;
+      for (const marker of progress.children) marker.className = '';
+      byId('score').textContent = '0 / 0';
+      renderCase();
+      chatbot.focus({ preventScroll: true });
     });
-    render();
+    document.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || index >= CARDS.length) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!game.contains(event.target) && event.target !== document.body) return;
+      const bounds = byId('stage').getBoundingClientRect();
+      if (bounds.bottom < 0 || bounds.top > window.innerHeight) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (answered) next();
+      else answer(event.key === 'ArrowRight');
+    });
+    renderCase();
   })();
 
   /* =========================================================== */
@@ -1042,14 +813,17 @@
   (function(){
     const $ = id => document.getElementById(id);
     const bookEl = $('toy-book'), diaryEl = $('toy-diary'), logEl = $('toy-log'),
-          dayLabel = $('toy-day-label'), sweptEl = $('toy-swept'), actedEl = $('toy-acted'),
-          logSub = $('toy-log-sub'), bookSub = $('toy-book-sub'),
+          sweptEl = $('toy-swept'), actedEl = $('toy-acted'),
+          marks = $('toy-sweep-marks'), sweepStatus = $('toy-sweep-status'),
           narrationEl = $('toy-narration'),
           advBtn = $('toy-advance'), run30Btn = $('toy-run30'), resetBtn = $('toy-reset'),
           escModal = $('esc-modal'), escTitle = $('esc-title'), escSub = $('esc-sub'),
           escWhy = $('esc-why'), escDraft = $('esc-draft'), escDay = $('esc-day-label'),
           escApprove = $('esc-approve'), escReject = $('esc-reject');
     if (!bookEl) return;
+    const emptyDiary = diaryEl.innerHTML;
+    const firstDecision = $('toy-decision').textContent, firstReason = $('toy-reason').textContent;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
     /* ---------- the book of business ---------- */
     /* 40 accounts. Renewal_day is "days from day 1". Events are scheduled by day. */
@@ -1092,7 +866,6 @@
     ];
 
     let accounts = [];
-    let people = [];
     let day = 1;
     let completedSweeps = 0;
     let logRows = [];
@@ -1100,6 +873,9 @@
     let running = false;
     let daysRemaining = 0;
     const pendingTimers = new Set();
+    let currentEsc = null;
+    let runControl = advBtn;
+    let waitingForReview = false;
 
     function schedule(callback, delay) {
       const timer = setTimeout(() => {
@@ -1115,6 +891,11 @@
       const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
       const mons = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       return `${days[dt.getDay()]}, ${mons[dt.getMonth()]} ${dt.getDate()}`;
+    }
+
+    function renderDate() {
+      $('toy-day-number').textContent = 'Day ' + day;
+      $('toy-calendar-date').textContent = dateForDay(day);
     }
 
     function seedAccounts() {
@@ -1134,28 +915,21 @@
           lastSurfaced: null,
         };
       });
-      // Wire the script events to specific accounts (overwriting the default flag set on those)
-      SCRIPT.forEach(e => { /* nothing pre-set; we read SCRIPT at simulate-time */ });
+      marks.replaceChildren(...accounts.map(() => document.createElement('i')));
     }
 
     function renderBook() {
       bookEl.innerHTML = '';
       accounts.forEach(a => {
-        const row = document.createElement('div');
-        row.className = 'acct';
+        const row = document.createElement('tr');
+        row.className = a.lastSurfaced === day ? 'acct flag' : 'acct';
         row.dataset.idx = a.id - 1;
         const days = a.renewalDay - day;
-        const daysTxt = days <= 0 ? 'overdue!' : days < 1000 ? `${days}d` : '—';
-        const hclass = a.health === 'good' ? 'h-good' : a.health === 'watch' ? 'h-watch' : 'h-risk';
+        const daysTxt = days <= 0 ? 'Overdue' : `${days}d`;
         row.innerHTML = `
-          <span class="acct-num">#${String(a.id).padStart(2,'0')}</span>
-          <span class="acct-name">${a.name}</span>
-          <span class="acct-meta">
-            <span class="h-dot ${hclass}"></span>
-            <span>${a.plan}</span>
-            <span>·</span>
-            <span>renews ${daysTxt}</span>
-          </span>`;
+          <th scope="row">${a.name}<small>#${String(a.id).padStart(2,'0')} · ${a.plan}</small></th>
+          <td><span class="acct-health h-${a.health}">${a.health}</span></td>
+          <td>${daysTxt}</td>`;
         bookEl.appendChild(row);
       });
     }
@@ -1170,10 +944,9 @@
       return ln;
     }
     function dayHeader(d) {
-      diaryLine('dayhead', `── DAY ${d} · ${dateForDay(d)} ──`);
+      diaryLine('dayhead', `Day ${d} · ${dateForDay(d)}`);
     }
     function obsLine(text) { diaryLine('obs', `<span class="t">9:01am</span>${text}`); }
-    function skipLine(name) { diaryLine('skip', `<span class="t">  ·</span>${name} — fine, skip`); }
     function flagLine(text) { diaryLine('flag', `<span class="t">⚑</span>${text}`); }
     function actLine(text) { diaryLine('act', `<span class="t">→</span>${text}`); }
     function escLine(text) { diaryLine('esc', `<span class="t">⚠</span>${text}`); }
@@ -1185,11 +958,10 @@
     }
     function renderLog() {
       const actions = logRows.length;
-      const monthlyPace = completedSweeps === 0 ? 0 : actions * 30 / completedSweeps;
       actedEl.textContent = actions;
-      logSub.textContent = `${actions} action${actions === 1 ? '' : 's'} over ${completedSweeps} day${completedSweeps === 1 ? '' : 's'} · ${monthlyPace.toFixed(1)}/mo pace`;
+      $('toy-action-unit').textContent = actions === 1 ? 'action' : 'actions';
       if (actions === 0) {
-        logEl.innerHTML = '<div class="log-empty">No actions yet. The AM is on the clock.</div>';
+        logEl.innerHTML = '<div class="log-empty">Messages, drafts and approval decisions will appear here.</div>';
         return;
       }
       logEl.innerHTML = '';
@@ -1212,13 +984,15 @@
       const row = bookEl.querySelector(`[data-idx="${idx}"]`);
       if (!row) return;
       row.classList.add('scan');
+      marks.children[idx].classList.add('checked');
       schedule(() => row.classList.remove('scan'), dur);
     }
     function flagAccount(idx) {
       const row = bookEl.querySelector(`[data-idx="${idx}"]`);
       if (!row) return;
       row.classList.add('flag');
-      schedule(() => row.classList.remove('flag'), 4000);
+      accounts[idx].lastSurfaced = day;
+      marks.children[idx].classList.add('flagged');
     }
 
     /* ---------- run one day ---------- */
@@ -1226,8 +1000,13 @@
       if (running) return;
       running = true;
       advBtn.disabled = true; run30Btn.disabled = true;
-
-      // clear previous day's diary (keep history? — keep)
+      if (!quick || !completedSweeps) {
+        renderDate();
+        setDecision('scanning', 'Checking the accounts…', 'The agent is looking for changes that need a response.');
+      }
+      sweepStatus.textContent = 'Sweep in progress';
+      for (const mark of marks.children) mark.className = '';
+      bookEl.querySelectorAll('.flag').forEach(row => row.classList.remove('flag'));
       dayHeader(day);
       obsLine(`sweep starting · 40 accounts · ${dateForDay(day)}`);
 
@@ -1236,15 +1015,16 @@
 
       // visual sweep
       const scanDelay = quick ? 3 : 14;
-      const sweepDuration = quick ? 80 : accounts.length * scanDelay + 100;
-
-      accounts.forEach((a, i) => {
-        schedule(() => flashScan(i, quick? 30 : 90), i * scanDelay);
-      });
+      const sweepDuration = reducedMotion.matches ? 0 : accounts.length * scanDelay + 40;
+      if (!reducedMotion.matches) {
+        accounts.forEach((a, i) => schedule(() => flashScan(i, quick ? 30 : 90), i * scanDelay));
+      }
 
       schedule(() => {
+        for (const mark of marks.children) mark.classList.add('checked');
         completedSweeps++;
         sweptEl.textContent = (completedSweeps * accounts.length).toLocaleString();
+        sweepStatus.textContent = `40 checked · ${surfacedIdx.size ? surfacedIdx.size + ' flagged' : 'all clear'}`;
 
         obsLine(`swept 40 · ${surfacedIdx.size === 0 ? '0 surfaced — staying quiet' : surfacedIdx.size + ' surfaced for closer look'}`);
 
@@ -1275,25 +1055,25 @@
         case 'champion_left': {
           flagLine(`${tag}: champion (${e.person}) just changed jobs — and renewal in ${a.renewalDay - day}d`);
           actLine(`Setting watch · drafting re-engagement script for new contact`);
-          pushLog('draft', day, `Re-engagement plan · ${a.name}`, `Champion ${e.person} left. Renewal in ${a.renewalDay - day}d. Drafted intro to next-likely contact.`);
+          pushLog('draft', day, `Drafted an introduction for ${a.name}`, `${e.person} left the account. With renewal ${a.renewalDay - day} days away, the agent drafted a note to the next contact.`);
           break;
         }
         case 'support_ticket': {
           if (e.severity === 'high') {
             flagLine(`${tag}: high-severity support ticket — <span>"${e.topic}"</span>`);
             actLine(`Opening eng ticket + pinging #cs-${e.severity}`);
-            pushLog('route', day, `Routed ticket → eng · ${a.name}`, `"${e.topic}" · severity ${e.severity}. Linear issue opened, Slack pinged.`);
+            pushLog('route', day, `Sent ${a.name}’s ticket to engineering`, `The “${e.topic}” ticket was marked high severity. The agent opened a Linear issue and alerted the team in Slack.`);
           } else {
             flagLine(`${tag}: ${e.severity}-sev ticket — <span>"${e.topic}"</span>`);
             actLine(`Auto-replied with docs link; queued for CS follow-up`);
-            pushLog('route', day, `Replied to ticket · ${a.name}`, `"${e.topic}" · auto-response sent, queued for human follow-up.`);
+            pushLog('route', day, `Replied to ${a.name}’s ticket`, `The agent sent documentation about “${e.topic}” and queued the ticket for a support follow-up.`);
           }
           break;
         }
         case 'company_news': {
           flagLine(`${tag}: web search hit — <span>"${e.headline}"</span>`);
           actLine(`Expansion opportunity → drafting outreach to ${a.champion.name}`);
-          pushLog('draft', day, `Expansion outreach · ${a.name}`, `News: ${e.headline}. Drafted note to ${a.champion.name} (${a.champion.role}). Awaiting your sign-off to send.`);
+          pushLog('draft', day, `Drafted a note for ${a.name}`, `${a.name} ${e.headline}. The agent prepared a note for ${a.champion.name} about expanding the account.`);
           break;
         }
         case 'renewal_window': {
@@ -1321,7 +1101,8 @@
               title: `${e.want_discount}% renewal discount · ${a.name}`,
               sub: `Renewal in ${e.days_left} days · health: ${e.health} · plan: ${a.plan}`,
               why: `> 20% is strategic. I cannot draft this — needs deal desk involvement. Account is ${e.health}; risk of churn is real.`,
-              draft: `(no draft — beyond my authority to compose. Recommend looping in deal desk.)`,
+              dealDesk: true,
+              draft: 'The deal desk must review these terms before anyone contacts the client.',
               pctLogged: e.want_discount,
             });
           }
@@ -1330,7 +1111,7 @@
         case 'renewal_re_engage': {
           flagLine(`${tag}: connecting two dots — ${e.reason}`);
           actLine(`Drafting re-engagement for new contact + flagging for your call`);
-          pushLog('draft', day, `Re-engagement · ${a.name}`, `${e.reason}. Suggested play: warm intro through ${a.champion.role} successor.`);
+          pushLog('draft', day, `Planned a follow-up with ${a.name}`, `The champion left before renewal. The agent suggested an introduction through the new ${a.champion.role}.`);
           break;
         }
         case 'silence': {
@@ -1347,7 +1128,8 @@
             title: `${e.pct}% mid-cycle discount · ${a.name}`,
             sub: `Unplanned request · plan: ${a.plan} · health: ${a.health}`,
             why: `Past my authority (≤10% solo, ≤20% with draft). > 20% is strategic only. Recommend deal desk.`,
-            draft: `(no draft — strategic terms, deal desk required.)`,
+            dealDesk: true,
+            draft: 'The deal desk must review this strategic discount. No message has been drafted.',
             pctLogged: e.pct,
           });
           break;
@@ -1368,533 +1150,138 @@
     }
 
     function finishDay() {
-      day++;
-      dayLabel.textContent = `Day ${day} — ${dateForDay(day)}`;
+      renderDate();
       renderBook();
       renderLog();
+      updateDecision(day);
+      day++;
       running = false;
+      if (pendingEscalations.length && !currentEsc) showNextEscalation();
+      if (escModal.open) {
+        waitingForReview = true;
+        narrationEl.removeAttribute('aria-busy');
+      } else {
+        continueRun();
+      }
+    }
+    function continueRun() {
       if (daysRemaining > 0) {
         daysRemaining--;
+        narrationEl.setAttribute('aria-busy', 'true');
         schedule(() => runDay(true), 80);
       } else {
         advBtn.disabled = false; run30Btn.disabled = false;
-      }
-      updateNarration();
-      // surface any queued escalation
-      if (pendingEscalations.length) {
-        schedule(showNextEscalation, 380);
+        narrationEl.removeAttribute('aria-busy');
       }
     }
 
-    function updateNarration() {
-      const acted = logRows.length;
-      const swept = completedSweeps * accounts.length;
-      if (completedSweeps >= 60) {
-        narrationEl.innerHTML = `<b>Two months in.</b> Swept ${swept.toLocaleString()} account-days. Acted on ${acted}. That ratio — ${(acted/swept*100).toFixed(1)}% — is what "managed agent" buys you: someone watching everything, surfacing the ${acted} things that matter. <span class="who">— now imagine the LLM behind it isn't a script — it's making this call live, with reasons.</span>`;
-      } else if (acted >= 6) {
-        narrationEl.innerHTML = `<b>${acted} actions across ${completedSweeps} days.</b> Notice the shape: most are within authority (sent, routed, applied), a few are <span class="log-note">drafted</span> and waiting on you, the strategic ones got <span class="log-note">escalated</span>. That ladder is the "managed" part. <span class="who">— the agent earned its keep on the small stuff and asked permission for the big stuff.</span>`;
-      } else if (acted >= 1) {
-        narrationEl.innerHTML = `<b>First surface.</b> Out of ${swept.toLocaleString()} checks, the AM found ${acted} thing${acted===1?'':'s'} worth acting on. Most days it'll do nothing. That restraint is the whole product. <span class="who">— keep going. The pattern shows up around day 15.</span>`;
-      } else {
-        narrationEl.innerHTML = `<b>Day ${completedSweeps} swept. Nothing surfaced.</b> That's the agent working — looking at everything, deciding nothing needs you. A chatbot can't do "nothing." <span class="who">— keep advancing. Interesting things are scheduled for day 3, 7, 11.</span>`;
+    function setDecision(kind, title, reason) {
+      narrationEl.dataset.kind = kind;
+      $('toy-decision').textContent = title;
+      $('toy-reason').textContent = reason;
+    }
+    function updateDecision(d) {
+      const request = [currentEsc, ...pendingEscalations].find(e => e && e.day === d);
+      if (request) {
+        setDecision('review', request.title, request.dealDesk ? 'The proposed terms need a referral to the deal desk.' : 'The agent drafted an offer and needs your sign-off to send it.');
+        return;
       }
+      const action = logRows.find(row => row.day === d && row.kind !== 'discount');
+      if (action) setDecision('action', action.headline, action.detail);
+      else setDecision('quiet', 'No action needed', 'No renewal or account change needs a follow-up today.');
     }
 
     /* ---------- escalations ---------- */
+    function updateQueue() {
+      const count = pendingEscalations.length + (currentEsc ? 1 : 0);
+      $('toy-queue').hidden = count === 0;
+      $('toy-queue-count').textContent = `${count} request${count === 1 ? '' : 's'} awaiting review`;
+    }
     function queueEscalation(esc) {
       pendingEscalations.push(esc);
+      updateQueue();
     }
-    let currentEsc = null;
-    function showNextEscalation() {
-      if (currentEsc || pendingEscalations.length === 0) return;
-      currentEsc = pendingEscalations.shift();
+    function showNextEscalation(reopen = false) {
+      if (escModal.open || (currentEsc && !reopen)) return;
+      currentEsc = currentEsc || pendingEscalations.shift();
+      if (!currentEsc) return;
       escTitle.textContent = currentEsc.title;
       escSub.textContent = currentEsc.sub;
       escWhy.textContent = currentEsc.why;
       escDay.textContent = `Day ${currentEsc.day}`;
-      escDraft.innerHTML = `<b>Drafted by AM</b>${currentEsc.draft.replace(/</g,'&lt;')}`;
-      escModal.classList.add('show');
+      escDraft.textContent = currentEsc.draft;
+      $('esc-draft-label').textContent = currentEsc.dealDesk ? 'Deal desk referral' : 'Drafted by the agent';
+      escApprove.querySelector('span').textContent = currentEsc.dealDesk ? 'Approve referral' : 'Approve & send';
+      escModal.showModal();
+      escTitle.focus();
     }
     function resolveEsc(approved) {
       if (!currentEsc) return;
       const e = currentEsc;
-      escModal.classList.remove('show');
+      escModal.close();
       if (approved) {
-        pushLog('escalate', e.day, `✓ Approved · ${e.name}`, `You approved: ${e.title}. AM sent it.`);
+        const result = e.dealDesk ? 'The AM referred the request to the deal desk.' : 'The AM sent the drafted renewal.';
+        pushLog('escalate', e.day, `Approved · ${e.name}`, `${e.title}. ${result}`);
       } else {
-        pushLog('escalate', e.day, `✗ Rejected · ${e.name}`, `You rejected: ${e.title}. AM noted, will revisit on next signal.`);
+        pushLog('escalate', e.day, `Rejected · ${e.name}`, `${e.title}. The agent recorded your decision and held the request.`);
       }
       currentEsc = null;
-      updateNarration();
-      schedule(showNextEscalation, 250);
+      updateQueue();
+      if (!running && completedSweeps) updateDecision(completedSweeps);
     }
     escApprove.addEventListener('click', () => resolveEsc(true));
     escReject.addEventListener('click', () => resolveEsc(false));
-    escModal.addEventListener('click', e => { if (e.target === escModal) resolveEsc(false); });
+    $('toy-review').addEventListener('click', () => showNextEscalation(true));
+    $('esc-later').addEventListener('click', () => escModal.close());
+    escModal.addEventListener('close', () => {
+      if (!currentEsc && pendingEscalations.length) {
+        showNextEscalation();
+        return;
+      }
+      if (waitingForReview) {
+        waitingForReview = false;
+        continueRun();
+      }
+      const target = currentEsc ? $('toy-review') : runControl.disabled ? resetBtn : runControl;
+      target.focus({preventScroll: true});
+    });
+    $('toy').querySelector('.toy-details').addEventListener('toggle', event => {
+      if (event.currentTarget.open) diaryEl.scrollTop = diaryEl.scrollHeight;
+    });
 
     /* ---------- controls ---------- */
-    advBtn.addEventListener('click', () => runDay(false));
+    advBtn.addEventListener('click', () => { runControl = advBtn; runDay(false); });
     run30Btn.addEventListener('click', () => {
       if (running) return;
+      runControl = run30Btn;
+      narrationEl.setAttribute('aria-busy', 'true');
       daysRemaining = 29;
       runDay(true);
     });
     resetBtn.addEventListener('click', () => {
       pendingTimers.forEach(clearTimeout);
       pendingTimers.clear();
-      daysRemaining = 0; running = false;
+      daysRemaining = 0; running = false; waitingForReview = false;
+      narrationEl.removeAttribute('aria-busy');
       advBtn.disabled = false; run30Btn.disabled = false;
       day = 1; completedSweeps = 0; logRows = []; pendingEscalations = []; currentEsc = null;
-      escModal.classList.remove('show');
+      if (escModal.open) escModal.close();
+      updateQueue();
       sweptEl.textContent = '0';
-      dayLabel.textContent = `Day 1 — ${dateForDay(1)}`;
-      diaryEl.innerHTML = '<div class="diary-empty">Press <b>Advance 1 day</b> to start the AM\'s first day.</div>';
+      renderDate();
+      sweepStatus.textContent = '40 accounts per sweep';
+      diaryEl.innerHTML = emptyDiary;
       seedAccounts();
       renderBook();
       renderLog();
-      narrationEl.innerHTML = `<b>Reset.</b> The AM is back at day 1. Same book of business, same events ahead. <span class="who">— start the clock again whenever you're ready.</span>`;
+      setDecision('idle', firstDecision, firstReason);
     });
 
     /* ---------- init ---------- */
     seedAccounts();
     renderBook();
     renderLog();
-    dayLabel.textContent = `Day 1 — ${dateForDay(1)}`;
-  })();
-
-  /* =========================================================== */
-  /* ============ THE BUILDER (lean n8n-style) ================= */
-  /* =========================================================== */
-  (function(){
-    const $ = id => document.getElementById(id);
-    const canvas = $('b-canvas'), wires = $('b-wires'), readout = $('b-readout'),
-          palette = $('b-palette'), brain = $('b-brain'),
-          hintEl = $('b-palette-hint');
-    if (!canvas) return;
-
-    const TRIGGERS = [
-      { id:'cron_morning',   icon:'🌅', name:'Every morning · 9am',           sub:'cron',
-        fires:'Daily sweep starting — anything in the book need me today?' },
-      { id:'webhook_ticket', icon:'🎫', name:'Support ticket arrives',         sub:'webhook',
-        fires:'New ticket from Acme: "API returning 500s on /v2/exports"' },
-      { id:'renewal_90',     icon:'📆', name:'90 days before any renewal',     sub:'time-relative',
-        fires:'Cobalt Capital renews in 90 days — first checkpoint' },
-      { id:'champion_move',  icon:'👤', name:'A champion changes jobs',        sub:'people-feed',
-        fires:'Marcus Reed (Greylock champion, Head of Eng) just joined Stripe' },
-      { id:'company_news',   icon:'📈', name:'Client in the news',             sub:'web signal',
-        fires:'Vector Yield closed a $40M Series B this morning' },
-      { id:'pattern_3',      icon:'🔁', name:'Same request 3+ times this month', sub:'cross-book',
-        fires:'3 different accounts asked about audit log exports in 30 days' },
-      { id:'silence_60',     icon:'🕸', name:'Healthy account silent 60+ days', sub:'absence',
-        fires:'Anchor Maritime — no real contact in 67 days. That itself is a signal.' },
-      { id:'hydration_low',  icon:'🥤', name:'Your hydration drops below 50%', sub:'wearable',
-        fires:"Your hydration: 38% · 2:14pm" },
-      { id:'sleep_bad',      icon:'😴', name:'Sleep score under 60',           sub:'wearable',
-        fires:"Last night's sleep: 51. You're going to feel it around 3pm." },
-      { id:'hrv_spike',      icon:'💔', name:'HRV spike (stress)',             sub:'wearable',
-        fires:'HRV dropped 28% from your 30-day baseline' },
-      { id:'pantry_low',     icon:'🥛', name:'Pantry item below threshold',    sub:'iot · smart fridge',
-        fires:'Milk gauge: 14% remaining. Empty by Friday.' },
-      { id:'door_late',      icon:'🏠', name:'Front door unlocked at 11pm',    sub:'iot · smart lock',
-        fires:'Door state: unlocked · 23:04. Unusual for a Tuesday.' },
-      { id:'price_drop',     icon:'⚡', name:'Energy price < $0.10/kWh',       sub:'market',
-        fires:'Spot price hit $0.08/kWh · home battery at 22%' },
-      { id:'aqi_bad',        icon:'🌫', name:'AQI > 150 in your city',         sub:'environmental',
-        fires:'AQI 178 today — unhealthy for sensitive groups' },
-      { id:'anniversary_7',  icon:'🎁', name:'7 days before anniversary',      sub:'calendar',
-        fires:'Anniversary in 7 days · no dinner booked · no gift purchased' },
-      { id:'self_recheck',   icon:'🔁', name:'Self-scheduled re-check',        sub:'I set my own alarm',
-        fires:"Following up on Beacon Labs — I asked myself to recheck today" },
-    ];
-
-    const TOOLS = [
-      { id:'send_email',     icon:'✉️', name:'Send email',                     sub:'solo',                gate:false },
-      { id:'send_slack',     icon:'💬', name:'Send Slack DM',                  sub:'solo',                gate:false },
-      { id:'open_ticket',    icon:'🎫', name:'Open eng ticket (Linear)',       sub:'solo',                gate:false },
-      { id:'web_search',     icon:'🔎', name:'Search the web',                 sub:'read-only',           gate:false },
-      { id:'read_memory',    icon:'📒', name:'Read account memory',            sub:'read-only',           gate:false },
-      { id:'apply_discount', icon:'💸', name:'Apply a discount',               sub:'≤10% solo · >10% gated', gate:'ladder' },
-      { id:'place_order',    icon:'🛒', name:'Place an order',                 sub:'≤$50 solo · >$50 gated', gate:'ladder' },
-      { id:'page_oncall',    icon:'🚨', name:'Page on-call',                   sub:'always escalates',    gate:'always' },
-      { id:'schedule_call',  icon:'📞', name:'Schedule a call',                sub:'solo',                gate:false },
-      { id:'remind_user',    icon:'🔔', name:'Push you a reminder',            sub:'solo',                gate:false },
-      { id:'lock_door',      icon:'🔐', name:'Lock the front door',            sub:'iot · solo',          gate:false },
-      { id:'charge_battery', icon:'🔋', name:'Force-charge the battery',       sub:'iot · solo',          gate:false },
-      { id:'order_supplies', icon:'📦', name:'Reorder supplies',               sub:'≤$100 solo · gated',  gate:'ladder' },
-      { id:'escalate',       icon:'⚠️', name:'Escalate to you',                sub:'human inbox · always asks', gate:false },
-    ];
-
-    // Brain's tool preference per trigger (first match wins)
-    const PREFS = {
-      cron_morning:   ['read_memory','send_email','remind_user','escalate'],
-      webhook_ticket: ['open_ticket','send_slack','page_oncall','escalate'],
-      renewal_90:     ['send_email','apply_discount','schedule_call','escalate'],
-      champion_move:  ['send_email','schedule_call','send_slack','escalate'],
-      company_news:   ['send_email','schedule_call','remind_user'],
-      pattern_3:      ['open_ticket','send_slack','remind_user'],
-      silence_60:     ['send_email','remind_user','schedule_call'],
-      hydration_low:  ['remind_user','send_slack','order_supplies'],
-      sleep_bad:      ['remind_user','send_slack'],
-      hrv_spike:      ['remind_user','send_slack'],
-      pantry_low:     ['order_supplies','remind_user'],
-      door_late:      ['lock_door','remind_user'],
-      price_drop:     ['charge_battery','remind_user'],
-      aqi_bad:        ['remind_user','send_slack'],
-      anniversary_7:  ['place_order','remind_user','send_email','escalate'],
-      self_recheck:   ['read_memory','send_email','remind_user'],
-    };
-
-    const ACT_VERBS = {
-      send_email:'send an email', send_slack:'ping over Slack',
-      open_ticket:'open an eng ticket', web_search:'search the web for context',
-      read_memory:'pull up account memory', apply_discount:'apply a discount',
-      place_order:'place an order', page_oncall:'page on-call',
-      schedule_call:'schedule a call', remind_user:'push you a reminder',
-      lock_door:'lock the door', charge_battery:'force-charge the battery',
-      order_supplies:'reorder supplies', escalate:'escalate to you',
-    };
-    const WHY = {
-      cron_morning:'so you walk in already knowing what matters',
-      webhook_ticket:'so the right team sees it in minutes, not hours',
-      renewal_90:'to start the renewal motion early, while there\'s slack',
-      champion_move:'before the relationship cools',
-      company_news:'to turn news into an expansion conversation',
-      pattern_3:'because this is a product signal, not three separate tickets',
-      silence_60:'because silence on a healthy account is itself a risk',
-      hydration_low:"so you don't crash this afternoon",
-      sleep_bad:"so today's plan respects last night",
-      hrv_spike:'to nudge a recovery move before it compounds',
-      pantry_low:'before you run out mid-recipe',
-      door_late:"because it's late and that's not your usual pattern",
-      price_drop:'while the cheap window is open',
-      aqi_bad:'so the outdoor plan gets pushed inside',
-      anniversary_7:"so you'll thank me on day 6",
-      self_recheck:'I asked myself to follow up today',
-    };
-
-    const wired = { t1:null, t2:null, t3:null, x1:null, x2:null, x3:null, x4:null, x5:null };
-    let activeSlot = null;
-    let activeCat = 'trigger';
-    let running = false;
-
-    function renderSlot(slotId) {
-      const slot = canvas.querySelector(`.b-slot[data-slot="${slotId}"]`);
-      const itemId = wired[slotId];
-      const isTrigger = slotId.startsWith('t');
-      const slotName = (isTrigger ? 'trigger' : 'tool') + ' slot ' + slotId.slice(1);
-      if (!itemId) {
-        slot.className = 'b-slot' + (activeSlot === slotId ? ' target' : '');
-        slot.innerHTML = `
-          <button type="button" class="b-slot-picker" aria-label="Choose for ${slotName}">
-            <span class="b-empty-plus">+</span>
-            <span class="b-empty-label">empty ${isTrigger?'trigger':'tool'} slot</span>
-          </button>`;
-        return;
-      }
-      const item = (isTrigger ? TRIGGERS : TOOLS).find(x => x.id === itemId);
-      if (!item) return;
-      let cls = 'b-slot filled';
-      if (!isTrigger && item.gate === 'ladder') cls += ' gated';
-      if (!isTrigger && item.gate === 'always') cls += ' always-esc';
-      slot.className = cls;
-      slot.innerHTML = `
-        <span class="b-icon">${item.icon}</span>
-        <span class="b-meta">
-          <span class="b-name">${item.name}</span>
-          <span class="b-sub">${item.sub}</span>
-        </span>
-        <button type="button" class="b-x" data-action="remove" aria-label="Remove ${item.name} from ${slotName}">×</button>`;
-    }
-
-    function renderAllSlots() {
-      Object.keys(wired).forEach(renderSlot);
-      drawWires();
-      renderPalette();
-    }
-
-    function drawWires() {
-      wires.innerHTML = '';
-      const cr = canvas.getBoundingClientRect();
-      const brainRect = brain.getBoundingClientRect();
-      const bx = brainRect.left - cr.left;
-      const by = brainRect.top - cr.top;
-      const bw = brainRect.width, bh = brainRect.height;
-      const brainLeft  = { x: bx,       y: by + bh/2 };
-      const brainRight = { x: bx + bw,  y: by + bh/2 };
-
-      ['t1','t2','t3'].forEach(id => {
-        if (!wired[id]) return;
-        const el = canvas.querySelector(`.b-slot[data-slot="${id}"]`);
-        const r = el.getBoundingClientRect();
-        const x = r.right - cr.left;
-        const y = r.top + r.height/2 - cr.top;
-        const path = drawCurve(x, y, brainLeft.x, brainLeft.y, false);
-        path.dataset.role = 'in';
-        path.dataset.slot = id;
-      });
-      ['x1','x2','x3','x4','x5'].forEach(id => {
-        if (!wired[id]) return;
-        const el = canvas.querySelector(`.b-slot[data-slot="${id}"]`);
-        const r = el.getBoundingClientRect();
-        const x = r.left - cr.left;
-        const y = r.top + r.height/2 - cr.top;
-        const tool = TOOLS.find(t => t.id === wired[id]);
-        const path = drawCurve(brainRight.x, brainRight.y, x, y, tool && tool.gate);
-        path.dataset.role = 'out';
-        path.dataset.slot = id;
-      });
-    }
-    function drawCurve(x1, y1, x2, y2, gated) {
-      const dx = Math.max(40, (x2 - x1) * 0.5);
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`);
-      if (gated) path.classList.add('gated-wire');
-      wires.appendChild(path);
-      return path;
-    }
-
-    function renderPalette() {
-      const items = activeCat === 'trigger' ? TRIGGERS : TOOLS;
-      const placedIds = Object.values(wired).filter(Boolean);
-      palette.innerHTML = '';
-      items.forEach(item => {
-        const placed = placedIds.includes(item.id);
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.disabled = placed;
-        el.className = 'pal-item' + (placed ? ' placed' : '');
-        el.innerHTML = `
-          <span class="p-icon">${item.icon}</span>
-          <span class="p-meta">
-            <span class="p-name">${item.name}</span>
-            <span class="p-sub">${item.sub}</span>
-          </span>`;
-        el.addEventListener('click', event => placeItem(item, event.detail === 0));
-        palette.appendChild(el);
-      });
-    }
-
-    function placeItem(item, fromKeyboard) {
-      const isTrigger = TRIGGERS.some(t => t.id === item.id);
-      let targetSlot = activeSlot;
-      if (!targetSlot || (targetSlot.startsWith('t') !== isTrigger)) {
-        const pool = isTrigger ? ['t1','t2','t3'] : ['x1','x2','x3','x4','x5'];
-        targetSlot = pool.find(s => !wired[s]);
-        if (!targetSlot) {
-          flashReadout('miss', `All ${isTrigger?'trigger':'tool'} slots are full — remove one first (×).`);
-          return;
-        }
-      }
-      wired[targetSlot] = item.id;
-      activeSlot = null;
-      clearTargets();
-      renderAllSlots();
-      updateHint();
-      if (fromKeyboard) canvas.querySelector(`[data-slot="${targetSlot}"] button`).focus();
-    }
-
-    function clearTargets() {
-      canvas.querySelectorAll('.b-slot.target').forEach(s => s.classList.remove('target'));
-    }
-
-    function updateHint() {
-      if (activeSlot) {
-        hintEl.textContent = `filling ${activeSlot.startsWith('t')?'trigger':'tool'} slot ↓`;
-        const cat = activeSlot.startsWith('t') ? 'trigger' : 'tool';
-        if (cat !== activeCat) switchTab(cat);
-      } else {
-        const filled = Object.values(wired).filter(Boolean).length;
-        if (filled === 0) hintEl.textContent = 'click a slot first ↑ — or any palette item fills the next empty slot';
-        else hintEl.textContent = `${filled} placed · click any item to fill the next empty slot`;
-      }
-    }
-    function switchTab(cat) {
-      activeCat = cat;
-      document.querySelectorAll('.palette-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.cat === cat);
-        b.setAttribute('aria-pressed', String(b.dataset.cat === cat));
-      });
-      renderPalette();
-    }
-
-    function flashReadout(tag, text) {
-      const idle = readout.querySelector('.ro-idle');
-      if (idle) idle.remove();
-      const ln = document.createElement('div');
-      ln.className = 'ro-line';
-      const tags = { trig:'TRIGGER', brain:'BRAIN', act:'ACTION', gate:'GATE', miss:'NO-OP' };
-      ln.innerHTML = `<span class="ro-tag ${tag}">${tags[tag] || tag}</span><span class="ro-body">${text}</span>`;
-      readout.appendChild(ln);
-      while (readout.children.length > 8) readout.firstChild.remove();
-      readout.scrollTop = readout.scrollHeight;
-    }
-    function clearReadout() {
-      readout.innerHTML = '';
-    }
-
-    function animatePacket(path, ms, done) {
-      if (!path || !wires.clientWidth || matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
-      path.classList.add('live');
-      const len = path.getTotalLength();
-      const pkt = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      pkt.setAttribute('r', '5');
-      pkt.classList.add('packet');
-      wires.appendChild(pkt);
-      const start = performance.now();
-      function step(now) {
-        const t = Math.min(1, (now - start) / ms);
-        const pt = path.getPointAtLength(len * t);
-        pkt.setAttribute('cx', pt.x);
-        pkt.setAttribute('cy', pt.y);
-        if (t < 1) requestAnimationFrame(step);
-        else {
-          pkt.remove();
-          setTimeout(() => path.classList.remove('live'), 250);
-          done && done();
-        }
-      }
-      requestAnimationFrame(step);
-    }
-
-    function runTick() {
-      if (running) return;
-      const trigSlots = ['t1','t2','t3'].filter(s => wired[s]);
-      const toolSlots = ['x1','x2','x3','x4','x5'].filter(s => wired[s]);
-      if (trigSlots.length === 0) {
-        flashReadout('miss', 'No triggers wired. Nothing can wake the brain. Drop something from the palette.');
-        return;
-      }
-      running = true;
-      clearReadout();
-      const trigSlot = trigSlots[Math.floor(Math.random() * trigSlots.length)];
-      const trigId = wired[trigSlot];
-      const trig = TRIGGERS.find(t => t.id === trigId);
-      flashReadout('trig', `${trig.icon} <b>${trig.name}</b><br><span style="opacity:0.85;">${trig.fires}</span>`);
-      const trigEl = canvas.querySelector(`.b-slot[data-slot="${trigSlot}"]`);
-      trigEl.classList.add('firing');
-
-      drawWires();
-      const inPath = wires.querySelector(`path[data-role="in"][data-slot="${trigSlot}"]`);
-      animatePacket(inPath, 600, () => {
-        brain.classList.add('thinking');
-        flashReadout('brain', `Reading memory · scanning ${toolSlots.length} available tool${toolSlots.length===1?'':'s'} · deciding…`);
-
-        setTimeout(() => {
-          brain.classList.remove('thinking');
-          trigEl.classList.remove('firing');
-
-          const prefList = PREFS[trigId] || [];
-          const availableToolIds = toolSlots.map(s => wired[s]);
-          const pickedTool = prefList.find(t => availableToolIds.includes(t));
-          const toolSlot = pickedTool ? toolSlots.find(s => wired[s] === pickedTool) : null;
-
-          if (!toolSlot) {
-            const want = prefList[0] ? TOOLS.find(t => t.id === prefList[0]) : null;
-            flashReadout('miss', `Brain wanted to act, but no wired tool fits this signal. <b>Doing nothing.</b>${want ? ` (Try wiring: ${want.icon} ${want.name})` : ''}`);
-            running = false;
-            return;
-          }
-          const tool = TOOLS.find(t => t.id === wired[toolSlot]);
-          let escalated = false;
-          if (tool.gate === 'always') {
-            escalated = true;
-            flashReadout('gate', `<b>Through the gate.</b> ${tool.name} always asks — drafting and escalating to you.`);
-          } else if (tool.gate === 'ladder') {
-            escalated = Math.random() < 0.55;
-            if (escalated) {
-              flashReadout('gate', `<b>Through the gate.</b> This case is above my solo authority. <b>Drafting and escalating to you.</b>`);
-            } else {
-              flashReadout('gate', `Within solo authority for this case — acting directly.`);
-            }
-          }
-
-          const outPath = wires.querySelector(`path[data-role="out"][data-slot="${toolSlot}"]`);
-          animatePacket(outPath, 700, () => {
-            const toolEl = canvas.querySelector(`.b-slot[data-slot="${toolSlot}"]`);
-            toolEl.classList.add('acting');
-            const verbText = escalated
-              ? `<b>drafted</b>, awaiting your approval`
-              : `${ACT_VERBS[wired[toolSlot]] || 'acted'}`;
-            flashReadout('act', `${tool.icon} <b>${tool.name}</b> — ${verbText} — ${WHY[trigId] || 'matches what fired'}`);
-            setTimeout(() => toolEl.classList.remove('acting'), 1400);
-            running = false;
-          });
-        }, 850);
-      });
-    }
-
-    // events
-    canvas.addEventListener('click', (e) => {
-      const x = e.target.closest('[data-action="remove"]');
-      if (x) {
-        e.stopPropagation();
-        const slot = x.closest('.b-slot');
-        wired[slot.dataset.slot] = null;
-        renderAllSlots();
-        updateHint();
-        if (e.detail === 0) slot.querySelector('button').focus();
-        return;
-      }
-      const slot = e.target.closest('.b-slot');
-      if (!slot) return;
-      if (slot.classList.contains('filled')) return;
-      clearTargets();
-      activeSlot = slot.dataset.slot;
-      slot.classList.add('target');
-      updateHint();
-      if (e.detail === 0) palette.querySelector('button:not(:disabled)')?.focus();
-    });
-
-    document.querySelectorAll('.palette-tab').forEach(b => {
-      b.addEventListener('click', () => switchTab(b.dataset.cat));
-    });
-
-    $('bb-run').addEventListener('click', runTick);
-    $('bb-clear').addEventListener('click', () => {
-      Object.keys(wired).forEach(k => wired[k] = null);
-      activeSlot = null;
-      clearTargets();
-      renderAllSlots();
-      readout.innerHTML = '<div class="ro-line ro-idle">cleared. wire something up and hit ▶ Run a tick.</div>';
-      updateHint();
-    });
-    $('bb-am').addEventListener('click', () => {
-      wired.t1 = 'cron_morning';
-      wired.t2 = 'champion_move';
-      wired.t3 = 'webhook_ticket';
-      wired.x1 = 'read_memory';
-      wired.x2 = 'send_email';
-      wired.x3 = 'open_ticket';
-      wired.x4 = 'apply_discount';
-      wired.x5 = 'escalate';
-      activeSlot = null; clearTargets(); renderAllSlots();
-      readout.innerHTML = '';
-      flashReadout('act', '<b>AM preset loaded.</b> Hit ▶ Run a tick — sometimes the daily sweep fires, sometimes the ticket webhook, sometimes a champion-move signal. Same brain reacts differently to each.');
-      updateHint();
-    });
-    $('bb-self').addEventListener('click', () => {
-      wired.t1 = 'sleep_bad';
-      wired.t2 = 'hrv_spike';
-      wired.t3 = 'hydration_low';
-      wired.x1 = 'remind_user';
-      wired.x2 = 'send_slack';
-      wired.x3 = 'order_supplies';
-      wired.x4 = null;
-      wired.x5 = null;
-      activeSlot = null; clearTargets(); renderAllSlots();
-      readout.innerHTML = '';
-      flashReadout('act', '<b>Personal wellness preset loaded.</b> Three wearable triggers, three gentle tools. No external account-feed at all — same brain shape, totally different employee.');
-      updateHint();
-    });
-
-    window.addEventListener('resize', drawWires);
-    // redraw wires when section first scrolls into view (layout may have changed)
-    const ro = new ResizeObserver(() => drawWires());
-    ro.observe(canvas);
-
-    // init
-    renderAllSlots();
-    updateHint();
+    renderDate();
   })();
 </script>
 
@@ -1919,6 +1306,14 @@
   const pedals = game.querySelector('#drive-pedals');
   const levels = [...game.querySelectorAll('[data-level]')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const overheadButton = game.querySelector('#drive-overhead');
+  const cockpitButton = game.querySelector('#cockpit');
+  const viewStatus = game.querySelector('#drive-view-status');
+  const upperButton = game.querySelector('#drive-up');
+  const lowerButton = game.querySelector('#drive-down');
+  const overheadLabel = road.getAttribute('aria-label');
+  let canvas = game.querySelector('.drive-cockpit');
+  let buildView, cockpit, requestedCamera = 'overhead';
 
   // The original ice-cream trip has six lessons: pedals, steering, attention,
   // handoff, destination and outcome. Every level can be played directly.
@@ -1951,13 +1346,102 @@
   let hitRange = 4;
   new ResizeObserver(([entry]) => {
     const width = entry.contentRect.width;
-    if (width) hitRange = 100 * (car.offsetWidth * .34 + 9) / width;
+    if (width) {
+      hitRange = 100 * (car.offsetWidth * .34 + 9) / width;
+      drawCockpit();
+    }
   }).observe(road);
   let level = 0, phase = 'ready', lane = 0, speed = 0, distance = 0;
   let obstacles = [], nextObstacle = 0, frame = 0, previousTime;
   let watching = false, unattended = 0, surpriseTruck = false;
   let handoff = false, countdown = 0, deliveryTime = 0, destination = '';
   let supervisingButton;
+
+  function loadView() {
+    if (!buildView) {
+      buildView = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        let factory;
+        script.src = '/assets/lessons/driving-cockpit.min.js?v=54cfbc689180';
+        script.addEventListener('driving-view-ready', event => { factory = event.detail; }, { once: true });
+        script.onload = () => {
+          script.remove();
+          if (factory) resolve(factory);
+          else reject(new Error('The camera did not load'));
+        };
+        script.onerror = () => { script.remove(); reject(new Error('Camera download failed')); };
+        document.head.append(script);
+      }).catch(error => { buildView = undefined; throw error; });
+    }
+    return buildView;
+  }
+
+  function drawCockpit(dt = 0) {
+    if (cockpit && !canvas.hidden && !panels[1].hidden && !document.hidden) {
+      cockpit.draw({ level, carX, lane, distance, speed: running() ? speed : 0, obstacles, destination, reducedMotion: reducedMotion.matches }, dt);
+    }
+  }
+
+  function showCamera(view) {
+    const first = view === 'first-person';
+    game.dataset.camera = view;
+    canvas.hidden = !first;
+    overheadButton.setAttribute('aria-pressed', String(!first));
+    cockpitButton.setAttribute('aria-pressed', String(first));
+    upperButton.textContent = first ? '←' : '↑';
+    lowerButton.textContent = first ? '→' : '↓';
+    upperButton.setAttribute('aria-label', first ? 'Steer left' : 'Steer to the upper lane');
+    lowerButton.setAttribute('aria-label', first ? 'Steer right' : 'Steer to the lower lane');
+    road.setAttribute('aria-label', first ? 'View from the driver’s seat. Left and right steer, up accelerates and down brakes.' : overheadLabel);
+    drawCockpit();
+  }
+
+  function cameraNotice(text = '') {
+    viewStatus.textContent = text;
+    viewStatus.hidden = !text;
+  }
+
+  async function selectCamera(view) {
+    requestedCamera = view;
+    cameraNotice();
+    if (view === 'first-person' && !cockpit) {
+      cameraNotice('Loading the driver’s view…');
+      try {
+        const factory = await loadView();
+        if (requestedCamera !== view) return;
+        if (!cockpit) cockpit = factory(canvas);
+      } catch {
+        if (requestedCamera !== view) return;
+        requestedCamera = 'overhead';
+        showCamera('overhead');
+        cameraNotice('The 3D view is unavailable here. You can drive in the overhead view.');
+        return;
+      }
+      cameraNotice();
+    }
+    showCamera(view);
+  }
+
+  // A lost GPU context must never cost a reader their trip.
+  road.addEventListener('webglcontextlost', event => {
+    if (event.target !== canvas) return;
+    event.preventDefault();
+    cockpit?.dispose();
+    cockpit = undefined;
+    const fresh = canvas.cloneNode(false);
+    canvas.replaceWith(fresh);
+    canvas = fresh;
+    requestedCamera = 'overhead';
+    showCamera('overhead');
+    cameraNotice('The 3D view was interrupted. Your trip continues overhead.');
+  }, true);
+  for (const [control, view, hash] of [[overheadButton, 'overhead', '#driving'], [cockpitButton, 'first-person', '#cockpit']]) {
+    control.addEventListener('click', () => {
+      selectCamera(view);
+      if (running() && phase !== 'handoff') road.focus({ preventScroll: true });
+      if (location.protocol !== 'about:') history.replaceState(history.state, '', hash);
+    });
+  }
 
   function button(label, activate) {
     const control = document.createElement('button');
@@ -2046,6 +1530,7 @@
       say('Parked');
       actions.replaceChildren(button(level === 5 ? 'I want ice cream' : 'Start trip', () => startTrip('')));
     }
+    drawCockpit();
   }
 
   function startTrip(shop) {
@@ -2120,7 +1605,7 @@
     element.dataset.lane = String(inLane);
     element.style.left = x + '%';
     scenery.append(element);
-    obstacles.push({ element, lane: inLane, x, kind });
+    obstacles.push({ element, lane: inLane, x, kind, symbol });
   }
 
   function requestTakeover() {
@@ -2217,6 +1702,7 @@
     const dt = previousTime === undefined ? 0 : Math.min((now - previousTime) / 1000, .1);
     previousTime = now;
     advance(dt);
+    drawCockpit(dt);
     resumeClock();
   }
 
@@ -2226,17 +1712,21 @@
   function usePedal(gas) {
     if (level === 0 && phase === 'driving') speed = gas ? Math.min(1, speed + .4) : 0;
   }
-  game.querySelector('#drive-up').addEventListener('click', () => steer(0));
-  game.querySelector('#drive-down').addEventListener('click', () => steer(1));
+  upperButton.addEventListener('click', () => steer(0));
+  lowerButton.addEventListener('click', () => steer(1));
   game.querySelector('#drive-brake').addEventListener('click', () => usePedal(false));
   game.querySelector('#drive-gas').addEventListener('click', () => usePedal(true));
   road.addEventListener('click', event => {
     const rect = road.getBoundingClientRect();
-    steer(event.clientY < rect.top + rect.height / 2 ? 0 : 1);
+    const first = game.dataset.camera === 'first-person';
+    const side = first ? (event.clientX - rect.left) / rect.width : (event.clientY - rect.top) / rect.height;
+    steer(side < .5 ? 0 : 1);
   });
   road.addEventListener('keydown', event => {
     if (!running()) return;
-    const keys = { ArrowUp: () => steer(0), ArrowDown: () => steer(1), ArrowRight: () => usePedal(true), ArrowLeft: () => usePedal(false) };
+    const keys = game.dataset.camera === 'first-person'
+      ? { ArrowLeft: () => steer(0), ArrowRight: () => steer(1), ArrowUp: () => usePedal(true), ArrowDown: () => usePedal(false) }
+      : { ArrowUp: () => steer(0), ArrowDown: () => steer(1), ArrowRight: () => usePedal(true), ArrowLeft: () => usePedal(false) };
     if (keys[event.key]) { event.preventDefault(); keys[event.key](); }
     if (level === 2 && event.key === ' ') { event.preventDefault(); setWatching(true); }
   });
@@ -2254,7 +1744,7 @@
       tabs[i].tabIndex = selected ? 0 : -1;
     });
     if (index === 0) { stopClock(); setWatching(false); }
-    else resumeClock();
+    else { drawCockpit(); resumeClock(); }
   }
   function followFragment() {
     const target = document.getElementById(location.hash.slice(1));
@@ -2262,6 +1752,8 @@
     if (index >= 0) {
       const hidden = panels[index].hidden;
       selectPanel(index);
+      if (target === cockpitButton) selectCamera('first-person');
+      else if (target === panels[1]) selectCamera('overhead');
       if (hidden) target.scrollIntoView({ block: 'start' });
     } else if (location.hash === '#vending') {
       selectPanel(0);
@@ -2291,9 +1783,10 @@
   selectPanel(0);
   followFragment();
   window.addEventListener('hashchange', followFragment);
+  window.addEventListener('pagehide', event => { if (!event.persisted) cockpit?.dispose(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stopClock(); setWatching(false); }
-    else resumeClock();
+    else { drawCockpit(); resumeClock(); }
   });
 })();
 </script>
