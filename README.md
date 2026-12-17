@@ -1,6 +1,6 @@
 # Charles Lee’s blog & workshop
 
-A static site at [clpanic.com](https://clpanic.com). Markdown posts, one project catalog, and shared HTML templates. The browser writing room needs no local tools. Local builds use Python 3 and Node.js 22 or newer; the Markdown renderer is bundled in the repository, so no package installation is needed for normal builds or previews.
+A static site at [clpanic.com](https://clpanic.com) built from Markdown posts, project and research catalogs, and shared HTML templates. The browser writing room needs no local tools. Local builds use Python 3 and Node.js 22 or newer; the Markdown renderer is bundled in the repository, so no package installation is needed for normal builds or previews.
 
 ## Write a post
 
@@ -87,6 +87,14 @@ Posts without a `draft` field remain published for compatibility with the browse
 This is a public repository: Markdown committed here is public even when marked as a draft. Keep genuinely private drafts outside the repository.
 
 The local workflow uses your existing Git access and needs no editor token.
+
+## Update research
+
+Edit the paper and publish its files in the research project. Then copy the newest entry in `versions` to the top of the study in [content/research.json](content/research.json). Set its published tag, title, date and status. Under `files`, list the reader-facing label and exact released filename for each available download, with the paper first. The site fills `{version}` into the study’s release and download URLs.
+
+The first entry supplies the current title and downloads. Keep previous entries in place for the version history. For a new paper from the same study, reuse its `slug` so bookmarks keep working. For a different study, add a record with a new permanent slug. This public catalog contains released metadata and links only. Manuscripts, working titles and review materials belong in the research project.
+
+Preview the index at `/research/` and the study at `/research/<slug>/` with `python3 _scripts/serve.py`. Pushing the catalog to `main` rebuilds both pages and the sitemap.
 
 ## Update projects or navigation
 

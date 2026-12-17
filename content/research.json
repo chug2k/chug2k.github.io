@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "project-languages",
+    "author": "Charles Lee",
+    "description": "What does it cost one coding agent to maintain a language another agent invented? The study follows changes to five applications implemented in project-specific languages, TypeScript, Rust and C++.",
+    "release_url": "https://github.com/chug2k/project-languages/releases/tag/{version}",
+    "asset_base": "https://github.com/chug2k/project-languages/releases/download/{version}/",
+    "versions": [
+      {
+        "version": "v1.1.0",
+        "date": "2026-12-16",
+        "title": "Less to Read, More to Pay?",
+        "status": "Exploratory preprint",
+        "files": {
+          "Paper (PDF)": "paper.pdf",
+          "Technical report (PDF)": "technical-report.pdf",
+          "Public evidence (ZIP)": "public-evidence.zip"
+        }
+      },
+      {
+        "version": "v1.0.0",
+        "date": "2026-12-16",
+        "title": "Should every app get its own language?",
+        "status": "Exploratory preprint",
+        "files": {
+          "Paper (PDF)": "paper.pdf",
+          "Public evidence (ZIP)": "public-evidence.zip"
+        }
+      }
+    ]
+  }
+]

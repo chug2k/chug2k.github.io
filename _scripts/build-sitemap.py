@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build sitemap.xml from core pages + v/*/meta.json + blog posts.
+"""Build sitemap.xml from core pages, published research, video notes and blog posts.
 
 Usage: python3 _scripts/build-sitemap.py
 Scans v/<slug>/ for meta.json, blog/*/index.html for dated slugs,
@@ -10,6 +10,7 @@ import json
 import re
 from pathlib import Path
 from datetime import date
+from site_builder import research_studies
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://clpanic.com"
@@ -17,6 +18,7 @@ BASE = "https://clpanic.com"
 STATIC = [
     ("/", "weekly", "1.0"),
     ("/blog/", "weekly", "0.9"),
+    ("/research/", "monthly", "0.8"),
     ("/making/", "monthly", "0.8"),
     ("/about/", "monthly", "0.6"),
     ("/v/", "weekly", "0.8"),
@@ -43,6 +45,9 @@ def main() -> int:
             ts = datetime.datetime.fromtimestamp(idx.stat().st_mtime).date().isoformat()
             lm = ts
         urls.append((f"{BASE}{path}", lm, freq, pri))
+
+    for study in research_studies(ROOT):
+        urls.append((f'{BASE}/research/{study["slug"]}/', study["versions"][0]["date"], "monthly", "0.7"))
 
     v_dir = ROOT / "v"
     if v_dir.exists():

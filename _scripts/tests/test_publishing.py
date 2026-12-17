@@ -121,6 +121,45 @@ class PublishingTests(unittest.TestCase):
                 home = (self.output / "index.html").read_text()
                 self.assertNotIn('href="/library/"', home)
 
+    def test_research_versions_keep_one_study_url_and_only_list_released_files(self):
+        catalog = self.root / "content/research.json"
+        study = {
+            "slug": "study-one", "author": "An Author", "description": "A study of change costs.",
+            "release_url": "https://example.org/releases/{version}",
+            "asset_base": "https://example.org/files/{version}/",
+            "versions": [{"version": "v1", "date": "2026-10-01", "title": "First title",
+                          "status": "Preprint", "files": {"Paper (PDF)": "paper.pdf"}}],
+        }
+        catalog.write_text(json.dumps([study]))
+        blog.main(self.output)
+        path = self.output / "research/study-one/index.html"
+        self.assertNotIn("Earlier versions", path.read_text())
+
+        study["versions"].insert(0, {
+            "version": "v2", "date": "2026-11-02", "title": "Revised & retitled", "status": "Preprint",
+            "files": {"Paper (PDF)": "paper.pdf", "Technical report (PDF)": "technical-report.pdf",
+                      "Public evidence (ZIP)": "data.zip"},
+        })
+        other = dict(study, slug="second-study", versions=study["versions"][1:])
+        catalog.write_text(json.dumps([other, study]))
+        blog.main(self.output)
+        detail = path.read_text()
+        index = (self.output / "research/index.html").read_text()
+        self.assertIn('<h1>Revised &amp; retitled</h1>', detail)
+        self.assertIn('<h3>First title</h3>', detail)
+        for version in ("v1", "v2"):
+            self.assertIn(f'id="{version}"', detail)
+            self.assertIn(f'href="https://example.org/releases/{version}"', detail)
+            self.assertIn(f'href="https://example.org/files/{version}/paper.pdf"', detail)
+        for file in ("technical-report.pdf", "data.zip"):
+            self.assertIn(f'/files/v2/{file}"', detail)
+            self.assertNotIn(f'/files/v1/{file}"', detail)
+        self.assertIn('rel="canonical" href="https://clpanic.com/research/study-one/"', detail)
+        self.assertLess(index.index('href="/research/study-one/"'), index.index('href="/research/second-study/"'))
+        self.assertTrue((self.output / "research/second-study/index.html").is_file())
+        self.assertIn('href="/research/" aria-current="page"', detail)
+        self.assertIn('href="/research/">Research</a>', (self.output / "index.html").read_text())
+
     def test_posts_and_standalone_articles_share_one_chronology(self):
         self.post("2026-06-18-middle", "June notebook entry")
         self.post("2026-06-01-older", "Older notebook entry")

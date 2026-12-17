@@ -6,7 +6,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -30,7 +30,8 @@ def safe_url(value: str) -> str:
 
 def page(title: str, description: str, path: str, content: str, *, active: str = "", article: bool = False, extra_head: str = "", preview: bool = False) -> str:
     nav = "".join(f'<a href="{url}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, label, url in [
-        ("writing", "Blog", "/"), ("projects", "Projects", "/making/"), ("about", "About", "/about/")])
+        ("writing", "Blog", "/"), ("research", "Research", "/research/"),
+        ("projects", "Projects", "/making/"), ("about", "About", "/about/")])
     return template("base.html", TITLE=escape(title), DESCRIPTION=escape(description), PATH=escape(path),
                     NAV=nav, CONTENT=content, OG_TYPE="article" if article else "website",
                     WRITER_URL="/admin/?edit=" + escape(path.strip("/").split("/")[-1]) if article else "/admin/",
@@ -88,6 +89,68 @@ def blog_entry(item: dict) -> str:
             f'<span class="sr-only">: {escape(item["title"])}</span></a></article>')
 
 
+def research_studies(root: Path) -> list[dict]:
+    """Only explicitly catalogued releases belong on the public research pages."""
+    studies = json.loads((root / "content/research.json").read_text())
+    slugs = set()
+    for study in studies:
+        slug = study["slug"]
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or slug in slugs:
+            raise ValueError(f"Invalid or repeated research slug: {slug!r}")
+        slugs.add(slug)
+        tags = [edition["version"] for edition in study["versions"]]
+        if not tags or not all(tags) or len(tags) != len(set(tags)):
+            raise ValueError(f"{slug}: give each published version its own tag")
+    return sorted(studies, key=lambda s: s["versions"][0]["date"], reverse=True)
+
+
+def release_byline(study: dict, edition: dict) -> str:
+    published = date.fromisoformat(edition["date"])
+    tag = edition["version"]
+    url = study["release_url"].replace("{version}", quote(tag, safe=""))
+    return (f'{escape(study["author"])} · {escape(edition["status"])} '
+            f'<a href="{safe_url(url)}">{escape(tag)}<span class="sr-only"> release notes</span></a> · '
+            f'<time datetime="{published.isoformat()}">{published.day} {published:%B %Y}</time>')
+
+
+def release_files(study: dict, edition: dict, *, featured: bool = False) -> str:
+    base = study["asset_base"].replace("{version}", quote(edition["version"], safe=""))
+    links = []
+    for label, destination in edition["files"].items():
+        style = "button" if featured and not links else "text-link"
+        links.append(f'<a class="{style}" href="{safe_url(urljoin(base, destination))}">{escape(label)}</a>')
+    return '<div class="research-files">' + ''.join(links) + '</div>'
+
+
+def render_research(output: Path, *, preview: bool = False) -> None:
+    head = '<link rel="stylesheet" href="/assets/research.css">'
+    entries = []
+    for study in research_studies(ROOT):
+        current, *earlier = study["versions"]
+        path = f'/research/{study["slug"]}/'
+        title = escape(current["title"])
+        description = escape(study["description"])
+        byline = release_byline(study, current)
+        entries.append(f'<article class="blog-entry"><h2><a href="{path}">{title}</a></h2>'
+                       f'<p class="row-meta">{byline}</p><p class="study-description">{description}</p></article>')
+        rows = ''.join(
+            f'<li id="{escape(edition["version"])}"><h3>{escape(edition["title"])}</h3>'
+            f'<p class="post-meta">{release_byline(study, edition)}</p>{release_files(study, edition)}</li>'
+            for edition in earlier
+        )
+        history = (f'<section class="version-history" aria-labelledby="version-history">'
+                   f'<h2 id="version-history">Earlier versions</h2><ol>{rows}</ol></section>') if rows else ''
+        content = template("research-study.html", VERSION=escape(current["version"]), TITLE=title,
+                           BYLINE=byline, DESCRIPTION=description, FILES=release_files(study, current, featured=True),
+                           HISTORY=history)
+        write_page(output, path, page(current["title"] + " — " + study["author"], study["description"], path, content,
+                                      active="research", preview=preview, extra_head=head))
+    intro = "Papers on the cost of changing software, with their published versions and supporting evidence."
+    index = template("research.html", INTRO=intro, STUDIES="".join(entries))
+    write_page(output, "/research/", page("Research — Charles Lee", intro, "/research/", index,
+                                          active="research", preview=preview, extra_head=head))
+
+
 def render_hubs(posts: list[dict], output: Path, *, preview: bool = False) -> None:
     catalog = json.loads((ROOT / "content" / "catalog.json").read_text())
     # Validate every destination before rendering; broken internal paths are checked separately.
@@ -103,6 +166,7 @@ def render_hubs(posts: list[dict], output: Path, *, preview: bool = False) -> No
             for item in value:
                 validate(item)
     validate(catalog)
+    render_research(output, preview=preview)
     articles = sorted([*posts, *catalog['writing']],
                       key=lambda item: (item.get('date', ''), item['url']), reverse=True)
     home = template("home.html", ARTICLES=''.join(blog_entry(p) for p in articles[:8]) or '<p>No articles yet.</p>',
