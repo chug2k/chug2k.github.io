@@ -113,17 +113,36 @@ def release_byline(study: dict, edition: dict) -> str:
             f'<time datetime="{published.isoformat()}">{published.day} {published:%B %Y}</time>')
 
 
-def release_files(study: dict, edition: dict, *, featured: bool = False) -> str:
+def release_assets(study: dict, edition: dict):
+    """Pair the original downloads with stable local paths for public release PDFs."""
     base = study["asset_base"].replace("{version}", quote(edition["version"], safe=""))
+    for label, filename in edition["files"].items():
+        url = urljoin(base, filename)
+        pdf = None
+        if (re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/", base)
+                and re.fullmatch(r"[\w-][\w.-]*\.pdf", filename, re.IGNORECASE)
+                and re.fullmatch(r"[\w-][\w.-]*", edition["version"])):
+            pdf = Path("research") / study["slug"] / edition["version"] / filename
+        yield label, url, pdf
+
+
+def release_files(study: dict, edition: dict, *, featured: bool = False) -> str:
     links = []
-    for label, destination in edition["files"].items():
+    for label, download, pdf in release_assets(study, edition):
         style = "button" if featured and not links else "text-link"
-        links.append(f'<a class="{style}" href="{safe_url(urljoin(base, destination))}">{escape(label)}</a>')
+        if pdf and (ROOT / pdf).is_file():
+            name = label.removesuffix(" (PDF)")
+            read = "Read paper" if name == "Paper" else name
+            links.append(template("research-pdf.html", STYLE=style, NAME=escape(name), READ=escape(read),
+                                  VERSION=escape(edition["version"]), PDF=safe_url("/" + pdf.as_posix()),
+                                  DOWNLOAD=safe_url(download)))
+        else:
+            links.append(f'<a class="{style}" href="{safe_url(download)}">{escape(label)}</a>')
     return '<div class="research-files">' + ''.join(links) + '</div>'
 
 
 def render_research(output: Path, *, preview: bool = False) -> None:
-    head = '<link rel="stylesheet" href="/assets/research.css">'
+    head = '<link rel="stylesheet" href="/assets/research.css?v=2">'
     entries = []
     for study in research_studies(ROOT):
         current, *earlier = study["versions"]

@@ -1,0 +1,6 @@
+# Preserve the exact release bytes, even for PDFs with all-ASCII streams.
+research/**/*.pdf binary
+
+# These bundled files are rebuilt by _scripts/build-pdf-reader.sh.
+assets/pdfjs/*.mjs -diff linguist-vendored
+assets/pdfjs/viewer.css -diff linguist-vendored

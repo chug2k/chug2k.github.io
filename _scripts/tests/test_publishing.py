@@ -160,6 +160,37 @@ class PublishingTests(unittest.TestCase):
         self.assertIn('href="/research/" aria-current="page"', detail)
         self.assertIn('href="/research/">Research</a>', (self.output / "index.html").read_text())
 
+    def test_research_reader_keeps_original_downloads_and_only_embeds_cached_releases(self):
+        base = "https://github.com/author/study/releases/download/{version}/"
+        study = {"slug": "study-one", "asset_base": base}
+        edition = {"version": "v2", "files": {"Paper (PDF)": "paper.pdf",
+                   "Technical report (PDF)": "technical-report.pdf", "Evidence (ZIP)": "data.zip"}}
+        folder = self.root / "research/study-one/v2"
+        folder.mkdir(parents=True)
+        (folder / "paper.pdf").write_bytes(b"%PDF-1.4\n%%EOF")
+        (folder / "data.zip").touch()
+        html = site_builder.release_files(study, edition, featured=True)
+        links = [attrs for tag, attrs in RenderedContent(html).tags if tag == "a"]
+        self.assertEqual([link["href"] for link in links if "data-read-pdf" in link],
+                         ["/research/study-one/v2/paper.pdf"])
+        self.assertEqual([link["href"] for link in links if "data-read-pdf" not in link],
+                         [base.format(version="v2") + name for name in edition["files"].values()])
+        self.assertIn("Read paper", html)
+        self.assertIn('aria-label="Download Paper (PDF), v2"', html)
+        older = site_builder.release_files(study, dict(edition, version="v1"))
+        self.assertNotIn("data-read-pdf", older)
+        self.assertIn("/download/v1/paper.pdf", older)
+
+    def test_pdf_cache_only_accepts_simple_public_github_release_paths(self):
+        base = "https://github.com/author/study/releases/download/{version}/"
+        for host, tag, name in [(base, "..", "paper.pdf"), (base, "v1", "../draft.pdf"),
+                                (base, "v1", "https://example.org/paper.pdf"),
+                                ("https://example.org/", "v1", "paper.pdf")]:
+            with self.subTest(base=host, tag=tag, filename=name):
+                study = {"slug": "example", "asset_base": host}
+                edition = {"version": tag, "files": {"Paper": name}}
+                self.assertIsNone(next(site_builder.release_assets(study, edition))[2])
+
     def test_posts_and_standalone_articles_share_one_chronology(self):
         self.post("2026-06-18-middle", "June notebook entry")
         self.post("2026-06-01-older", "Older notebook entry")

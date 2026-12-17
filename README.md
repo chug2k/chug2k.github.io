@@ -94,7 +94,9 @@ Edit the paper and publish its files in the research project. Then copy the newe
 
 The first entry supplies the current title and downloads. Keep previous entries in place for the version history. For a new paper from the same study, reuse its `slug` so bookmarks keep working. For a different study, add a record with a new permanent slug. This public catalog contains released metadata and links only. Manuscripts, working titles and review materials belong in the research project.
 
-Preview the index at `/research/` and the study at `/research/<slug>/` with `python3 _scripts/serve.py`. Pushing the catalog to `main` rebuilds both pages and the sitemap.
+Pushing the catalog to `main` fetches newly listed PDFs from public GitHub releases, then rebuilds both pages and the sitemap. The inline reader uses the copy at `/research/<slug>/<version>/<filename>.pdf`. Download arrows still use the original release. Give each revision a fresh tag so existing links keep their original contents.
+
+For a local preview of a new release, run `python3 _scripts/sync-research-pdfs.py` before `python3 _scripts/serve.py`. Check `/research/` and `/research/<slug>/`. The reader loads only when opened. Its PDF.js assets are checked in and only need rebuilding with `bash _scripts/build-pdf-reader.sh` when upgrading the library.
 
 ## Update projects or navigation
 
