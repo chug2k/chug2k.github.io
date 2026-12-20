@@ -138,11 +138,12 @@ def release_files(study: dict, edition: dict, *, featured: bool = False) -> str:
                                   DOWNLOAD=safe_url(download)))
         else:
             links.append(f'<a class="{style}" href="{safe_url(download)}">{escape(label)}</a>')
-    return '<div class="research-files">' + ''.join(links) + '</div>'
+    anchor = ' id="paper"' if featured else ''
+    return f'<div class="research-files"{anchor}>' + ''.join(links) + '</div>'
 
 
 def render_research(output: Path, *, preview: bool = False) -> None:
-    head = '<link rel="stylesheet" href="/assets/research.css?v=2">'
+    head = '<link rel="stylesheet" href="/assets/research.css?v=3">'
     entries = []
     for study in research_studies(ROOT):
         current, *earlier = study["versions"]
@@ -151,7 +152,9 @@ def render_research(output: Path, *, preview: bool = False) -> None:
         description = escape(study["description"])
         byline = release_byline(study, current)
         entries.append(f'<article class="blog-entry"><h2><a href="{path}">{title}</a></h2>'
-                       f'<p class="row-meta">{byline}</p><p class="study-description">{description}</p></article>')
+                       f'<p class="row-meta">{byline}</p><p class="study-description">{description}</p>'
+                       f'<a class="text-link" href="{path}#paper">Read PDF <span aria-hidden="true">→</span>'
+                       f'<span class="sr-only"> of {title}</span></a></article>')
         rows = ''.join(
             f'<li id="{escape(edition["version"])}"><h3>{escape(edition["title"])}</h3>'
             f'<p class="post-meta">{release_byline(study, edition)}</p>{release_files(study, edition)}</li>'

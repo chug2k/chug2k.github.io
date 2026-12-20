@@ -96,7 +96,7 @@ The first entry supplies the current title and downloads. Keep previous entries 
 
 Pushing the catalog to `main` fetches newly listed PDFs from public GitHub releases, then rebuilds both pages and the sitemap. The inline reader uses the copy at `/research/<slug>/<version>/<filename>.pdf`. Download arrows still use the original release. Give each revision a fresh tag so existing links keep their original contents.
 
-For a local preview of a new release, run `python3 _scripts/sync-research-pdfs.py` before `python3 _scripts/serve.py`. Check `/research/` and `/research/<slug>/`. The reader loads only when opened. Its PDF.js assets are checked in and only need rebuilding with `bash _scripts/build-pdf-reader.sh` when upgrading the library.
+For a local preview of a new release, run `python3 _scripts/sync-research-pdfs.py` before `python3 _scripts/serve.py`. Check `/research/` and `/research/<slug>/`. The study opens its paper inline. Link to `/research/<slug>/#paper` to jump directly to the reader, or use a version tag such as `#v1.0.0` for a specific edition. Its PDF.js assets are checked in and only need rebuilding with `bash _scripts/build-pdf-reader.sh` when upgrading the library.
 
 ## Update projects or navigation
 

@@ -48,7 +48,7 @@ async function readDocument(url) {
     fit();
     updatePage();
     for (const id of ["number", "smaller", "fit", "larger"]) byId(id).disabled = false;
-    pages.focus({ preventScroll: true });
+    if (frame.ownerDocument.activeElement === frame) pages.focus({ preventScroll: true });
   });
   eventBus.on("pagechanging", updatePage);
   eventBus.on("pagerendered", event => { if (event.error) failed(); });

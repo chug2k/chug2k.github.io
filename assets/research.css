@@ -6,8 +6,14 @@
 .research-index .blog-entry h2 a:hover { text-decoration-color: currentColor; }
 .research-index .study-description { max-width: 62ch; margin: .75rem 0 0; }
 .research-index time, .research-study time { white-space: nowrap; }
-.research-study .post-heading { padding-bottom: var(--space-2xl); }
-.research-study .post-description { max-width: 65ch; color: var(--ink); }
+.research-study .post-heading { padding-block: var(--space-lg) var(--space-2xl); }
+.research-study .post-heading h1 { margin-block: var(--space-sm) var(--space-md); }
+.research-study .post-description {
+  max-width: 65ch;
+  color: var(--ink);
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+}
 .research-study .research-files {
   display: flex;
   flex-wrap: wrap;
@@ -45,6 +51,7 @@
   background: var(--paper);
 }
 @media (max-width: 35rem) {
+  .research-study .post-description { font-size: 1rem; }
   .research-study .research-files { column-gap: var(--space-sm); }
   .research-study .pdf-reader { margin-inline: -14px; width: calc(100% + 28px); }
 }
