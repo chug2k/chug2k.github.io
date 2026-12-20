@@ -89,8 +89,12 @@ def blog_entry(item: dict) -> str:
             f'<span class="sr-only">: {escape(item["title"])}</span></a></article>')
 
 
+def current_edition(study: dict) -> dict:
+    return study.get("working_draft") or study["versions"][0]
+
+
 def research_studies(root: Path) -> list[dict]:
-    """Only explicitly catalogued releases belong on the public research pages."""
+    """Only explicitly catalogued public editions belong on the research pages."""
     studies = json.loads((root / "content/research.json").read_text())
     slugs = set()
     for study in studies:
@@ -99,17 +103,20 @@ def research_studies(root: Path) -> list[dict]:
             raise ValueError(f"Invalid or repeated research slug: {slug!r}")
         slugs.add(slug)
         tags = [edition["version"] for edition in study["versions"]]
-        if not tags or not all(tags) or len(tags) != len(set(tags)):
+        if not tags or not all(tags) or len(tags) != len(set(tags)) or "working-draft" in tags:
             raise ValueError(f"{slug}: give each published version its own tag")
-    return sorted(studies, key=lambda s: s["versions"][0]["date"], reverse=True)
+    return sorted(studies, key=lambda s: current_edition(s)["date"], reverse=True)
 
 
-def release_byline(study: dict, edition: dict) -> str:
+def edition_byline(study: dict, edition: dict) -> str:
     published = date.fromisoformat(edition["date"])
-    tag = edition["version"]
-    url = study["release_url"].replace("{version}", quote(tag, safe=""))
-    return (f'{escape(study["author"])} · {escape(edition["status"])} '
-            f'<a href="{safe_url(url)}">{escape(tag)}<span class="sr-only"> release notes</span></a> · '
+    status = '<strong>Working draft</strong>'
+    if "version" in edition:
+        tag = edition["version"]
+        url = study["release_url"].replace("{version}", quote(tag, safe=""))
+        status = (f'{escape(edition["status"])} <a href="{safe_url(url)}">{escape(tag)}'
+                  '<span class="sr-only"> release notes</span></a>')
+    return (f'{escape(study["author"])} · {status} · '
             f'<time datetime="{published.isoformat()}">{published.day} {published:%B %Y}</time>')
 
 
@@ -126,48 +133,91 @@ def release_assets(study: dict, edition: dict):
         yield label, url, pdf
 
 
+def research_file(name: str, version: str, url: str, download: str, *, style="text-link", fmt="PDF") -> str:
+    reader = f' data-read-pdf="{escape(name)} · {escape(version)}"' if fmt == "PDF" else ""
+    return template("research-file.html", STYLE=style, URL=safe_url(url), READER=reader,
+                    READ="Read paper" if name == "Paper" else escape(name),
+                    NAME=escape(f"{name} ({fmt})"), VERSION=escape(version), DOWNLOAD=safe_url(download))
+
+
 def release_files(study: dict, edition: dict, *, featured: bool = False) -> str:
     links = []
     for label, download, pdf in release_assets(study, edition):
         style = "button" if featured and not links else "text-link"
         if pdf and (ROOT / pdf).is_file():
             name = label.removesuffix(" (PDF)")
-            read = "Read paper" if name == "Paper" else name
-            links.append(template("research-pdf.html", STYLE=style, NAME=escape(name), READ=escape(read),
-                                  VERSION=escape(edition["version"]), PDF=safe_url("/" + pdf.as_posix()),
-                                  DOWNLOAD=safe_url(download)))
+            links.append(research_file(name, edition["version"], "/" + pdf.as_posix(), download, style=style))
         else:
             links.append(f'<a class="{style}" href="{safe_url(download)}">{escape(label)}</a>')
     anchor = ' id="paper"' if featured else ''
     return f'<div class="research-files"{anchor}>' + ''.join(links) + '</div>'
 
 
+def phone_edition(source: Path, study_path: str) -> str:
+    """Reflow the phone copy's prose, keeping aligned data and code in fixed-width type."""
+    title, credits, text = source.read_text(encoding="utf-8").strip().split("\n\n", 2)
+    blocks = []
+    for block in text.split("\n\n"):
+        if "  " in block or "=>" in block or " = " in block:
+            tag = "pre"
+        elif len(block) <= 60 and not block.endswith(".") and not block.startswith("But "):
+            tag = "h2"
+        else:
+            tag = "p"
+        blocks.append(f'<{tag}>{escape(block)}</{tag}>')
+    return template("research-phone.html", STUDY=study_path, TITLE=escape(title), CREDITS=escape(credits),
+                    TEXT="\n".join(blocks))
+
+
 def render_research(output: Path, *, preview: bool = False) -> None:
-    head = '<link rel="stylesheet" href="/assets/research.css?v=3">'
+    head = '<link rel="stylesheet" href="/assets/research.css?v=4">'
     entries = []
     for study in research_studies(ROOT):
-        current, *earlier = study["versions"]
+        current = current_edition(study)
         path = f'/research/{study["slug"]}/'
         title = escape(current["title"])
-        description = escape(study["description"])
-        byline = release_byline(study, current)
+        description = current.get("description", study["description"])
+        byline = edition_byline(study, current)
+        phone = update = ""
+        if study.get("working_draft"):
+            version = "working-draft"
+            earlier = study["versions"]
+            history_label = "Published versions"
+            draft_path = f"{path}working-draft/"
+            pdf = draft_path + "paper.pdf"
+            paper = research_file("Paper", "Working draft", pdf, pdf, style="button")
+            text = research_file("Phone edition", "Working draft", draft_path, draft_path + "phone.txt", fmt="TXT")
+            phone = f'<a class="text-link" href="{draft_path}">Phone edition</a>'
+            source = ROOT / draft_path.strip("/") / "phone.txt"
+            write_page(output, draft_path, page(current["title"] + " — Phone edition", description, draft_path,
+                                                phone_edition(source, path), active="research", preview=preview,
+                                                extra_head=head))
+            files = f'<div class="research-files" id="paper">{paper}{text}</div>'
+            if current.get("update"):
+                update = f'<p class="post-meta">{escape(current["update"])}</p>'
+        else:
+            version = current["version"]
+            earlier = study["versions"][1:]
+            history_label = "Earlier versions"
+            files = release_files(study, current, featured=True)
         entries.append(f'<article class="blog-entry"><h2><a href="{path}">{title}</a></h2>'
-                       f'<p class="row-meta">{byline}</p><p class="study-description">{description}</p>'
+                       f'<p class="row-meta">{byline}</p><p class="study-description">{escape(description)}</p>'
+                       '<div class="study-links">'
                        f'<a class="text-link" href="{path}#paper">Read PDF <span aria-hidden="true">→</span>'
-                       f'<span class="sr-only"> of {title}</span></a></article>')
+                       f'<span class="sr-only"> of {title}</span></a>{phone}</div></article>')
         rows = ''.join(
             f'<li id="{escape(edition["version"])}"><h3>{escape(edition["title"])}</h3>'
-            f'<p class="post-meta">{release_byline(study, edition)}</p>{release_files(study, edition)}</li>'
+            f'<p class="post-meta">{edition_byline(study, edition)}</p>{release_files(study, edition)}</li>'
             for edition in earlier
         )
         history = (f'<section class="version-history" aria-labelledby="version-history">'
-                   f'<h2 id="version-history">Earlier versions</h2><ol>{rows}</ol></section>') if rows else ''
-        content = template("research-study.html", VERSION=escape(current["version"]), TITLE=title,
-                           BYLINE=byline, DESCRIPTION=description, FILES=release_files(study, current, featured=True),
-                           HISTORY=history)
-        write_page(output, path, page(current["title"] + " — " + study["author"], study["description"], path, content,
+                   f'<h2 id="version-history">{history_label}</h2><ol>{rows}</ol></section>') if rows else ''
+        content = template("research-study.html", VERSION=escape(version), TITLE=title,
+                           BYLINE=byline, DESCRIPTION=escape(description), UPDATE=update,
+                           FILES=files, HISTORY=history)
+        write_page(output, path, page(current["title"] + " — " + study["author"], description, path, content,
                                       active="research", preview=preview, extra_head=head))
-    intro = "Papers on the cost of changing software, with their published versions and supporting evidence."
+    intro = "Studies on the cost of changing software, with working drafts, published papers and supporting evidence."
     index = template("research.html", INTRO=intro, STUDIES="".join(entries))
     write_page(output, "/research/", page("Research — Charles Lee", intro, "/research/", index,
                                           active="research", preview=preview, extra_head=head))

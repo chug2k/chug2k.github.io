@@ -26,7 +26,8 @@ def main():
         def rebuild():
             nonlocal previous
             sources = [*ROOT.glob("blog/posts/*.md"), *ROOT.glob("_templates/*.html"),
-                       *ROOT.glob("content/*.json"), ROOT / "blog/_template.html", ROOT / "_scripts/build-blog.py",
+                       *ROOT.glob("content/*.json"), *ROOT.glob("research/*/working-draft/phone.txt"),
+                       ROOT / "blog/_template.html", ROOT / "_scripts/build-blog.py",
                        ROOT / "_scripts/site_builder.py", ROOT / "assets/markdown.mjs",
                        ROOT / "assets/lesson-copy.mjs", *ROOT.glob("assets/lessons/*.template.txt")]
             snapshot = tuple((str(p), p.stat().st_mtime_ns) for p in sorted(sources))

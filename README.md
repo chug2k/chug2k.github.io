@@ -90,9 +90,13 @@ The local workflow uses your existing Git access and needs no editor token.
 
 ## Update research
 
-Edit the paper and publish its files in the research project. Then copy the newest entry in `versions` to the top of the study in [content/research.json](content/research.json). Set its published tag, title, date and status. Under `files`, list the reader-facing label and exact released filename for each available download, with the paper first. The site fills `{version}` into the study’s release and download URLs.
+Edit papers in the research project. Only copy files approved for the public site here. Keep private drafts and review material in the research project.
 
-The first entry supplies the current title and downloads. Keep previous entries in place for the version history. For a new paper from the same study, reuse its `slug` so bookmarks keep working. For a different study, add a record with a new permanent slug. This public catalog contains released metadata and links only. Manuscripts, working titles and review materials belong in the research project.
+**Update the public working draft.** Replace `paper.pdf` and `phone.txt` in `research/<slug>/working-draft/` and update the study’s `working_draft` title, date, description and optional progress note (`update`) in [content/research.json](content/research.json). Keep the filenames and slug stable. Leave `versions` unchanged. The site shows the draft first, renders the phone edition from UTF-8 text at `/research/<slug>/working-draft/`, and keeps the original files available for download. Separate the title, author/date and body with blank lines in the phone copy. Preserve spaces in tables.
+
+**Add a published release.** Publish the files in the research project. Copy the newest entry in `versions` to the top of that list and set the new tag, title, date and status. Under `files`, list the reader-facing label and exact released filename for each available download, with the paper first. The site fills `{version}` into the release and download URLs. Keep older entries for the version history. Use a new permanent slug only for a different study.
+
+When the release supersedes the working draft, remove `working_draft` from the catalog and retire the public draft files together with their generated phone page. The first entry in `versions` then supplies the current title and downloads.
 
 Pushing the catalog to `main` fetches newly listed PDFs from public GitHub releases, then rebuilds both pages and the sitemap. The inline reader uses the copy at `/research/<slug>/<version>/<filename>.pdf`. Download arrows still use the original release. Give each revision a fresh tag so existing links keep their original contents.
 

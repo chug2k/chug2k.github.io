@@ -5,6 +5,26 @@
 }
 .research-index .blog-entry h2 a:hover { text-decoration-color: currentColor; }
 .research-index .study-description { max-width: 62ch; margin: .75rem 0 0; }
+.research-index .study-links { display: flex; flex-wrap: wrap; column-gap: var(--space-lg); }
+.research-index .blog-entry h2 { text-wrap: balance; }
+.research-phone { max-width: 39rem; margin: var(--space-lg) auto; }
+.research-phone nav { display: flex; justify-content: space-between; gap: .5rem; }
+.research-phone h1 { font-size: clamp(2rem, 5vw, 3rem); margin-block: .75rem; }
+.research-phone .post-meta { white-space: pre-line; margin-bottom: var(--space-lg); }
+.research-phone .phone-content {
+  border-top: 1px solid var(--rule);
+  font: 1.28rem/1.53 var(--serif);
+  overflow-wrap: anywhere;
+}
+.research-phone h2 { font-size: 1.45rem; line-height: 1.23; margin-block: 1.75rem .75rem; }
+.research-phone pre {
+  white-space: pre-wrap;
+  font: clamp(.85rem, 4.2vw, 1rem)/1.5 var(--font-code);
+  background: var(--paper);
+  padding: .8rem;
+  margin: 0 0 .75rem;
+  border-left: 2px solid var(--rule);
+}
 .research-index time, .research-study time { white-space: nowrap; }
 .research-study .post-heading { padding-block: var(--space-lg) var(--space-2xl); }
 .research-study .post-heading h1 { margin-block: var(--space-sm) var(--space-md); }
@@ -29,8 +49,8 @@
 .research-study .version-history h3 { font-size: 1.25rem; margin-bottom: .35rem; }
 .research-study .version-history :is(.post-meta, .research-files) { margin: 0; }
 .research-study [id] { scroll-margin-top: var(--space-lg); }
-.research-study .research-pdf { display: inline-flex; align-items: center; }
-.research-study .pdf-download {
+.research-study .research-file { display: inline-flex; align-items: center; }
+.research-study .file-download {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -38,7 +58,7 @@
   border-radius: 6px;
   color: var(--muted);
 }
-.research-study .pdf-download:hover { background: var(--teal-soft); color: var(--ink); }
+.research-study .file-download:hover { background: var(--teal-soft); color: var(--ink); }
 .research-study [data-read-pdf][aria-expanded="true"] { text-decoration: underline; text-decoration-thickness: 2px; }
 .research-study .pdf-reader {
   display: block;

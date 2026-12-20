@@ -45,6 +45,7 @@ class PublishingTests(unittest.TestCase):
         self.posts.mkdir(parents=True)
         for name in ("_templates", "content"):
             shutil.copytree(site_builder.ROOT / name, self.root / name)
+        (self.root / "content/research.json").write_text("[]")
         catalog_path = self.root / "content/catalog.json"
         catalog = json.loads(catalog_path.read_text())
         catalog["writing"] = [
@@ -162,6 +163,56 @@ class PublishingTests(unittest.TestCase):
         self.assertTrue((self.output / "research/second-study/index.html").is_file())
         self.assertIn('href="/research/" aria-current="page"', detail)
         self.assertIn('href="/research/">Research</a>', (self.output / "index.html").read_text())
+
+    def test_public_working_draft_has_stable_files_and_keeps_all_releases(self):
+        study = {
+            "slug": "one", "author": "An Author", "description": "First description",
+            "asset_base": "https://github.com/author/one/releases/download/{version}/",
+            "release_url": "https://github.com/author/one/releases/tag/{version}",
+            "versions": [{"version": tag, "title": f"Published {tag}", "date": "2026-10-01",
+                          "status": "Preprint", "files": {"Paper (PDF)": "paper.pdf",
+                          "Public evidence (ZIP)": "evidence.zip"}} for tag in ["v2", "v1"]],
+        }
+        catalog = self.root / "content/research.json"
+        folder = self.root / "research/one/working-draft"
+        folder.mkdir(parents=True)
+        (folder / "paper.pdf").write_bytes(b"%PDF-1.4\n%%EOF")
+        (folder / "phone.txt").write_text("A new study\n\nAn Author\n20 December 2026\n\n"
+                                           "Abstract\n\nA < B & C\n\nMP₁    Time\n 12    3 μs\n")
+        # Files by themselves must not change the study's current edition.
+        catalog.write_text(json.dumps([study]))
+        site_builder.render_research(self.output)
+        detail = self.output / "research/one/index.html"
+        self.assertNotIn("working-draft", detail.read_text())
+        self.assertFalse((detail.parent / "working-draft/index.html").exists())
+
+        study["working_draft"] = {"title": "A new study", "date": "2026-12-20",
+                                  "description": "Six apps", "update": "Timing in progress."}
+        catalog.write_text(json.dumps([study]))
+        site_builder.render_research(self.output)
+        index = (self.output / "research/index.html").read_text()
+        current, history = detail.read_text().split('id="version-history"')
+        for html in (index, current):
+            self.assertIn("A new study", html)
+            self.assertIn("Working draft", html)
+            self.assertIn("20 December 2026", html)
+            self.assertIn('href="/research/one/working-draft/"', html)
+            self.assertNotIn("/releases/", html)
+            self.assertNotIn("evidence.zip", html)
+        self.assertIn('href="/research/one/working-draft/paper.pdf" download', current)
+        self.assertIn('href="/research/one/working-draft/phone.txt" download', current)
+        self.assertEqual(current.count("data-read-pdf="), 1)
+        self.assertIn("Timing in progress.", current)
+        self.assertIn("Published versions", history)
+        for tag in ("v2", "v1"):
+            self.assertIn(f'id="{tag}"', history)
+            self.assertIn(f"/releases/tag/{tag}", history)
+            self.assertIn(f"/releases/download/{tag}/paper.pdf", history)
+            self.assertIn(f"/releases/download/{tag}/evidence.zip", history)
+        phone = (detail.parent / "working-draft/index.html").read_text()
+        self.assertIn('href="phone.txt" download', phone)
+        self.assertIn("A &lt; B &amp; C", phone)
+        self.assertIn("<pre>MP₁    Time\n 12    3 μs</pre>", phone)
 
     def test_research_reader_keeps_original_downloads_and_only_embeds_cached_releases(self):
         base = "https://github.com/author/study/releases/download/{version}/"

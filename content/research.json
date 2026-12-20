@@ -5,6 +5,12 @@
     "description": "What does it cost one coding agent to maintain a language another agent invented? The study follows changes to five applications implemented in project-specific languages, TypeScript, Rust and C++.",
     "release_url": "https://github.com/chug2k/project-languages/releases/tag/{version}",
     "asset_base": "https://github.com/chug2k/project-languages/releases/download/{version}/",
+    "working_draft": {
+      "title": "Should Every App Get Its Own Programming Language?",
+      "date": "2026-12-20",
+      "description": "Can a language built for one app make it faster or cheaper to change? The study compares languages invented by a coding agent with existing languages across six applications.",
+      "update": "Alien passed all 34,054 base checks for Fikaride’s workout engine. Timing and maintenance tests for that implementation are still in progress."
+    },
     "versions": [
       {
         "version": "v1.1.0",

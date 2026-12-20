@@ -10,7 +10,7 @@ import json
 import re
 from pathlib import Path
 from datetime import date
-from site_builder import research_studies
+from site_builder import current_edition, research_studies
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://clpanic.com"
@@ -47,7 +47,7 @@ def main() -> int:
         urls.append((f"{BASE}{path}", lm, freq, pri))
 
     for study in research_studies(ROOT):
-        urls.append((f'{BASE}/research/{study["slug"]}/', study["versions"][0]["date"], "monthly", "0.7"))
+        urls.append((f'{BASE}/research/{study["slug"]}/', current_edition(study)["date"], "monthly", "0.7"))
 
     v_dir = ROOT / "v"
     if v_dir.exists():

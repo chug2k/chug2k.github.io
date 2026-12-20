@@ -34,6 +34,7 @@ def main():
     files = [ROOT / p for p in ("index.html", "blog/index.html", "research/index.html", "making/index.html", "about/index.html", "library/index.html")]
     files += list(ROOT.glob("blog/*/index.html"))
     files += list(ROOT.glob("research/*/index.html"))
+    files += list(ROOT.glob("research/*/working-draft/index.html"))
     errors = []
     checked = 0
     for file in files:
