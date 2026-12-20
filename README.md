@@ -92,7 +92,10 @@ The local workflow uses your existing Git access and needs no editor token.
 
 Edit papers in the research project. Only copy files approved for the public site here. Keep private drafts and review material in the research project.
 
-**Update the public working draft.** Replace `paper.pdf` and `phone.txt` in `research/<slug>/working-draft/` and update the study’s `working_draft` title, date, description and optional progress note (`update`) in [content/research.json](content/research.json). Keep the filenames and slug stable. Leave `versions` unchanged. The site shows the draft first, renders the phone edition from UTF-8 text at `/research/<slug>/working-draft/`, and keeps the original files available for download. Separate the title, author/date and body with blank lines in the phone copy. Preserve spaces in tables.
+**Update a public working draft.** Replace `paper.pdf` in `research/<slug>/working-draft/` and update the title, date and description in [content/research.json](content/research.json). The study’s `working_draft` can override its description and include a progress note (`update`) or status such as `Working preprint`. Keep the filenames and slug stable. Leave `versions` unchanged, using an empty list for a new study without published releases.
+
+- For a numerical supplement, place `supplement.zip` beside the PDF and set `working_draft.supplement` to its link label. The site adds the ZIP suffix. Set `cli_url` in the same object to link a public command-line tool.
+- For a phone edition, set `working_draft.phone_edition` to `true` and add `phone.txt` beside the PDF. Separate the title, author/date and body with blank lines in the UTF-8 text. Preserve spaces in tables. The site renders it at `/research/<slug>/working-draft/` and keeps the original available for download.
 
 **Add a published release.** Publish the files in the research project. Copy the newest entry in `versions` to the top of that list and set the new tag, title, date and status. Under `files`, list the reader-facing label and exact released filename for each available download, with the paper first. The site fills `{version}` into the release and download URLs. Keep older entries for the version history. Use a new permanent slug only for a different study.
 

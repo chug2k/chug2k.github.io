@@ -186,7 +186,7 @@ class PublishingTests(unittest.TestCase):
         self.assertNotIn("working-draft", detail.read_text())
         self.assertFalse((detail.parent / "working-draft/index.html").exists())
 
-        study["working_draft"] = {"title": "A new study", "date": "2026-12-20",
+        study["working_draft"] = {"title": "A new study", "date": "2026-12-20", "phone_edition": True,
                                   "description": "Six apps", "update": "Timing in progress."}
         catalog.write_text(json.dumps([study]))
         site_builder.render_research(self.output)
@@ -213,6 +213,36 @@ class PublishingTests(unittest.TestCase):
         self.assertIn('href="phone.txt" download', phone)
         self.assertIn("A &lt; B &amp; C", phone)
         self.assertIn("<pre>MP₁    Time\n 12    3 μs</pre>", phone)
+
+    def test_working_preprint_with_a_supplement_needs_no_phone_edition_or_release(self):
+        study = {
+            "slug": "study", "author": "An Author", "description": "Study summary",
+            "working_draft": {"title": "A first preprint", "date": "2026-12-20",
+                              "status": "Working preprint", "supplement": "Data & analysis",
+                              "cli_url": "https://example.org/tool"},
+            "versions": [],
+        }
+        catalog = self.root / "content/research.json"
+        catalog.write_text(json.dumps([study]))
+        blog.main(self.output)
+        index = (self.output / "research/index.html").read_text()
+        detail = (self.output / "research/study/index.html").read_text()
+        for html in (index, detail):
+            self.assertIn("Working preprint", html)
+            self.assertIn('href="/research/study/working-draft/supplement.zip" download', html)
+            self.assertNotIn("Phone edition", html)
+            self.assertNotIn("release notes", html)
+        self.assertIn('href="/research/study/#paper"', index)
+        self.assertIn('href="/research/study/working-draft/paper.pdf" data-read-pdf="Paper · Working preprint"', detail)
+        self.assertIn('href="https://example.org/tool"', detail)
+        self.assertIn("Data &amp; analysis (ZIP)", detail)
+        self.assertNotIn("version-history", detail)
+        self.assertFalse((self.output / "research/study/working-draft/index.html").exists())
+
+        del study["working_draft"]
+        catalog.write_text(json.dumps([study]))
+        with self.assertRaisesRegex(ValueError, "working draft or at least one published version"):
+            site_builder.research_studies(self.root)
 
     def test_research_reader_keeps_original_downloads_and_only_embeds_cached_releases(self):
         base = "https://github.com/author/study/releases/download/{version}/"

@@ -103,19 +103,22 @@ def research_studies(root: Path) -> list[dict]:
             raise ValueError(f"Invalid or repeated research slug: {slug!r}")
         slugs.add(slug)
         tags = [edition["version"] for edition in study["versions"]]
-        if not tags or not all(tags) or len(tags) != len(set(tags)) or "working-draft" in tags:
+        if not tags and not study.get("working_draft"):
+            raise ValueError(f"{slug}: provide a working draft or at least one published version")
+        if not all(tags) or len(tags) != len(set(tags)) or "working-draft" in tags:
             raise ValueError(f"{slug}: give each published version its own tag")
     return sorted(studies, key=lambda s: current_edition(s)["date"], reverse=True)
 
 
 def edition_byline(study: dict, edition: dict) -> str:
     published = date.fromisoformat(edition["date"])
-    status = '<strong>Working draft</strong>'
     if "version" in edition:
         tag = edition["version"]
         url = study["release_url"].replace("{version}", quote(tag, safe=""))
         status = (f'{escape(edition["status"])} <a href="{safe_url(url)}">{escape(tag)}'
                   '<span class="sr-only"> release notes</span></a>')
+    else:
+        status = f'<strong>{escape(edition.get("status", "Working draft"))}</strong>'
     return (f'{escape(study["author"])} · {status} · '
             f'<time datetime="{published.isoformat()}">{published.day} {published:%B %Y}</time>')
 
@@ -153,7 +156,26 @@ def release_files(study: dict, edition: dict, *, featured: bool = False) -> str:
     return f'<div class="research-files"{anchor}>' + ''.join(links) + '</div>'
 
 
-def phone_edition(source: Path, study_path: str) -> str:
+def draft_files(draft: dict, path: str) -> tuple[str, str]:
+    """Return the study's file controls and the extra links for the research index."""
+    status = draft.get("status", "Working draft")
+    pdf = path + "paper.pdf"
+    files = [research_file("Paper", status, pdf, pdf, style="button")]
+    links = []
+    if draft.get("phone_edition"):
+        files.append(research_file("Phone edition", status, path, path + "phone.txt", fmt="TXT"))
+        links.append(f'<a class="text-link" href="{path}">Phone edition</a>')
+    if draft.get("cli_url"):
+        files.append(f'<a class="text-link" href="{safe_url(draft["cli_url"])}">CLI on GitHub ↗</a>')
+    if draft.get("supplement"):
+        label = escape(draft["supplement"])
+        download = f'<a class="text-link" href="{path}supplement.zip" download>'
+        files.append(f'{download}{label} (ZIP)</a>')
+        links.append(f'{download}Supplement (ZIP)</a>')
+    return '<div class="research-files" id="paper">' + ''.join(files) + '</div>', ''.join(links)
+
+
+def phone_edition(source: Path, study_path: str, status: str) -> str:
     """Reflow the phone copy's prose, keeping aligned data and code in fixed-width type."""
     title, credits, text = source.read_text(encoding="utf-8").strip().split("\n\n", 2)
     blocks = []
@@ -166,7 +188,7 @@ def phone_edition(source: Path, study_path: str) -> str:
             tag = "p"
         blocks.append(f'<{tag}>{escape(block)}</{tag}>')
     return template("research-phone.html", STUDY=study_path, TITLE=escape(title), CREDITS=escape(credits),
-                    TEXT="\n".join(blocks))
+                    STATUS=escape(status), TEXT="\n".join(blocks))
 
 
 def render_research(output: Path, *, preview: bool = False) -> None:
@@ -178,21 +200,18 @@ def render_research(output: Path, *, preview: bool = False) -> None:
         title = escape(current["title"])
         description = current.get("description", study["description"])
         byline = edition_byline(study, current)
-        phone = update = ""
+        extra_links = update = ""
         if study.get("working_draft"):
             version = "working-draft"
             earlier = study["versions"]
             history_label = "Published versions"
             draft_path = f"{path}working-draft/"
-            pdf = draft_path + "paper.pdf"
-            paper = research_file("Paper", "Working draft", pdf, pdf, style="button")
-            text = research_file("Phone edition", "Working draft", draft_path, draft_path + "phone.txt", fmt="TXT")
-            phone = f'<a class="text-link" href="{draft_path}">Phone edition</a>'
-            source = ROOT / draft_path.strip("/") / "phone.txt"
-            write_page(output, draft_path, page(current["title"] + " — Phone edition", description, draft_path,
-                                                phone_edition(source, path), active="research", preview=preview,
-                                                extra_head=head))
-            files = f'<div class="research-files" id="paper">{paper}{text}</div>'
+            files, extra_links = draft_files(current, draft_path)
+            if current.get("phone_edition"):
+                source = ROOT / draft_path.strip("/") / "phone.txt"
+                phone = phone_edition(source, path, current.get("status", "Working draft"))
+                write_page(output, draft_path, page(current["title"] + " — Phone edition", description, draft_path,
+                                                    phone, active="research", preview=preview, extra_head=head))
             if current.get("update"):
                 update = f'<p class="post-meta">{escape(current["update"])}</p>'
         else:
@@ -204,7 +223,7 @@ def render_research(output: Path, *, preview: bool = False) -> None:
                        f'<p class="row-meta">{byline}</p><p class="study-description">{escape(description)}</p>'
                        '<div class="study-links">'
                        f'<a class="text-link" href="{path}#paper">Read PDF <span aria-hidden="true">→</span>'
-                       f'<span class="sr-only"> of {title}</span></a>{phone}</div></article>')
+                       f'<span class="sr-only"> of {title}</span></a>{extra_links}</div></article>')
         rows = ''.join(
             f'<li id="{escape(edition["version"])}"><h3>{escape(edition["title"])}</h3>'
             f'<p class="post-meta">{edition_byline(study, edition)}</p>{release_files(study, edition)}</li>'
