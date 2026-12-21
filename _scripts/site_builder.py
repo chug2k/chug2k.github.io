@@ -90,7 +90,10 @@ def blog_entry(item: dict) -> str:
 
 
 def current_edition(study: dict) -> dict:
-    return study.get("working_draft") or study["versions"][0]
+    draft = study.get("working_draft")
+    if draft and not draft.get("archived"):
+        return draft
+    return study["versions"][0]
 
 
 def research_studies(root: Path) -> list[dict]:
@@ -103,15 +106,31 @@ def research_studies(root: Path) -> list[dict]:
             raise ValueError(f"Invalid or repeated research slug: {slug!r}")
         slugs.add(slug)
         tags = [edition["version"] for edition in study["versions"]]
-        if not tags and not study.get("working_draft"):
+        draft = study.get("working_draft")
+        if not tags and (not draft or draft.get("archived")):
             raise ValueError(f"{slug}: provide a working draft or at least one published version")
         if not all(tags) or len(tags) != len(set(tags)) or "working-draft" in tags:
             raise ValueError(f"{slug}: give each published version its own tag")
     return sorted(studies, key=lambda s: current_edition(s)["date"], reverse=True)
 
 
+def zenodo_record(doi: str) -> str:
+    match = re.fullmatch(r"10\.5281/zenodo\.([0-9]+)", doi)
+    if not match:
+        raise ValueError(f"Expected a Zenodo DOI, got {doi!r}")
+    return f"https://zenodo.org/records/{match[1]}"
+
+
 def edition_byline(study: dict, edition: dict) -> str:
     published = date.fromisoformat(edition["date"])
+    when = f'<time datetime="{published.isoformat()}">{published.day} {published:%B %Y}</time>'
+    author = escape(study["author"])
+    if "doi" in edition:
+        doi = edition["doi"]
+        record = zenodo_record(doi)
+        return (f'<span class="study-citation"><span>{author} · {when}</span>'
+                f'<a href="{record}">{escape(edition["status"])} {escape(edition["version"])} on Zenodo</a>'
+                f'<a href="https://doi.org/{doi}">DOI {doi}</a></span>')
     if "version" in edition:
         tag = edition["version"]
         url = study["release_url"].replace("{version}", quote(tag, safe=""))
@@ -119,17 +138,25 @@ def edition_byline(study: dict, edition: dict) -> str:
                   '<span class="sr-only"> release notes</span></a>')
     else:
         status = f'<strong>{escape(edition.get("status", "Working draft"))}</strong>'
-    return (f'{escape(study["author"])} · {status} · '
-            f'<time datetime="{published.isoformat()}">{published.day} {published:%B %Y}</time>')
+    return f'{author} · {status} · {when}'
 
 
 def release_assets(study: dict, edition: dict):
     """Pair the original downloads with stable local paths for public release PDFs."""
-    base = study["asset_base"].replace("{version}", quote(edition["version"], safe=""))
+    if "doi" in edition:
+        base = zenodo_record(edition["doi"]) + "/files/"
+    else:
+        base = study["asset_base"].replace("{version}", quote(edition["version"], safe=""))
+    cacheable = "doi" in edition or re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/", base)
     for label, filename in edition["files"].items():
-        url = urljoin(base, filename)
+        if "doi" in edition:
+            if not re.fullmatch(r"[\w-][\w.-]*", filename):
+                raise ValueError(f"Expected a Zenodo filename, got {filename!r}")
+            url = base + filename + "?download=1"
+        else:
+            url = urljoin(base, filename)
         pdf = None
-        if (re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/", base)
+        if (cacheable
                 and re.fullmatch(r"[\w-][\w.-]*\.pdf", filename, re.IGNORECASE)
                 and re.fullmatch(r"[\w-][\w.-]*", edition["version"])):
             pdf = Path("research") / study["slug"] / edition["version"] / filename
@@ -152,15 +179,17 @@ def release_files(study: dict, edition: dict, *, featured: bool = False) -> str:
             links.append(research_file(name, edition["version"], "/" + pdf.as_posix(), download, style=style))
         else:
             links.append(f'<a class="{style}" href="{safe_url(download)}">{escape(label)}</a>')
+    if edition.get("cli_url"):
+        links.append(f'<a class="text-link" href="{safe_url(edition["cli_url"])}">CLI on GitHub ↗</a>')
     anchor = ' id="paper"' if featured else ''
     return f'<div class="research-files"{anchor}>' + ''.join(links) + '</div>'
 
 
-def draft_files(draft: dict, path: str) -> tuple[str, str]:
+def draft_files(draft: dict, path: str, *, featured: bool) -> tuple[str, str]:
     """Return the study's file controls and the extra links for the research index."""
     status = draft.get("status", "Working draft")
     pdf = path + "paper.pdf"
-    files = [research_file("Paper", status, pdf, pdf, style="button")]
+    files = [research_file("Paper", status, pdf, pdf, style="button" if featured else "text-link")]
     links = []
     if draft.get("phone_edition"):
         files.append(research_file("Phone edition", status, path, path + "phone.txt", fmt="TXT"))
@@ -172,10 +201,11 @@ def draft_files(draft: dict, path: str) -> tuple[str, str]:
         download = f'<a class="text-link" href="{path}supplement.zip" download>'
         files.append(f'{download}{label} (ZIP)</a>')
         links.append(f'{download}Supplement (ZIP)</a>')
-    return '<div class="research-files" id="paper">' + ''.join(files) + '</div>', ''.join(links)
+    anchor = ' id="paper"' if featured else ''
+    return f'<div class="research-files"{anchor}>' + ''.join(files) + '</div>', ''.join(links)
 
 
-def phone_edition(source: Path, study_path: str, status: str) -> str:
+def phone_edition(source: Path, study_path: str, draft: dict) -> str:
     """Reflow the phone copy's prose, keeping aligned data and code in fixed-width type."""
     title, credits, text = source.read_text(encoding="utf-8").strip().split("\n\n", 2)
     blocks = []
@@ -188,55 +218,69 @@ def phone_edition(source: Path, study_path: str, status: str) -> str:
             tag = "p"
         blocks.append(f'<{tag}>{escape(block)}</{tag}>')
     return template("research-phone.html", STUDY=study_path, TITLE=escape(title), CREDITS=escape(credits),
-                    STATUS=escape(status), TEXT="\n".join(blocks))
+                    ANCHOR="working-draft" if draft.get("archived") else "paper",
+                    STATUS=escape(draft.get("status", "Working draft")), TEXT="\n".join(blocks))
 
 
 def render_research(output: Path, *, preview: bool = False) -> None:
-    head = '<link rel="stylesheet" href="/assets/research.css?v=4">'
+    head = '<link rel="stylesheet" href="/assets/research.css?v=5">'
     entries = []
     for study in research_studies(ROOT):
         current = current_edition(study)
         path = f'/research/{study["slug"]}/'
         title = escape(current["title"])
+        heading, _, subtitle = title.partition(" — ")
+        if subtitle:
+            heading += f' <span class="study-subtitle"><span class="sr-only">— </span>{subtitle}</span>'
         description = current.get("description", study["description"])
         byline = edition_byline(study, current)
-        extra_links = update = ""
-        if study.get("working_draft"):
-            version = "working-draft"
+        draft = study.get("working_draft")
+        draft_path = f"{path}working-draft/"
+        if draft and draft.get("phone_edition"):
+            source = ROOT / draft_path.strip("/") / "phone.txt"
+            phone = phone_edition(source, path, draft)
+            write_page(output, draft_path, page(draft["title"] + " — Phone edition",
+                                                draft.get("description", study["description"]), draft_path,
+                                                phone, active="research", preview=preview, extra_head=head))
+
+        version = current.get("version", "working-draft")
+        update = f'<p class="post-meta">{escape(current["update"])}</p>' if current.get("update") else ""
+        if current is draft:
+            files, extra_links = draft_files(current, draft_path, featured=True)
             earlier = study["versions"]
             history_label = "Published versions"
-            draft_path = f"{path}working-draft/"
-            files, extra_links = draft_files(current, draft_path)
-            if current.get("phone_edition"):
-                source = ROOT / draft_path.strip("/") / "phone.txt"
-                phone = phone_edition(source, path, current.get("status", "Working draft"))
-                write_page(output, draft_path, page(current["title"] + " — Phone edition", description, draft_path,
-                                                    phone, active="research", preview=preview, extra_head=head))
-            if current.get("update"):
-                update = f'<p class="post-meta">{escape(current["update"])}</p>'
         else:
-            version = current["version"]
             earlier = study["versions"][1:]
+            if draft:
+                earlier.append(draft)
+                earlier.sort(key=lambda edition: edition["date"], reverse=True)
             history_label = "Earlier versions"
             files = release_files(study, current, featured=True)
-        entries.append(f'<article class="blog-entry"><h2><a href="{path}">{title}</a></h2>'
+            extra_links = ''.join(f'<a class="text-link" href="{safe_url(url)}">{escape(label)}</a>'
+                                  for label, url, _ in release_assets(study, current)
+                                  if urlsplit(url).path.lower().endswith(".zip"))
+        entries.append(f'<article class="blog-entry"><h2><a href="{path}">{heading}</a></h2>'
                        f'<p class="row-meta">{byline}</p><p class="study-description">{escape(description)}</p>'
                        '<div class="study-links">'
                        f'<a class="text-link" href="{path}#paper">Read PDF <span aria-hidden="true">→</span>'
                        f'<span class="sr-only"> of {title}</span></a>{extra_links}</div></article>')
-        rows = ''.join(
-            f'<li id="{escape(edition["version"])}"><h3>{escape(edition["title"])}</h3>'
-            f'<p class="post-meta">{edition_byline(study, edition)}</p>{release_files(study, edition)}</li>'
-            for edition in earlier
-        )
+        rows = ""
+        for edition in earlier:
+            tag = edition.get("version", "working-draft")
+            if edition is draft:
+                links, _ = draft_files(draft, draft_path, featured=False)
+            else:
+                links = release_files(study, edition)
+            rows += (f'<li id="{escape(tag)}"><h3>{escape(edition["title"])}</h3>'
+                     f'<p class="post-meta">{edition_byline(study, edition)}</p>{links}</li>')
         history = (f'<section class="version-history" aria-labelledby="version-history">'
                    f'<h2 id="version-history">{history_label}</h2><ol>{rows}</ol></section>') if rows else ''
-        content = template("research-study.html", VERSION=escape(version), TITLE=title,
+        content = template("research-study.html", VERSION=escape(version), TITLE=heading,
                            BYLINE=byline, DESCRIPTION=escape(description), UPDATE=update,
                            FILES=files, HISTORY=history)
         write_page(output, path, page(current["title"] + " — " + study["author"], description, path, content,
                                       active="research", preview=preview, extra_head=head))
-    intro = "Studies on the cost of changing software, with working drafts, published papers and supporting evidence."
+    intro = "How much does it cost to change software?"
     index = template("research.html", INTRO=intro, STUDIES="".join(entries))
     write_page(output, "/research/", page("Research — Charles Lee", intro, "/research/", index,
                                           active="research", preview=preview, extra_head=head))

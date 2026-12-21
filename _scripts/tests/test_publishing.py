@@ -244,6 +244,61 @@ class PublishingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "working draft or at least one published version"):
             site_builder.research_studies(self.root)
 
+    def test_zenodo_preprint_supersedes_draft_without_losing_older_editions(self):
+        draft = {"title": "Old draft", "date": "2026-12-20", "archived": True, "phone_edition": True,
+                 "supplement": "Draft data", "update": "Tests in progress."}
+        current = {"version": "1.0", "date": "2026-12-21", "title": "New preprint",
+                   "status": "Preprint", "doi": "10.5281/zenodo.12345",
+                   "files": {"Paper (PDF)": "New.pdf", "Supplement (ZIP)": "New-data.zip"}}
+        older = {"version": "v1", "title": "Original", "date": "2026-11-01", "status": "Preprint",
+                 "files": {"Paper (PDF)": "original.pdf"}}
+        study = {"slug": "one", "author": "An Author", "description": "Current results",
+                 "asset_base": "https://github.com/author/one/releases/download/{version}/",
+                 "release_url": "https://github.com/author/one/releases/tag/{version}",
+                 "working_draft": draft, "versions": [current, older]}
+        catalog = self.root / "content/research.json"
+        catalog.write_text(json.dumps([study]))
+        folder = self.root / "research/one"
+        (folder / "1.0").mkdir(parents=True)
+        (folder / "1.0/New.pdf").write_bytes(b"%PDF-1.4\n%%EOF")
+        (folder / "working-draft").mkdir()
+        (folder / "working-draft/phone.txt").write_text("Old draft\n\nAn Author\n\nOriginal text.\n")
+        site_builder.render_research(self.output)
+        index = (self.output / "research/index.html").read_text()
+        page = self.output / "research/one"
+        featured, history = (page / "index.html").read_text().split('id="version-history"')
+        record = "https://zenodo.org/records/12345"
+        for html in (index, featured):
+            self.assertIn("New preprint", html)
+            self.assertIn('href="https://doi.org/10.5281/zenodo.12345"', html)
+            self.assertIn(f'href="{record}">Preprint 1.0 on Zenodo', html)
+            self.assertIn(f'href="{record}/files/New-data.zip?download=1"', html)
+            self.assertNotIn("working-draft", html)
+            self.assertNotIn("Tests in progress", html)
+        self.assertIn('href="/research/one/1.0/New.pdf" data-read-pdf=', featured)
+        self.assertIn(f'href="{record}/files/New.pdf?download=1" download', featured)
+        self.assertLess(history.index('id="working-draft"'), history.index('id="v1"'))
+        self.assertIn('/working-draft/paper.pdf" data-read-pdf=', history)
+        self.assertIn('/working-draft/supplement.zip" download', history)
+        self.assertIn('/working-draft/phone.txt" download', history)
+        self.assertIn('/releases/download/v1/original.pdf', history)
+        self.assertNotIn('id="paper"', history)
+        phone = (page / "working-draft/index.html").read_text()
+        self.assertIn('href="/research/one/#working-draft"', phone)
+        self.assertIn("Old draft", phone)
+        study["versions"] = []
+        catalog.write_text(json.dumps([study]))
+        with self.assertRaisesRegex(ValueError, "working draft or at least one published version"):
+            site_builder.research_studies(self.root)
+
+    def test_zenodo_downloads_require_a_record_doi_and_plain_filename(self):
+        for doi, name in [("10.5281/zenodo.123/other", "paper.pdf"), ("example.org", "paper.pdf"),
+                          ("10.5281/zenodo.123", "../draft.pdf"),
+                          ("10.5281/zenodo.123", "https://example.org/paper.pdf")]:
+            with self.subTest(doi=doi, filename=name), self.assertRaises(ValueError):
+                edition = {"version": "1.0", "doi": doi, "files": {"Paper (PDF)": name}}
+                list(site_builder.release_assets({"slug": "one"}, edition))
+
     def test_research_reader_keeps_original_downloads_and_only_embeds_cached_releases(self):
         base = "https://github.com/author/study/releases/download/{version}/"
         study = {"slug": "study-one", "asset_base": base}

@@ -2,15 +2,28 @@
   {
     "slug": "token-debt",
     "author": "Charles Lee",
-    "description": "One coding agent tried 24 hypothetical changes on 71 web apps. For each change, we ranked the apps by the cost of the other 23. On every held-out change, the highest-cost third took more tokens than the lowest, averaging 22.3% more (95% interval 14.0–32.2% more).",
+    "description": "One coding agent tried 24 changes on 71 web apps. For each change, we ranked the apps by the cost of the other 23. Every time, the agent used more tokens on the highest-cost third than on the lowest, averaging 22.3% more (95% interval 14.0–32.2%).",
     "working_draft": {
+      "archived": true,
       "title": "Token Debt: Measuring the Cost of Hypothetical Changes",
       "date": "2026-12-20",
       "status": "Working preprint",
-      "supplement": "Anonymised numerical supplement",
-      "cli_url": "https://github.com/chug2k/token-debt"
+      "supplement": "Anonymised numerical supplement"
     },
-    "versions": []
+    "versions": [
+      {
+        "version": "1.0",
+        "date": "2026-12-21",
+        "title": "Predictive Change Cost Forecasting (PCCF) — Using Coding Agents to Assess Software Architecture",
+        "status": "Preprint",
+        "doi": "10.5281/zenodo.25479113",
+        "files": {
+          "Paper (PDF)": "PCCF.pdf",
+          "Supplement (ZIP)": "PCCF-supplement.zip"
+        },
+        "cli_url": "https://github.com/chug2k/token-debt"
+      }
+    ]
   },
   {
     "slug": "project-languages",
