@@ -565,6 +565,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://clpanic.com/blog/2026-12-21-nobodys-reading-the-code/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://clpanic.com/blog/2026-11-25-what-is-an-agent/</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
