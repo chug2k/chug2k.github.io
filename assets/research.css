@@ -51,8 +51,17 @@
   max-width: 65ch;
   color: var(--ink);
   margin-top: var(--space-md);
-  padding-top: var(--space-md);
+  padding-top: var(--space-xs);
 }
+.research-study .abstract-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+.research-study .abstract-heading h2 { font-size: 1.4rem; }
 .research-study .research-files {
   display: flex;
   flex-wrap: wrap;

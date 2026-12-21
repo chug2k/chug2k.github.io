@@ -162,14 +162,14 @@ def edition_byline(study: dict, edition: dict) -> str:
     return f'{author} · {status} · {when}'
 
 
-def release_assets(study: dict, edition: dict):
-    """Pair the original downloads with stable local paths for public release PDFs."""
+def release_assets(study: dict, edition: dict, *, for_web: bool = False):
+    """Keep downloads and cache sync tied to the originals, even with a smaller reader copy."""
     if "doi" in edition:
         base = zenodo_record(edition["doi"]) + "/files/"
     else:
         base = study["asset_base"].replace("{version}", quote(edition["version"], safe=""))
     cacheable = "doi" in edition or re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/", base)
-    for label, filename in edition["files"].items():
+    for index, (label, filename) in enumerate(edition["files"].items()):
         if "doi" in edition:
             if not re.fullmatch(r"[\w-][\w.-]*", filename):
                 raise ValueError(f"Expected a Zenodo filename, got {filename!r}")
@@ -181,22 +181,39 @@ def release_assets(study: dict, edition: dict):
                 and re.fullmatch(r"[\w-][\w.-]*\.pdf", filename, re.IGNORECASE)
                 and re.fullmatch(r"[\w-][\w.-]*", edition["version"])):
             pdf = Path("research") / study["slug"] / edition["version"] / filename
+        if for_web and index == 0 and "web_pdf" in edition:
+            web_pdf = edition["web_pdf"]
+            if not pdf or not re.fullmatch(r"[\w-][\w.-]*\.pdf", web_pdf, re.IGNORECASE):
+                raise ValueError(f"Expected a local web PDF filename, got {web_pdf!r}")
+            pdf = pdf.with_name(web_pdf)
+            if not (ROOT / pdf).is_file():
+                raise ValueError(f"Missing web PDF: {pdf}")
         yield label, url, pdf
 
 
-def citation_meta(study: dict, edition: dict) -> str:
-    """Cite only the current preprint and the same public PDF as the inline reader."""
+def paper_link(study: dict, edition: dict) -> str:
+    """Link to the main PDF, falling back to the study if no local file is available."""
+    if "version" in edition:
+        _, _, pdf = next(release_assets(study, edition, for_web=True))
+    else:
+        pdf = Path("research") / study["slug"] / "working-draft/paper.pdf"
+    if pdf and (ROOT / pdf).is_file():
+        return "/" + pdf.as_posix()
+    if "doi" in edition:
+        raise ValueError(f'{study["slug"]}: sync the published paper PDF before building')
+    return f'/research/{study["slug"]}/#paper'
+
+
+def citation_meta(study: dict, edition: dict, paper_url: str) -> str:
+    """Cite only the current preprint and the same public PDF as the research index."""
     if "doi" not in edition:
         return ""
-    _, _, pdf = next(release_assets(study, edition))
-    if not pdf or not (ROOT / pdf).is_file():
-        raise ValueError(f'{study["slug"]}: sync the published paper PDF before building')
     fields = {
         "title": edition["title"],
         "author": study["author"],
         "publication_date": date.fromisoformat(edition["date"]).strftime("%Y/%m/%d"),
         "doi": edition["doi"],
-        "pdf_url": "https://clpanic.com/" + pdf.as_posix(),
+        "pdf_url": "https://clpanic.com" + paper_url,
     }
     return ''.join(f'\n  <meta name="citation_{key}" content="{escape(value)}">' for key, value in fields.items())
 
@@ -219,7 +236,7 @@ def release_files(study: dict, edition: dict, *, featured: bool = False) -> str:
     version = edition.get("version") or edition.get("status", "Working draft")
     files = []
     if "version" in edition:
-        for label, download, pdf in release_assets(study, edition):
+        for label, download, pdf in release_assets(study, edition, for_web=True):
             style = "button" if featured and not files else "text-link"
             if pdf and (ROOT / pdf).is_file():
                 name = label.removesuffix(" (PDF)")
@@ -279,7 +296,7 @@ def phone_edition(study: dict, edition: dict, study_path: str) -> str:
 
 
 def render_research(output: Path, *, preview: bool = False) -> None:
-    head = '<link rel="stylesheet" href="/assets/research.css?v=6">'
+    head = '<link rel="stylesheet" href="/assets/research.css?v=7">'
     entries = []
     for study in research_studies(ROOT):
         current = current_edition(study)
@@ -289,7 +306,9 @@ def render_research(output: Path, *, preview: bool = False) -> None:
         if subtitle:
             heading += f' <span class="study-subtitle"><span class="sr-only">— </span>{subtitle}</span>'
         paragraphs = current.get("description", study["description"]).split("\n\n")
-        excerpt = "\n".join(f'<p>{escape(paragraph)}</p>' for paragraph in paragraphs)
+        rendered = [f'<p>{escape(paragraph)}</p>' for paragraph in paragraphs]
+        excerpt = "\n".join(rendered[:2])
+        paper_url = paper_link(study, current)
         byline = edition_byline(study, current)
         draft = study.get("working_draft")
         version = current.get("version", "working-draft")
@@ -315,7 +334,7 @@ def render_research(output: Path, *, preview: bool = False) -> None:
         entries.append(f'<article class="blog-entry"><h2><a href="{path}">{heading}</a></h2>'
                        f'<p class="row-meta">{byline}</p><div class="study-description">{excerpt}</div>'
                        '<div class="study-links">'
-                       f'<a class="text-link" href="{path}#paper">Read PDF <span aria-hidden="true">→</span>'
+                       f'<a class="text-link" href="{safe_url(paper_url)}">Read PDF <span aria-hidden="true">→</span>'
                        f'<span class="sr-only"> of {title}</span></a>{extra_links}</div></article>')
         rows = ""
         for edition in earlier:
@@ -326,10 +345,10 @@ def render_research(output: Path, *, preview: bool = False) -> None:
         history = (f'<section class="version-history" aria-labelledby="version-history">'
                    f'<h2 id="version-history">{history_label}</h2><ol>{rows}</ol></section>') if rows else ''
         content = template("research-study.html", VERSION=escape(version), TITLE=heading,
-                           BYLINE=byline, EXCERPT=excerpt, UPDATE=update,
+                           BYLINE=byline, ABSTRACT="\n".join(rendered), UPDATE=update,
                            FILES=files, HISTORY=history)
         write_page(output, path, page(current["title"] + " — " + study["author"], paragraphs[0], path, content,
-                                      active="research", preview=preview, extra_head=head + citation_meta(study, current)))
+                                      active="research", preview=preview, extra_head=head + citation_meta(study, current, paper_url)))
     index = template("research.html", STUDIES="".join(entries))
     write_page(output, "/research/", page("Research — Charles Lee", "Research by Charles Lee", "/research/", index,
                                           active="research", preview=preview, extra_head=head))

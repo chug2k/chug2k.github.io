@@ -13,12 +13,12 @@
   <meta property="og:description" content="One of the early triumphs of AI-assisted programming was porting Bun, a widely used JavaScript runtime, from 535,496 lines of Zig to Rust. Rewriting software in Rust has become sufficiently popular that a GitHub project called rust-anything has over 17,000 stars.">
   <meta property="og:url" content="https://clpanic.com/research/project-languages/">
   <meta name="twitter:card" content="summary">
-  <link rel="stylesheet" href="/assets/research.css?v=6">
+  <link rel="stylesheet" href="/assets/research.css?v=7">
   <meta name="citation_title" content="Should Every App Get Its Own Programming Language?">
   <meta name="citation_author" content="Charles Lee">
   <meta name="citation_publication_date" content="2026/12/21">
   <meta name="citation_doi" content="10.5281/zenodo.25480543">
-  <meta name="citation_pdf_url" content="https://clpanic.com/research/project-languages/1.0/Project-Languages.pdf">
+  <meta name="citation_pdf_url" content="https://clpanic.com/research/project-languages/1.0/Project-Languages-web.pdf">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js"></script>
@@ -40,11 +40,26 @@
     <a class="text-link" href="/research/">← All research</a>
     <h1>Should Every App Get Its Own Programming Language?</h1>
     <p class="post-meta"><span class="study-citation"><span><a href="https://scholar.google.com/citations?user=Yl-HbvEAAAAJ&amp;hl=en">Charles Lee</a> · <time datetime="2026-12-21">21 December 2026</time></span><a href="https://zenodo.org/records/25480543">Preprint 1.0 on Zenodo</a><a href="https://doi.org/10.5281/zenodo.25480543">DOI 10.5281/zenodo.25480543</a></span></p>
-    <div class="post-description"><p>One of the early triumphs of AI-assisted programming was porting Bun, a widely used JavaScript runtime, from 535,496 lines of Zig to Rust. Rewriting software in Rust has become sufficiently popular that a GitHub project called rust-anything has over 17,000 stars.</p>
-<p>But why stop at Rust?</p></div>
+    <section class="post-description" aria-labelledby="abstract">
+      <div class="abstract-heading">
+        <h2 id="abstract">Abstract</h2>
+        <a class="text-link" href="#paper">Jump to paper <span aria-hidden="true">↓</span></a>
+      </div>
+      <p>One of the early triumphs of AI-assisted programming was porting Bun, a widely used JavaScript runtime, from 535,496 lines of Zig to Rust. Rewriting software in Rust has become sufficiently popular that a GitHub project called rust-anything has over 17,000 stars.</p>
+<p>But why stop at Rust?</p>
+<p>Anthropic recently released a research preview of Rattle, and Yariv Sadan, an engineering manager at Facebook, released Alien, both designed with agentic programming in mind. When would we prefer either to Rust? For that matter, why should a web application and an operating system have to use the same language?</p>
+<p>In Project-Specific Language Dialects (2009), Belch, Ignatchenko and Ivanchykhin proposed that every project have its own language, most likely a dialect. In 2026, AI-assisted programming makes it practical to go a step further. For a single application we can try half a dozen languages, invent several more, or even try to write the whole project in assembly.</p>
+<p>To investigate these questions, we took five standard hypothetical applications and one production app, Fikaride, a browser-based 3D cycling game available at www.fikaride.com. We used Fikaride&#x27;s workout engine with its author&#x27;s permission. For each application we asked OpenAI&#x27;s GPT-6.3 Astra to invent four languages and write the same program in each. We also tested TypeScript, Rust, C++, Scheme, Brainfuck, ARM64 assembly and Alien. We could not test Rattle because of architectural limitations.</p>
+<p>We timed each application and, following Lee (2026), measured maintenance cost by counting the tokens it took to add new features. Adapting the approach of Cai et al., we had Astra design the languages and a cheaper model, Anthropic&#x27;s Claude Haiku 5.5, add the features. We call the harmonic mean of our maintainability and performance scores MP₁.</p>
+<p>On average, Rust and C++ scored 22% and 33% higher than our invented languages that compiled to native code. TypeScript scored 38% higher than the languages we invented to run on Node. It is hardly surprising that general-purpose languages do well across a variety of applications.</p>
+<p>But who sets out to write the average application?</p>
+<p>Every command in our 3D adventure game took at most one argument and returned nine numbers. Skerry used that predictable format to simplify how it parsed player actions and assembled replies. With both versions optimized for maintenance cost, Skerry processed 213% more commands per second than independently written C++.</p>
+<p>Our music player needed only 20 search results. After we added bulk queuing, CueSheet still stopped searches at 20. TypeScript scanned the whole library. The player ran 10% faster in CueSheet. Its simpler command syntax also left less room for error, helping Haiku add the same three features with 21% fewer tokens.</p>
+<p>We believe that today it is defensible to invent a custom language for a new project. We can make an application faster, cheaper to maintain or, on occasion, both, if we tailor the language closely to the domain. Conversely, there seems to be no evidence to conclude that Scheme is ever a good choice (outside of traumatizing computer science freshmen into writing papers 20 years later).</p>
+    </section>
 
     <div class="research-files" id="paper"><span class="research-file">
-  <a class="button" href="/research/project-languages/1.0/Project-Languages.pdf" data-read-pdf="Paper · 1.0">Read paper</a>
+  <a class="button" href="/research/project-languages/1.0/Project-Languages-web.pdf" data-read-pdf="Paper · 1.0">Read paper</a>
   <a class="file-download" href="https://zenodo.org/records/25480543/files/Project-Languages.pdf?download=1" download title="Download Paper (PDF)" aria-label="Download Paper (PDF), 1.0">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>

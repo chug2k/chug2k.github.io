@@ -13,7 +13,7 @@
   <meta property="og:description" content="Coding agents have made programming more accessible than ever. Unit tests help programmers of all experience levels check their code against its specification. Agents can write tests without being asked, and some are trained to run them as they work.">
   <meta property="og:url" content="https://clpanic.com/research/token-debt/">
   <meta name="twitter:card" content="summary">
-  <link rel="stylesheet" href="/assets/research.css?v=6">
+  <link rel="stylesheet" href="/assets/research.css?v=7">
   <meta name="citation_title" content="Predictive Change Cost Forecasting (PCCF) — Using Coding Agents to Assess Software Architecture">
   <meta name="citation_author" content="Charles Lee">
   <meta name="citation_publication_date" content="2026/12/21">
@@ -40,8 +40,20 @@
     <a class="text-link" href="/research/">← All research</a>
     <h1>Predictive Change Cost Forecasting (PCCF) <span class="study-subtitle"><span class="sr-only">— </span>Using Coding Agents to Assess Software Architecture</span></h1>
     <p class="post-meta"><span class="study-citation"><span><a href="https://scholar.google.com/citations?user=Yl-HbvEAAAAJ&amp;hl=en">Charles Lee</a> · <time datetime="2026-12-21">21 December 2026</time></span><a href="https://zenodo.org/records/25479113">Preprint 1.0 on Zenodo</a><a href="https://doi.org/10.5281/zenodo.25479113">DOI 10.5281/zenodo.25479113</a></span></p>
-    <div class="post-description"><p>Coding agents have made programming more accessible than ever. Unit tests help programmers of all experience levels check their code against its specification. Agents can write tests without being asked, and some are trained to run them as they work.</p>
-<p>Suppose the tests cover every line of code, every test passes and the team has explained its choices in architecture decision records. One question remains hard to answer objectively, especially for a beginner. Is the program well architected?</p></div>
+    <section class="post-description" aria-labelledby="abstract">
+      <div class="abstract-heading">
+        <h2 id="abstract">Abstract</h2>
+        <a class="text-link" href="#paper">Jump to paper <span aria-hidden="true">↓</span></a>
+      </div>
+      <p>Coding agents have made programming more accessible than ever. Unit tests help programmers of all experience levels check their code against its specification. Agents can write tests without being asked, and some are trained to run them as they work.</p>
+<p>Suppose the tests cover every line of code, every test passes and the team has explained its choices in architecture decision records. One question remains hard to answer objectively, especially for a beginner. Is the program well architected?</p>
+<p>In the age of AI-assisted everything, it is often said that “taste is the only moat”. How might we quantify good taste in software architecture? We look at how readily a program accommodates change.</p>
+<p>We propose predictive change cost forecasting (PCCF). Give a coding agent plausible future requirements, let it try each change in a fresh copy of the repository and count the tokens it uses. If some programs are easier to change than others, the cost of the changes we try should help predict the cost of those we have yet to try.</p>
+<p>We compared 23 beginner-led web applications with 48 from experienced maintainers, including Microsoft, Stripe and Vercel. We asked the same agent to try 24 different changes on each application so that an unusually easy or difficult request would have less influence on the average.</p>
+<p>First, we estimated the token cost of implementing changes in each application, adjusting for the initial size of its codebase. We found that the average PCCF score was 7.3% higher for beginner-led projects than for projects from experienced maintainers.</p>
+<p>Second, we found that PCCF scores were stable across different requests. We used 23 requests to score the applications and the remaining request to test our prediction. Each of the 24 requests served as the test once. Every time, applications with high scores cost more to change on average than those with low scores.</p>
+<p>We see PCCF as a promising benchmark for the architectural quality of code, especially code written by agents. By trying the same requests before and after a major refactor, a team could assess whether the new design made the code easier to change. The score is one piece of evidence. Its value depends on how closely the requests reflect the work ahead. PCCF needs further study and remains expensive to run at scale. We expect lower-cost models to make routine benchmarking affordable for more teams in the near future.</p>
+    </section>
 
     <div class="research-files" id="paper"><span class="research-file">
   <a class="button" href="/research/token-debt/1.0/PCCF.pdf" data-read-pdf="Paper · 1.0">Read paper</a>

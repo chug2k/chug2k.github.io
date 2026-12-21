@@ -231,6 +231,7 @@ class PublishingTests(unittest.TestCase):
             self.assertIn('href="/research/one/working-draft/"', html)
             self.assertNotIn("/releases/", html)
             self.assertNotIn("evidence.zip", html)
+        self.assertIn('href="/research/one/working-draft/paper.pdf">Read PDF', index)
         self.assertIn('href="/research/one/working-draft/paper.pdf" download', current)
         self.assertIn('href="/research/one/working-draft/phone.txt" download', current)
         self.assertEqual(current.count("data-read-pdf="), 1)
@@ -331,7 +332,7 @@ class PublishingTests(unittest.TestCase):
             site_builder.research_studies(self.root)
 
     def test_only_the_current_study_page_cites_its_local_preprint_pdf(self):
-        study = {"slug": "one", "author": "An Author", "description": "Current results",
+        study = {"slug": "one", "author": "An Author", "description": "First.\n\nSecond & third.\n\nCost < time.",
                  "versions": [{"version": version, "date": "2026-12-21", "title": 'Cost & "time"',
                                "doi": f"10.5281/zenodo.{record}", "status": "Preprint",
                                "files": {"Paper (PDF)": "paper.pdf"}}
@@ -345,7 +346,19 @@ class PublishingTests(unittest.TestCase):
         site_builder.render_research(self.output)
         index = (self.output / "research/index.html").read_text()
         self.assertNotIn("citation_", index)
+        self.assertIn('href="/research/one/"', index)
+        self.assertIn('href="/research/one/2.0/paper.pdf">Read PDF', index)
+        self.assertNotIn('/research/one/#paper', index)
+        self.assertNotIn('/research/one/1.0/', index)
+        self.assertNotIn('Cost &lt; time.', index)
         detail = (self.output / "research/one/index.html").read_text()
+        for html in (index, detail):
+            self.assertIn('<p>First.</p>\n<p>Second &amp; third.</p>', html)
+        self.assertIn('<meta name="description" content="First.">', detail)
+        self.assertIn('<h2 id="abstract">Abstract</h2>', detail)
+        self.assertIn('href="#paper"', detail)
+        self.assertIn('<p>Cost &lt; time.</p>', detail)
+        self.assertLess(detail.index('Cost &lt; time.'), detail.index('id="paper"'))
         self.assertEqual(detail.count('name="citation_'), 5)
         metadata = {a["name"]: a["content"] for tag, a in RenderedContent(detail).tags
                     if tag == "meta" and a.get("name", "").startswith("citation_")}
@@ -354,6 +367,32 @@ class PublishingTests(unittest.TestCase):
             "citation_publication_date": "2026/12/21", "citation_doi": "10.5281/zenodo.22",
             "citation_pdf_url": "https://clpanic.com/research/one/2.0/paper.pdf",
         })
+
+    def test_smaller_web_pdf_keeps_original_download_and_cache(self):
+        edition = {"version": "1.0", "title": "Paper", "date": "2026-12-21",
+                   "doi": "10.5281/zenodo.22", "status": "Preprint", "web_pdf": "web.pdf",
+                   "files": {"Paper (PDF)": "original.pdf", "Appendix (PDF)": "appendix.pdf"}}
+        study = {"slug": "one", "author": "An Author", "description": "Abstract", "versions": [edition]}
+        (self.root / "content/research.json").write_text(json.dumps([study]))
+        folder = self.root / "research/one/1.0"
+        folder.mkdir(parents=True)
+        for file in edition["files"].values():
+            (folder / file).touch()
+        self.assertEqual(next(site_builder.release_assets(study, edition))[2], Path("research/one/1.0/original.pdf"))
+        with self.assertRaisesRegex(ValueError, "Missing web PDF"):
+            site_builder.render_research(self.output)
+        (folder / "web.pdf").touch()
+        site_builder.render_research(self.output)
+        index = (self.output / "research/index.html").read_text()
+        detail = (self.output / "research/one/index.html").read_text()
+        self.assertIn('href="/research/one/1.0/web.pdf">Read PDF', index)
+        self.assertIn('name="citation_pdf_url" content="https://clpanic.com/research/one/1.0/web.pdf"', detail)
+        self.assertIn('href="/research/one/1.0/web.pdf" data-read-pdf=', detail)
+        self.assertIn('href="/research/one/1.0/appendix.pdf" data-read-pdf=', detail)
+        self.assertIn('href="https://zenodo.org/records/22/files/original.pdf?download=1" download', detail)
+        for filename in ("../draft.pdf", "web.txt", "https://example.org/test.pdf"):
+            with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, "web PDF filename"):
+                site_builder.paper_link(study, dict(edition, web_pdf=filename))
 
     def test_zenodo_downloads_require_a_record_doi_and_plain_filename(self):
         for doi, name in [("10.5281/zenodo.123/other", "paper.pdf"), ("example.org", "paper.pdf"),

@@ -3,7 +3,13 @@
     <a class="text-link" href="/research/">← All research</a>
     <h1>{{TITLE}}</h1>
     <p class="post-meta">{{BYLINE}}</p>
-    <div class="post-description">{{EXCERPT}}</div>
+    <section class="post-description" aria-labelledby="abstract">
+      <div class="abstract-heading">
+        <h2 id="abstract">Abstract</h2>
+        <a class="text-link" href="#paper">Jump to paper <span aria-hidden="true">↓</span></a>
+      </div>
+      {{ABSTRACT}}
+    </section>
     {{UPDATE}}
     {{FILES}}
   </header>
