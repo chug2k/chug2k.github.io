@@ -1,4 +1,4 @@
-import { renderMarkdown, renderInline } from "./markdown.mjs?v=lesson-inline-1";
+import { renderMarkdown, renderInline, renderTags } from "./markdown.mjs?v=tags-1";
 
 export const lessonSlug = "2026-11-25-what-is-an-agent";
 export const lessonPath = "blog/posts/" + lessonSlug + ".md";
@@ -63,8 +63,9 @@ export async function renderLesson(template, post, { editing = false, fragment =
     year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
   }).format(new Date(date + "T12:00:00Z"));
   let index = 0;
-  const article = template.replace(/\{\{LESSON_(DATE|DISPLAY_DATE)\}\}/g,
-    (_, key) => escape(key === "DATE" ? date : displayDate)).replace(slot, () => contents[index++]);
+  const article = template.replace("{{LESSON_TAGS}}", () => renderTags(post.tags))
+    .replace(/\{\{LESSON_(DATE|DISPLAY_DATE)\}\}/g,
+      (_, key) => escape(key === "DATE" ? date : displayDate)).replace(slot, () => contents[index++]);
   if (fragment) return article;
 
   // The Writing Room renders the same article in a standalone preview frame.

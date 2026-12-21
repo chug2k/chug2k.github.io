@@ -1,11 +1,14 @@
 ---
-title: Nobody's reading the code.
-description: Predictive Change Cost Forecasting (PCCF) — Using Coding Agents to Assess Software Architecture
+title: Predictive Change Cost Forecasting to measure software quality
+description: Using Coding Agents to Assess Software Architecture
 date: 2026-12-21
+tags: Research
 draft: false
 ---
 
 Someone asked me a simple question the other day: "is the code my AI wrote well-written / well-architected?" I should be able to answer since I'm an experienced engineer (allegedly).
+
+[![Figure 3. PCCF scores for 69 applications. Each dot represents one application. The geometric mean is 0.998 for 46 applications from experienced maintainers and 1.070 for 23 beginner-led applications.](/blog/assets/pccf/figure-3.png)](/blog/assets/pccf/figure-3.png)
 
 <!--more-->
 

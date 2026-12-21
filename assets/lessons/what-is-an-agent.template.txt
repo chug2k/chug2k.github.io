@@ -2,7 +2,7 @@
   <header class="post-heading masthead">
     <a class="text-link" href="/blog/">← All writing</a>
     <h1><!--copy:headline:inline:0479f4286f117dc0f515-->What is an agent?<!--/copy--></h1>
-    <p class="post-meta"><time datetime="{{LESSON_DATE}}">{{LESSON_DISPLAY_DATE}}</time> · Charles Lee</p>
+    <p class="post-meta"><time datetime="{{LESSON_DATE}}">{{LESSON_DISPLAY_DATE}}</time> · Charles Lee{{LESSON_TAGS}}</p>
     <p class="post-description standfirst"><!--copy:standfirst:inline:91db9d236a2097ec4401-->Most people can't tell an "agent" apart from a clever request to a chatbot. The line is real, and it's not about how many steps something takes. It's about who's holding the steering wheel — and whether anyone's even in the car.<!--/copy--></p>
     <nav class="lesson-contents" aria-labelledby="lesson-contents-title">
       <p id="lesson-contents-title"><!--copy:opening-01:inline:437aea62a5bd6ad4762e-->Contents<!--/copy--></p>

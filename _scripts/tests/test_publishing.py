@@ -65,8 +65,10 @@ class PublishingTests(unittest.TestCase):
         blog.POSTS_DIR = self.original_posts
         self.temp.cleanup()
 
-    def post(self, slug, title, *, draft=None, body="A useful observation."):
+    def post(self, slug, title, *, draft=None, tags="", body="A useful observation."):
         flag = f"draft: {str(draft).lower()}\n" if draft is not None else ""
+        if tags:
+            flag += f"tags: {tags}\n"
         path = self.posts / f"{slug}.md"
         path.write_text(f"---\ntitle: {title}\ndescription: Notes on {title}.\ndate: {slug[:10]}\n{flag}---\n\n{body}\n")
         return path
@@ -85,6 +87,36 @@ class PublishingTests(unittest.TestCase):
             self.assertNotIn("feed.xml", text)
         self.assertFalse((self.output / "blog/2026-10-03-secret/index.html").exists())
         self.assertFalse((self.output / "feed.xml").exists())
+
+    def test_tag_archives_use_public_excerpts_and_retire_when_empty(self):
+        slug = "2026-10-02-study"
+        self.post(slug, "Study", tags="Research, research, User studies",
+                  body="Intro.\n\n[![A plot](/blog/assets/plot.png)](/blog/assets/plot.png)\n\n<!--more-->\n\nFull text.")
+        self.post("2026-10-03-unfinished", "Private study", tags="Research", draft=True)
+        self.post("2026-10-01-untagged", "Unrelated article")
+        blog.main(self.output)
+        archive = self.output / "blog/tags/research/index.html"
+        article = self.output / f"blog/{slug}/index.html"
+        for path in (self.output / "index.html", self.output / "blog/index.html", archive, article):
+            html = path.read_text()
+            self.assertEqual(html.count('rel="tag" href="/blog/tags/research/"'), 1)
+            self.assertIn('href="/blog/tags/user-studies/"', html)
+            self.assertIn('<img src="/blog/assets/plot.png"', html)
+        self.assertTrue((self.output / "blog/tags/user-studies/index.html").exists())
+        for text in ("Full text.", "Private study", "Unrelated article"):
+            self.assertNotIn(text, archive.read_text())
+        html = article.read_text()
+        self.assertIn("Full text.", html)
+        self.assertIn('property="article:tag" content="Research"', html)
+        self.assertIn('property="og:image" content="https://clpanic.com/blog/assets/plot.png"', html)
+        self.assertIn('property="og:image:alt" content="A plot"', html)
+        self.assertIn('name="twitter:card" content="summary_large_image"', html)
+
+        self.post(slug, "Study")
+        blog.main(self.output)
+        self.assertIn('name="robots" content="noindex,follow"', archive.read_text())
+        self.assertNotIn("Intro.", archive.read_text())
+        self.assertNotIn('property="og:image"', article.read_text())
 
     def test_preview_includes_draft_with_noindex_and_does_not_publish_it(self):
         self.post("2026-10-03-draft", "A draft", draft=True)

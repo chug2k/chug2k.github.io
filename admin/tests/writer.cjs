@@ -368,6 +368,29 @@ async function test(name, fn) {
     assert.equal(await s.p.locator("#title").inputValue(), "New intent");
     await s.close();
   });
+  await test("tags survive import, editing, preview and publication", async () => {
+    const s = await setup();
+    const original = post("A research post.\n").replace("draft: true", "tags: Research\ndraft: true");
+    await imported(s.p, original);
+    assert.equal(await s.p.locator("#tags").inputValue(), "Research");
+    assert.equal((await download(s.p)).toString(), original);
+    await s.p.locator("#tags").fill("Research, Software quality");
+    await saved(s.p);
+    await s.p.reload();
+    await ready(s.p);
+    assert.equal(await s.p.locator("#tags").inputValue(), "Research, Software quality");
+    assert.match((await download(s.p)).toString(), /\ntags: Research, Software quality\n/);
+    await review(s.p);
+    const tags = s.p.frameLocator("#previewFrame").locator('a[rel="tag"]');
+    await tags.first().waitFor();
+    assert.deepEqual(await tags.allTextContents(), ["Research", "Software quality"]);
+    assert.equal(await tags.last().getAttribute("href"), "/blog/tags/software-quality/");
+    await s.p.locator("#closeReview").click();
+    await signin(s.p);
+    await publish(s.p);
+    assert.match(s.model.writes[0].bytes.toString(), /\ntags: Research, Software quality\ndraft: false/);
+    await s.close();
+  });
   await test("visual table and excerpt round-trip with exact initial download", async () => {
     const s = await setup(),
       body =

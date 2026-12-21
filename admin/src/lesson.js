@@ -64,7 +64,7 @@ function markdownOf(node, flow) {
 
 export async function lessonMarkup(draft, editing = false) {
   return renderLesson(await template(), {
-    body: draft.markdown, title: draft.title, description: draft.dek, date: draft.date,
+    body: draft.markdown, title: draft.title, description: draft.dek, date: draft.date, tags: draft.tags,
   }, { editing });
 }
 

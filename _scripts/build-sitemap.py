@@ -68,6 +68,11 @@ def main() -> int:
 
     blog_dir = ROOT / "blog"
     if blog_dir.exists():
+        for archive in sorted(blog_dir.glob("tags/*/index.html")):
+            markup = archive.read_text()
+            if 'id="tag-archive"' in markup and 'name="robots" content="noindex' not in markup:
+                latest = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', markup)
+                urls.append((f"{BASE}/blog/tags/{archive.parent.name}/", latest[1] if latest else today, "weekly", "0.6"))
         for sub in sorted(blog_dir.iterdir(), reverse=True):
             if not sub.is_dir():
                 continue

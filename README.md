@@ -10,6 +10,7 @@ Open the [writing room](https://clpanic.com/admin/), also linked as **Write** in
 - Drafts and photos save privately in Cloudflare. **Saved to cloud** means the server has acknowledged the save. Open the same writing room on another device to continue. Conflicting edits are kept as separate recovery copies.
 - **New post** keeps your current draft. **Download backup** and **Import draft** export and restore a complete draft, including photos. Original browser drafts are copied into the cloud on first sign-in; their local originals remain available for recovery.
 - Add photos from your device, clipboard, or a hosted URL. Uploaded photos stay private until you publish. Add useful alt text and an optional caption using the image controls.
+- Enter topics in **Tags**, separated by commas. Each tag links to an archive of published posts on that topic.
 - **Preview & publish** shows the article using the same layout and Markdown renderer as the live site. Review the title, date, and destination, then choose **Publish now**. The date orders articles; it does not schedule publication.
 - **Account** shows the signed-in author and sync status. Publishing credentials are held by the server; there is no token to paste into each browser.
 - **Existing articles** opens a private working copy. Publishing updates the original URL. **Load latest** fetches the GitHub version and keeps your previous copy.
@@ -42,6 +43,7 @@ Edit the Markdown file:
 title: A working title
 description: One sentence explaining why this is worth reading.
 date: 2026-10-11
+tags: Research, Software quality
 draft: true
 ---
 
@@ -63,7 +65,9 @@ Tables use ordinary Markdown and scroll horizontally on small screens. Colons in
 | **Jelly Bean 2** | $169.99 | Touch and resets |
 ```
 
-The homepage shows opening paragraphs from the actual article (up to four paragraphs, stopping after roughly 120 words). Add `<!--more-->` on its own line where you want an exact excerpt break; that marker is hidden on the full article.
+The homepage and archives show up to four opening paragraphs, stopping after roughly 120 words. Put `<!--more-->` on its own line to choose exactly where the preview ends. Place an image before the break to show it in the preview and the article. The first image in the preview hosted on this site also supplies the social sharing image.
+
+The optional `tags` field creates a page for each topic. For example, `Research` links to `/blog/tags/research/`.
 
 Put photos in `blog/assets/<post-name>/` and refer to them as `![A useful description](/blog/assets/<post-name>/photo.jpg)`.
 

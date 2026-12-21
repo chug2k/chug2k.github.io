@@ -123,8 +123,8 @@ function postFromLink(key) {
 // Keep the original session key so an open lesson from the preceding release can recover.
 const journalKey = (id) => "writing-room:lesson-pending:" + id;
 function journalPost(draft) {
-  const { markdown, title, dek, date, slug, revision, sourceMode, bodyDirty } = draft;
-  const pending = { markdown, title, dek, date, slug, revision, sourceMode, bodyDirty };
+  const { markdown, title, dek, date, slug, tags, revision, sourceMode, bodyDirty } = draft;
+  const pending = { markdown, title, dek, date, slug, tags, revision, sourceMode, bodyDirty };
   if (bodyDirty && !sourceMode) pending.blocks = draft.blocks;
   try { sessionStorage.setItem(journalKey(draft.id), JSON.stringify(pending)); } catch {}
 }
@@ -133,7 +133,7 @@ function restorePost(draft) {
     const pending = JSON.parse(sessionStorage.getItem(journalKey(draft.id)) || "null");
     if (!pending) return false;
     const sameBlocks = !pending.bodyDirty || JSON.stringify(draft.blocks) === JSON.stringify(pending.blocks);
-    if (sameBlocks && ["markdown", "title", "dek", "date", "slug"].every((k) => draft[k] === pending[k])) {
+    if (sameBlocks && ["markdown", "title", "dek", "date", "slug", "tags"].every((k) => draft[k] === pending[k])) {
       sessionStorage.removeItem(journalKey(draft.id));
       return false;
     }
@@ -149,8 +149,10 @@ const articleURL = (d) =>
     `/blog/${pathFor(d).split("/").pop().replace(/\.md$/, "")}/`,
     d.config?.siteUrl || config().siteUrl,
   ).href;
-const frontmatter = (d, isDraft) =>
-  `---\ntitle: ${(d.title || "Untitled").trim().replace(/\s*\n\s*/g, " ")}\ndescription: ${(d.dek || "").trim().replace(/\s*\n\s*/g, " ")}\ndate: ${d.date || today()}\ndraft: ${isDraft}\n---\n\n`;
+const frontmatter = (d, isDraft) => {
+  const tags = (d.tags || "").replace(/[\r\n]+/g, " ").trim();
+  return `---\ntitle: ${(d.title || "Untitled").trim().replace(/\s*\n\s*/g, " ")}\ndescription: ${(d.dek || "").trim().replace(/\s*\n\s*/g, " ")}\ndate: ${d.date || today()}\n${tags ? "tags: " + tags + "\n" : ""}draft: ${isDraft}\n---\n\n`;
+};
 const backupSource = (d) =>
   d.pristine && d.originalSource != null
     ? d.originalSource
@@ -223,6 +225,7 @@ function persist() {
               ...value,
               title: meta.title || value.title,
               dek: meta.description || value.dek,
+              tags: meta.tags || "",
               date: meta.date || value.date,
               markdown: body,
               blocks: null,
@@ -382,6 +385,7 @@ async function installDraft(d, nav = navVersion) {
       ["dek", "dek"],
       ["date", "date"],
       ["slug", "slug"],
+      ["tags", "tags"],
     ])
       $(id).value = active[key] || (id === "date" ? today() : "");
     for (const id of ["title", "dek"]) autoGrow($(id));
@@ -870,6 +874,7 @@ async function importDraft(file) {
         id: crypto.randomUUID(),
         title: meta.title || file.name.replace(/\.md$/, ""),
         dek: meta.description || "",
+        tags: meta.tags || "",
         date: meta.date || m?.[1] || today(),
         slug: m?.[2] || "",
         markdown: body,
@@ -1013,6 +1018,7 @@ async function openPost(path, latest = false, startup = false) {
           id: crypto.randomUUID(),
           title: meta.title || "",
           dek: meta.description || "",
+          tags: meta.tags || "",
           date: meta.date || m?.[1] || today(),
           slug: m?.[2] || "",
           markdown: body,
@@ -1111,6 +1117,7 @@ async function refreshPreview() {
   let markup = renderPreviewDocument({
     title: d.title || "Untitled",
     description: d.dek || "",
+    tags: d.tags || "",
     date: d.date || today(),
     body: d.markdown,
     url: articleURL(d),
@@ -1465,6 +1472,7 @@ for (const [id, key] of [
   ["dek", "dek"],
   ["date", "date"],
   ["slug", "slug"],
+  ["tags", "tags"],
 ])
   on(
     id,

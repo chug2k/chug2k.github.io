@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // JSON bridge for Python. Packages are already included in the committed bundle.
-import { articleTemplate, renderMarkdown, renderExcerpt, renderPost } from "../assets/markdown.mjs";
+import { articleTags, articleTemplate, renderMarkdown, renderExcerpt, renderPost } from "../assets/markdown.mjs";
 import { readFile } from "node:fs/promises";
 import { lessonSlug, lessonStylesheet, renderLesson, templateUrl } from "../assets/lesson-copy.mjs";
 let input = "";
@@ -11,6 +11,7 @@ const render = async value => {
     case "template": return articleTemplate;
     case "markdown": return renderMarkdown(value.body);
     case "excerpt": return renderExcerpt(value.body);
+    case "tags": return articleTags(value.tags);
     case "post":
       if (value.post.slug === lessonSlug) {
         const template = await readFile(new URL(".." + templateUrl, import.meta.url), "utf8");

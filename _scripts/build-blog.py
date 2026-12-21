@@ -14,6 +14,7 @@ import math
 import re
 from pathlib import Path
 from datetime import datetime
+from html.parser import HTMLParser
 from site_builder import escape, page, render_hubs, write_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,6 +64,7 @@ def parse_post(path: Path) -> dict:
         "title": meta.get("title", slug),
         "description": meta.get("description", ""),
         "date": meta.get("date", file_date),
+        "tags": meta.get("tags", ""),
         "body": body,
         "source_sha256": hashlib.sha256(source).hexdigest(),
     }
@@ -97,6 +99,23 @@ def render_excerpt(body: str) -> str:
     return render_requests({"mode": "excerpt", "body": body})
 
 
+class PreviewImage(HTMLParser):
+    """Reuse the first local image in the author's excerpt for shared links."""
+    def __init__(self, excerpt):
+        super().__init__()
+        self.url = self.alt = ""
+        self.feed(excerpt)
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "img" or self.url:
+            return
+        image = dict(attrs)
+        src = image.get("src", "")
+        if src.startswith("/") and not src.startswith("//"):
+            self.url = "https://clpanic.com" + src
+            self.alt = image.get("alt", "")
+
+
 def main(output: Path = ROOT, include_drafts: bool = False) -> int:
     all_posts = [parse_post(p) for p in sorted(POSTS_DIR.glob("*.md"))]
     posts = [p for p in all_posts if include_drafts or not p["draft"]]
@@ -109,12 +128,13 @@ def main(output: Path = ROOT, include_drafts: bool = False) -> int:
     rendered = render_requests([{"mode": "template"}] + [
         request for post in posts for request in (
             {"mode": "excerpt", "body": post["body"]}, {"mode": "post", "post": post},
+            {"mode": "tags", "tags": post["tags"]},
         )
     ])
     if rendered.pop(0) != TEMPLATE:
         raise ValueError("The article template changed. Run bash _scripts/build-markdown.sh before building.")
     for index, post in enumerate(posts):
-        post["excerpt_html"], post["article_html"] = rendered[index * 2:index * 2 + 2]
+        post["excerpt_html"], post["article_html"], post["tags"] = rendered[index * 3:index * 3 + 3]
         if post["slug"] == AGENT_LESSON:
             post.update(excerpt_html=f'<p>{escape(post["description"])}</p>',
                         kind="Interactive lesson", read_time="")
@@ -125,11 +145,20 @@ def main(output: Path = ROOT, include_drafts: bool = False) -> int:
         content = post["article_html"]
         extra_head = (f'<meta property="article:published_time" content="{post["date"]}">'
                       f'<meta name="article-source-sha256" content="{post["source_sha256"]}">')
+        for tag in post["tags"]:
+            extra_head += f'\n  <meta property="article:tag" content="{escape(tag["label"])}">'
+        image = PreviewImage(post["excerpt_html"])
+        if image.url:
+            extra_head += (f'\n  <meta property="og:image" content="{escape(image.url)}">'
+                           f'\n  <meta property="og:image:alt" content="{escape(image.alt)}">'
+                           f'\n  <meta name="twitter:image" content="{escape(image.url)}">'
+                           f'\n  <meta name="twitter:image:alt" content="{escape(image.alt)}">')
         if post["slug"] == AGENT_LESSON:
             extra_head += f'<link rel="stylesheet" href="{escape(content["stylesheet"])}">'
             content = content["content"]
         markup = page(post["title"] + " — Charles Lee", post["description"], post["url"], content,
-                      active="writing", article=True, extra_head=extra_head, preview=include_drafts)
+                      active="writing", article=True, extra_head=extra_head, preview=include_drafts,
+                      large_image=bool(image.url))
         write_page(output, post["url"], markup)
 
     # A previously published post switched to draft must stop serving its old body.

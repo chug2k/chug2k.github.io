@@ -28,12 +28,13 @@ def safe_url(value: str) -> str:
     return escape(value)
 
 
-def page(title: str, description: str, path: str, content: str, *, active: str = "", article: bool = False, extra_head: str = "", preview: bool = False) -> str:
+def page(title: str, description: str, path: str, content: str, *, active: str = "", article: bool = False, extra_head: str = "", preview: bool = False, large_image: bool = False) -> str:
     nav = "".join(f'<a href="{url}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, label, url in [
         ("writing", "Blog", "/"), ("research", "Research", "/research/"),
         ("projects", "Projects", "/making/"), ("about", "About", "/about/")])
     return template("base.html", TITLE=escape(title), DESCRIPTION=escape(description), PATH=escape(path),
                     NAV=nav, CONTENT=content, OG_TYPE="article" if article else "website",
+                    CARD="summary_large_image" if large_image else "summary",
                     WRITER_URL="/admin/?edit=" + escape(path.strip("/").split("/")[-1]) if article else "/admin/",
                     WRITER_LABEL="Edit this post" if article else "Write",
                     EXTRA_HEAD=extra_head + ('<meta name="robots" content="noindex,nofollow">' if preview else ''),
@@ -81,12 +82,30 @@ def blog_entry(item: dict) -> str:
             meta += f' · {escape(item["kind"])}'
         if item.get("draft"):
             meta += ' · <strong>Draft</strong>'
+    for tag in item.get("tags", []):
+        meta += ' · ' + tag["link"]
     excerpt = item.get("excerpt_html") or ''.join(f'<p>{escape(p)}</p>' for p in item.get("excerpt", [item["description"]]))
     return (f'<article class="blog-entry"><p class="row-meta">{meta}</p>'
             f'<h2><a href="{safe_url(item["url"])}">{escape(item["title"])}</a></h2>'
             f'<div class="entry-excerpt prose">{excerpt}</div>'
             f'<a class="text-link" href="{safe_url(item["url"])}">Continue reading <span aria-hidden="true">→</span>'
             f'<span class="sr-only">: {escape(item["title"])}</span></a></article>')
+
+
+def render_tag_archives(posts: list[dict], output: Path, *, preview: bool) -> None:
+    groups = {}
+    for post in posts:
+        for tag in post.get("tags", []):
+            groups.setdefault(tag["slug"], (tag["label"], []))[1].append(post)
+    for slug, (label, matches) in groups.items():
+        path = f"/blog/tags/{slug}/"
+        listing = template("tag.html", LABEL=escape(label), ARTICLES="".join(blog_entry(p) for p in matches))
+        write_page(output, path, page(f"{label} — Writing by Charles Lee", f"Posts tagged {label} by Charles Lee",
+                                      path, listing, active="writing", preview=preview))
+    # Withdrawing or retagging the last post must also retire its public excerpt.
+    for old in (output / "blog/tags").glob("*/index.html"):
+        if old.parent.name not in groups and 'id="tag-archive"' in old.read_text():
+            old.write_text(template("library.html"))
 
 
 def current_edition(study: dict) -> dict:
@@ -332,6 +351,7 @@ def render_hubs(posts: list[dict], output: Path, *, preview: bool = False) -> No
                 validate(item)
     validate(catalog)
     render_research(output, preview=preview)
+    render_tag_archives(posts, output, preview=preview)
     articles = sorted([*posts, *catalog['writing']],
                       key=lambda item: (item.get('date', ''), item['url']), reverse=True)
     home = template("home.html", ARTICLES=''.join(blog_entry(p) for p in articles[:8]) or '<p>No articles yet.</p>',

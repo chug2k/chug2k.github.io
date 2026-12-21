@@ -7,6 +7,23 @@ export const articleTemplate = postTemplate;
 const md = new MarkdownIt({ html: false, linkify: false, typographer: false }).use(taskLists);
 const escape = value => md.utils.escapeHtml(String(value ?? ""));
 
+// Keep the editor, post bylines and static archives on the same tag URLs.
+export function articleTags(value = "") {
+  const tags = new Map();
+  for (const part of value.split(",")) {
+    const label = part.trim().replace(/^#+/, "").trim().replace(/\s+/g, " ");
+    const slug = label.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    if (!slug || tags.has(slug)) continue;
+    const link = `<a class="post-tag" rel="tag" href="/blog/tags/${slug}/">${escape(label)}</a>`;
+    tags.set(slug, { slug, label, link });
+  }
+  return [...tags.values()];
+}
+
+export function renderTags(tags) {
+  return articleTags(tags).map(tag => " · " + tag.link).join("");
+}
+
 md.core.ruler.after("inline", "article-semantics", state => {
   let section = "Article";
   for (let i = 0; i < state.tokens.length; i++) {
@@ -77,14 +94,14 @@ export function renderExcerpt(body) {
   return paragraphs.join("");
 }
 
-export function renderPost({ title = "Untitled", description = "", date = "", body = "", url = "/blog/preview/" } = {}) {
+export function renderPost({ title = "Untitled", description = "", date = "", body = "", url = "/blog/preview/", tags = "" } = {}) {
   const when = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T12:00:00Z`) : null;
   const displayDate = when && Number.isFinite(when.getTime())
     ? new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(when)
     : date;
   const values = {
     TITLE: escape(title), DESCRIPTION: escape(description), SLUG: escape(url.split("/").filter(Boolean).at(-1)),
-    DATE_ISO: escape(date), DATE_DISPLAY: escape(displayDate),
+    DATE_ISO: escape(date), DATE_DISPLAY: escape(displayDate), TAGS: renderTags(tags),
     READ_TIME: `${Math.max(1, Math.ceil((body.match(/\S+/g) || []).length / 200))} min`,
     CONTENT: renderMarkdown(body).trimEnd(),
   };

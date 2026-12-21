@@ -138,6 +138,14 @@ summary span { display: block; font-family: var(--sans); font-size: .75rem; font
 .post-heading { padding-block: var(--space-2xl); }
 .post-heading h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); margin-top: var(--space-lg); }
 .post-meta { font-size: .8rem; color: var(--muted); }
+.post-tag {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration-color: var(--rule);
+  text-underline-offset: .22em;
+  overflow-wrap: anywhere;
+}
+.post-tag:hover { text-decoration-color: currentColor; }
 .post-description { font-size: 1.1rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: var(--space-lg); margin-top: var(--space-lg); }
 .prose { font: 400 1.3rem/1.65 var(--serif); max-width: 65ch; overflow-wrap: break-word; }
 .prose p, .prose ul, .prose ol, .prose blockquote { margin: 0 0 var(--space-lg); }

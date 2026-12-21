@@ -565,7 +565,13 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://clpanic.com/blog/2026-12-21-nobodys-reading-the-code/</loc>
+    <loc>https://clpanic.com/blog/tags/research/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://clpanic.com/blog/2026-12-21-predictive-change-cost-forecasting/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

@@ -199,6 +199,15 @@
                   change.
                 </p>
               </div>
+              <div class="prop">
+                <label class="prop-label" for="tags">
+                  <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 3h9l9 9-9 9-9-9Z" /><circle cx="8" cy="8" r="1.5" />
+                  </svg>Tags
+                </label>
+                <input id="tags" type="text" placeholder="Add tags" autocomplete="off" aria-describedby="tagsHint" />
+                <p class="prop-hint" id="tagsHint">Separate tags with commas.</p>
+              </div>
             </div>
             <div id="editor"></div>
             <section id="lessonEditor" aria-label="Edit the lesson" hidden>
@@ -456,7 +465,7 @@
         );
       }
       const bootTimeout = setTimeout(bootFailure, 20000);
-      import("./app.js?v=55cb958f544c24d3")
+      import("./app.js?v=227abd3e373db364")
         .then(() => {
           clearTimeout(bootTimeout);
           if (!window.writerBoot.ready) bootFailure();
