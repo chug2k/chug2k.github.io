@@ -269,7 +269,8 @@ def render_research(output: Path, *, preview: bool = False) -> None:
         heading, _, subtitle = title.partition(" — ")
         if subtitle:
             heading += f' <span class="study-subtitle"><span class="sr-only">— </span>{subtitle}</span>'
-        description = current.get("description", study["description"])
+        paragraphs = current.get("description", study["description"]).split("\n\n")
+        excerpt = "\n".join(f'<p>{escape(paragraph)}</p>' for paragraph in paragraphs)
         byline = edition_byline(study, current)
         draft = study.get("working_draft")
         version = current.get("version", "working-draft")
@@ -289,11 +290,11 @@ def render_research(output: Path, *, preview: bool = False) -> None:
             if edition.get("phone_edition"):
                 phone_path = edition_path(study, edition)
                 phone = phone_edition(study, edition, path)
-                write_page(output, phone_path, page(edition["title"] + " — Phone edition",
-                                                    edition.get("description", study["description"]), phone_path,
+                description = edition.get("description", study["description"]).split("\n\n", 1)[0]
+                write_page(output, phone_path, page(edition["title"] + " — Phone edition", description, phone_path,
                                                     phone, active="research", preview=preview, extra_head=head))
         entries.append(f'<article class="blog-entry"><h2><a href="{path}">{heading}</a></h2>'
-                       f'<p class="row-meta">{byline}</p><p class="study-description">{escape(description)}</p>'
+                       f'<p class="row-meta">{byline}</p><div class="study-description">{excerpt}</div>'
                        '<div class="study-links">'
                        f'<a class="text-link" href="{path}#paper">Read PDF <span aria-hidden="true">→</span>'
                        f'<span class="sr-only"> of {title}</span></a>{extra_links}</div></article>')
@@ -306,13 +307,12 @@ def render_research(output: Path, *, preview: bool = False) -> None:
         history = (f'<section class="version-history" aria-labelledby="version-history">'
                    f'<h2 id="version-history">{history_label}</h2><ol>{rows}</ol></section>') if rows else ''
         content = template("research-study.html", VERSION=escape(version), TITLE=heading,
-                           BYLINE=byline, DESCRIPTION=escape(description), UPDATE=update,
+                           BYLINE=byline, EXCERPT=excerpt, UPDATE=update,
                            FILES=files, HISTORY=history)
-        write_page(output, path, page(current["title"] + " — " + study["author"], description, path, content,
+        write_page(output, path, page(current["title"] + " — " + study["author"], paragraphs[0], path, content,
                                       active="research", preview=preview, extra_head=head + citation_meta(study, current)))
-    intro = "How much does it cost to change software?"
-    index = template("research.html", INTRO=intro, STUDIES="".join(entries))
-    write_page(output, "/research/", page("Research — Charles Lee", intro, "/research/", index,
+    index = template("research.html", STUDIES="".join(entries))
+    write_page(output, "/research/", page("Research — Charles Lee", "Research by Charles Lee", "/research/", index,
                                           active="research", preview=preview, extra_head=head))
 
 
