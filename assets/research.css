@@ -22,7 +22,7 @@
   align-items: baseline;
 }
 .study-citation a { white-space: nowrap; }
-.study-citation a:first-of-type { font-weight: 700; }
+.study-citation > a:first-of-type { font-weight: 700; }
 .research-phone { max-width: 39rem; margin: var(--space-lg) auto; }
 .research-phone nav { display: flex; justify-content: space-between; gap: .5rem; }
 .research-phone h1 { font-size: clamp(2rem, 5vw, 3rem); margin-block: .75rem; }

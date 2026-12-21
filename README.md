@@ -99,8 +99,9 @@ Edit papers in the research project. Only copy files approved for the public sit
 
 **Add a published preprint.** Publish the files in the research project. In [content/research.json](content/research.json), add a new entry at the top of the study’s `versions`. Set `version`, title, date and status to match the publication. Update the study description. Under `files`, list each link label and exact published filename, with the paper first. Keep older entries and use a new slug only for a different study.
 
-- For Zenodo, copy the version-specific DOI into `doi` (for example, `10.5281/zenodo.25479113`). The site derives the record and file links from that DOI. Use the published version exactly as shown on Zenodo. The ZIP link also appears on the Research index.
+- For Zenodo, copy the version-specific DOI into `doi` (for example, `10.5281/zenodo.25479113`). The site derives the record and file links from that DOI. Use the published version exactly as shown on Zenodo. The ZIP link also appears on the Research index. The study page generates Google Scholar citation metadata for the current preprint using the local PDF. The optional study field `author_url` links the author’s name to their profile.
 - For GitHub releases, omit `doi` and use the release tag as `version`. The site fills `{version}` into the study’s `release_url` and `asset_base`.
+- For a matching phone edition, add `phone_edition: true` to that version and place its original text in `research/<slug>/<version>/phone.txt`. The phone page lives at `/research/<slug>/<version>/` and always links back to its own PDF.
 
 When a release supersedes a public working draft, set `working_draft.archived` to `true` and keep the draft files in place. The first published version becomes current. The old draft, its phone edition and any supplement remain available under Earlier versions at `#working-draft`.
 

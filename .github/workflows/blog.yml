@@ -2,7 +2,7 @@ name: Render site
 on:
   push:
     branches: [main]
-    paths: ["blog/posts/**", "blog/_template.html", "_templates/**", "content/**", "research/*/working-draft/phone.txt", "_scripts/**", "assets/**", ".github/workflows/blog.yml"]
+    paths: ["blog/posts/**", "blog/_template.html", "_templates/**", "content/**", "research/*/*/phone.txt", "_scripts/**", "assets/**", ".github/workflows/blog.yml"]
   workflow_dispatch:
 
 permissions:

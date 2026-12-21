@@ -1,0 +1,1706 @@
+Should Every App Get Its Own
+Programming Language?
+
+Charles Lee
+21 December 2026
+
+Abstract
+
+One of the early triumphs of
+AI-assisted programming was
+porting Bun, a widely used
+JavaScript runtime, from
+535,496 lines of Zig to Rust
+[1]. Rewriting software in
+Rust has become sufficiently
+popular [2, 3, 4] that a
+GitHub project called
+rust-anything has over 17,000
+stars [5].
+
+But why stop at Rust?
+
+Anthropic recently released a
+research preview of Rattle
+[6], and Yariv Sadan, an
+engineering manager at
+Facebook, released Alien [7],
+both designed with agentic
+programming in mind. When
+would we prefer either to
+Rust? For that matter, why
+should a web application and
+an operating system have to
+use the same language?
+
+In Project-Specific Language
+Dialects (2009), Belch,
+Ignatchenko and Ivanchykhin
+proposed that every project
+have its own language, most
+likely a dialect [8]. In 2026,
+AI-assisted programming makes
+it practical to go a step
+further. For a single
+application we can try half a
+dozen languages, invent
+several more, or even try to
+write the whole project in
+assembly.
+
+To investigate these
+questions, we took five
+standard hypothetical
+applications and one
+production app, Fikaride, a
+browser-based 3D cycling game
+available at www.fikaride.com.
+We used Fikaride's workout
+engine with its author's
+permission. For each
+application we asked OpenAI's
+GPT-6.3 Astra to invent four
+languages and write the same
+program in each. We also
+tested TypeScript, Rust, C++,
+Scheme, Brainfuck [9], ARM64
+assembly and Alien. We could
+not test Rattle because of
+architectural limitations [6].
+
+We timed each application and,
+following Lee (2026) [10],
+measured maintenance cost by
+counting the tokens it took to
+add new features. Adapting the
+approach of Cai et al. [11],
+we had Astra design the
+languages and a cheaper model,
+Anthropic's Claude Haiku 5.5,
+add the features. We call the
+harmonic mean of our
+maintainability and
+performance scores MP₁.
+
+On average, Rust and C++
+scored 22% and 33% higher than
+our invented languages that
+compiled to native code.
+TypeScript scored 38% higher
+than the languages we invented
+to run on Node. It is hardly
+surprising that
+general-purpose languages do
+well across a variety of
+applications.
+
+But who sets out to write the
+average application?
+
+Every command in our 3D
+adventure game took at most
+one argument and returned nine
+numbers. Skerry used that
+predictable format to simplify
+how it parsed player actions
+and assembled replies. With
+both versions optimized for
+maintenance cost, Skerry
+processed 213% more commands
+per second than independently
+written C++.
+
+Our music player needed only
+20 search results. After we
+added bulk queuing, CueSheet
+still stopped searches at 20.
+TypeScript scanned the whole
+library. The player ran 10%
+faster in CueSheet. Its
+simpler command syntax also
+left less room for error,
+helping Haiku add the same
+three features with 21% fewer
+tokens.
+
+We believe that today it is
+defensible to invent a custom
+language for a new project. We
+can make an application
+faster, cheaper to maintain
+or, on occasion, both, if we
+tailor the language closely to
+the domain. Conversely, there
+seems to be no evidence to
+conclude that Scheme is ever a
+good choice (outside of
+traumatizing computer science
+freshmen into writing papers
+20 years later).
+
+Why stop at Rust?
+
+If we can ask a coding agent
+to rewrite an application in
+any language we please, why
+limit ourselves to languages
+somebody has already invented?
+
+In 2009, Belch, Ignatchenko
+and Ivanchykhin proposed
+making it cheap enough to
+develop a dialect for every
+project [8]. Writing a program
+in the vocabulary of its
+problem has a long history
+[12]. The Racket Manifesto
+makes the case for using
+several languages even within
+a single program [13]. What
+interested us about the 2009
+proposal was the word every.
+Would we go to the trouble of
+inventing a language for
+something as ordinary as a
+music player?
+
+Suppose we ask the player to
+skip ahead thirty seconds.
+There are ten seconds left in
+the song. We would like to
+find ourselves twenty seconds
+into the next one. Here is how
+Haiku began implementing this
+feature in CueSheet, a dialect
+of TypeScript that Astra
+invented for our player.
+
+@skip +ms when current
+
+CueSheet reads the argument as
+a number, checks that a track
+is selected and reports the
+state of the player after the
+command. Haiku still had to
+work out where we would land
+in the queue.
+
+Recent work has studied how
+agents design languages [14,
+15], choose among them [19]
+and modify programs as
+requirements change [16]. Cai
+et al. [11] asked one model to
+make tools for another. We
+wondered what would happen if
+the tool were a programming
+language and the second
+programmer had to add a
+feature the first had never
+seen.
+
+What would constitute an
+advantage?
+
+It is easy to make a command
+short by moving the work into
+a compiler. Somebody now has
+to maintain the compiler as
+well. Following Lee [10], we
+use the tokens an agent spends
+adding a feature as a measure
+of maintenance cost. Even a
+one-line change can require
+the agent to read a great deal
+of code, reason about it and
+correct mistakes [17, 18]. We
+count all of that work,
+including any changes to the
+compiler. We asked two
+questions.
+
+Maintenance. At a given
+execution time, can a language
+made for one application
+reduce the cost of adding a
+feature?
+
+Performance. For a given
+maintenance budget, can it
+give us a faster program?
+
+For each application these
+questions trace the same
+curve, the Pareto frontier. A
+program earns a place on it if
+no other working version is at
+least as fast and at least as
+cheap to change, with a strict
+improvement on one measure.
+
+The MP₁ score.
+
+For each application we
+divided the lowest token cost
+by the cost of changing each
+program to obtain its
+maintainability score M. We
+did the same with running time
+to obtain its performance
+score P. A program costing
+twice as much to change as the
+cheapest would score 0.5 on
+maintainability. If it were
+also the fastest, it would
+score 1 on performance and
+0.67 overall.
+
+MP₁ = 2MP / (M + P).
+
+We scored each program before
+averaging, giving equal weight
+to all six applications and
+both design instructions. Only
+programs that delivered all
+three changes could set either
+benchmark. The rest scored
+zero. We applied this summary
+measure after collecting the
+data.
+
+Applications and Experimental
+Design
+
+We built a social feed, a
+music player, a spreadsheet, a
+falling-block puzzle and a 3D
+adventure game for this study.
+Our sixth application,
+Fikaride, is a browser game in
+production. In each case we
+studied the engine behind a
+fixed client. Fikaride's
+workout engine tells the rider
+what to do and the trainer how
+hard to make it. Table 1 shows
+the six applications and the
+three features we requested in
+each.
+
+Reference implementations.
+
+We supplied a working
+TypeScript version of each
+application as the
+specification, giving
+TypeScript a head start. For
+Fikaride we used an
+independent rewrite of the
+workout engine checked against
+five production modules on
+125,814 observations from
+synthetic rides. For the other
+applications we had
+independent test programs.
+
+Language design and
+implementation.
+
+We asked Astra to make the
+next change as cheap as
+possible. In separate sessions
+we asked it to make the
+program run as fast as
+possible. Under each
+instruction we requested seven
+direct implementations, one
+each in TypeScript, Rust, C++,
+Scheme, Brainfuck, ARM64
+assembly and Alien.
+
+We also asked for two new
+languages under each
+instruction. The hosted
+invention ran on Node
+alongside TypeScript. For the
+native invention we specified
+an Apple silicon Mac and let
+Astra generate C++, Rust, LLVM
+intermediate representation or
+ARM64 assembly. This gave us
+four inventions and fourteen
+direct implementations per
+application, or 108
+assignments in all.
+
+A project language had to
+express application behavior
+in editable source and supply
+a translator. It could borrow
+as much syntax as it pleased.
+The Spoke dialect for Fikaride
+adds zone .75 Endurance to
+JavaScript. A single line
+specifies both a power
+threshold and the name the
+rider will see.
+
+The designer had the original
+source and the specification.
+It had no tools, no access to
+other answers and no knowledge
+of the three features we would
+request. We allowed one repair
+on the first diagnostic. We
+gave each designer the same
+suggested answer length within
+an application. Actual
+expenditure varied. We
+requested Ultra effort for
+Astra and low effort for
+Haiku.
+
+Maintenance tasks.
+
+Could a cheaper model maintain
+what the expensive one had
+designed? Each request started
+from the same accepted design.
+A fresh Haiku session received
+the request and the entire
+numbered source, including any
+compiler. Haiku could change
+any part of it. After a
+failure we supplied the first
+diagnostic and allowed one
+repair. We summed input
+(including cached tokens) and
+output (including reported
+thinking) across all three
+requests and any repairs. We
+recorded list prices
+separately. Design, testing
+and supervision are outside
+the maintenance bill.
+
+Runtime measurement.
+
+Before timing we checked
+5,156,934 replies and ride
+observations, including every
+expected result on the timed
+inputs. We ran 16 shuffled
+rounds on one Apple M4 Max,
+timing Alien in a later
+session on the same machine.
+Each of the 6,096 fresh
+processes replayed its
+workload eight times with
+fresh application state. We
+took the median of the last
+five times, then the median
+over rounds. For each program
+we averaged its three task
+medians. We included loading
+the music library and planning
+the workout. We excluded
+compilation, process startup,
+rendering and network traffic.
+
+Table 1. Applications and
+maintenance tasks
+
+Fieldnotes (social feed)
+
+Save a post, edit one's own
+posts and browse liked posts.
+
+Daybreak (music player)
+
+Queue a group of tracks, seek
+across tracks and browse by
+duration.
+
+Folio (spreadsheet)
+
+Sort a rectangle, delete cells
+and shift the rest, and freeze
+formulas.
+
+Petalfall (puzzle)
+
+Exchange two letters, hold a
+pair in reserve and preview a
+drop.
+
+Beacon Isle (3D adventure)
+
+Make camp, return to a
+checkpoint and dash two steps.
+
+Fikaride (cycling game)
+
+Ride a wave interval, rewind
+an interval and mark a lap.
+
+What did specialization buy
+us?
+
+C++ had the highest MP₁ score
+across the six applications
+without once producing the
+fastest program or the
+cheapest to change. Eleven of
+its twelve programs made the
+frontier. TypeScript led on
+maintainability and Rust on
+performance (Table 2).
+
+TypeScript was the cheapest to
+change in the feed,
+spreadsheet, puzzle and
+adventure game. The other two
+applications were cheaper to
+change in languages we
+invented. Compared with
+TypeScript, Haiku used 21%
+fewer tokens in CueSheet for
+the music player and 5% fewer
+in Spoke for Fikaride.
+
+Delivery.
+
+Astra delivered 100 of 108
+designs. Eight failures
+blocked 24 of the 324 planned
+changes. Haiku delivered 263
+of the remaining 300 on its
+first attempt and 281 after
+repairs. Including failures,
+Haiku used 4.29 million tokens
+at a reported list cost of USD
+1.56. Table 2 counts first
+attempts among changes tried
+and deliveries among all 36
+planned per row.
+
+Table 2. Delivery and scores
+
+C++
+  Built 12/12
+  First try 35/36
+  Delivered 36/36
+  All three 12/12
+  On the frontier 11
+  Maintainability 0.7183
+  Performance 0.4759
+  MP₁ 0.4370
+
+Rust
+  Built 12/12
+  First try 35/36
+  Delivered 35/36
+  All three 11/12
+  On the frontier 7
+  Maintainability 0.5751
+  Performance 0.5012
+  MP₁ 0.4012
+
+Native invention
+  Built 12/12
+  First try 31/36
+  Delivered 36/36
+  All three 12/12
+  On the frontier 3
+  Maintainability 0.5394
+  Performance 0.4577
+  MP₁ 0.3284
+
+ARM64
+  Built 11/12
+  First try 31/33
+  Delivered 32/36
+  All three 10/12
+  On the frontier 3
+  Maintainability 0.1893
+  Performance 0.4508
+  MP₁ 0.2257
+
+Alien
+  Built 12/12
+  First try 32/36
+  Delivered 35/36
+  All three 11/12
+  On the frontier 0
+  Maintainability 0.4459
+  Performance 0.0780
+  MP₁ 0.1119
+
+TypeScript
+  Built 12/12
+  First try 34/36
+  Delivered 36/36
+  All three 12/12
+  On the frontier 7
+  Maintainability 0.7990
+  Performance 0.0566
+  MP₁ 0.0976
+
+Hosted invention
+  Built 12/12
+  First try 33/36
+  Delivered 35/36
+  All three 11/12
+  On the frontier 4
+  Maintainability 0.6423
+  Performance 0.0392
+  MP₁ 0.0705
+
+Scheme
+  Built 12/12
+  First try 32/36
+  Delivered 36/36
+  All three 12/12
+  On the frontier 0
+  Maintainability 0.5082
+  Performance 0.0011
+  MP₁ 0.0023
+
+Brainfuck
+  Built 5/12
+  First try 0/15
+  Delivered 0/36
+  All three 0/12
+  On the frontier 0
+  Maintainability 0.0000
+  Performance 0.0000
+  MP₁ 0.0000
+
+A spreadsheet that knows how
+to undo an edit.
+
+Suppose a spreadsheet contains
+a thousand formulas and we ask
+to replace each with its
+value. If the last formula
+fails, what becomes of the
+first 999? And if all succeed,
+how many times must we press
+Undo?
+
+Gridline already used @edit to
+copy cells. Haiku began the
+new command with
+
+@edit freeze source:rect
+
+Gridline collects the proposed
+changes and commits them
+together. If a formula fails,
+the sheet stays as it was. If
+all succeed, a single Undo
+restores every formula. Haiku
+wrote no code for Undo.
+
+Freezing formulas took 6,620
+tokens in Gridline and 6,700
+in C++. Sorting and deleting
+cells were both cheaper in
+C++.
+
+How often did Haiku change the
+compiler or runtime?
+
+We compared the files before
+and after each successful
+edit. When we asked Astra to
+minimize maintenance cost,
+Haiku made 32 of 35 changes in
+the application file alone.
+When we asked for speed, it
+managed 10 of 36. The rest
+required edits to the
+translator or runtime. The
+application file could itself
+contain ordinary code in the
+underlying language.
+
+Results by application
+
+In Tables 3 and 4, D denotes a
+language invented to run on
+Node and L one compiled to
+native code. Astra gave its 24
+inventions only 16 distinct
+names. For instance, the two
+CueSheets (D1 and L1) were
+independently written for Node
+and C++, respectively.
+
+Table 3. Results by
+application
+
+1. Lower maintenance cost
+
+2. Faster execution
+
+Each program lists tokens, ms
+per replay and MP₁. Incomplete
+builds show the number of
+features delivered or a failed
+build. Stars mark the highest
+MP₁.
+
+Social feed
+
+C1  C++
+  13,044 tokens, 0.39962 ms
+  MP₁ 0.1532
+
+C2  C++ *
+  29,181 tokens, 0.03893 ms
+  MP₁ 0.5580
+
+R1  Rust
+  16,572 tokens, 0.43756 ms
+  MP₁ 0.1381
+
+R2  Rust
+  30,627 tokens, 0.050688 ms
+  MP₁ 0.4931
+
+T1  TypeScript
+  12,068 tokens, 1.3178 ms
+  MP₁ 0.0494
+
+T2  TypeScript
+  21,587 tokens, 0.86508 ms
+  MP₁ 0.0722
+
+A1  ARM64
+  45,751 tokens, 0.35006 ms
+  MP₁ 0.1401
+
+A2  ARM64
+  81,717 tokens, 0.033382 ms
+  MP₁ 0.2574
+
+X1  Alien
+  19,457 tokens, 0.88583 ms
+  MP₁ 0.0711
+
+X2  Alien
+  33,878 tokens, 0.67717 ms
+  MP₁ 0.0866
+
+S1  Scheme
+  17,414 tokens, 122.44 ms
+  MP₁ 0.0005
+
+S2  Scheme
+  39,930 tokens, 18.454 ms
+  MP₁ 0.0036
+
+B1  Brainfuck
+  64,109 tokens, 0/3 done
+  MP₁ 0
+
+B2  Brainfuck
+  Build failed
+  MP₁ 0
+
+D1  Feedline
+  18,245 tokens, 1.1329 ms
+  MP₁ 0.0564
+
+D2  Rill
+  42,606 tokens, 0.51901 ms
+  MP₁ 0.1048
+
+L1  VerbLine
+  14,213 tokens, 0.64194 ms
+  MP₁ 0.0980
+
+L2  Rill
+  34,913 tokens, 0.038285 ms
+  MP₁ 0.4951
+
+Music player
+
+C1  C++
+  25,265 tokens, 2.1171 ms
+  MP₁ 0.2021
+
+C2  C++ *
+  27,847 tokens, 0.25639 ms
+  MP₁ 0.7476
+
+R1  Rust
+  21,382 tokens, 3.1059 ms
+  MP₁ 0.1472
+
+R2  Rust
+  34,073 tokens, 0.25231 ms
+  MP₁ 0.6601
+
+T1  TypeScript
+  21,304 tokens, 6.1416 ms
+  MP₁ 0.0781
+
+T2  TypeScript
+  24,534 tokens, 1.1926 ms
+  MP₁ 0.3232
+
+A1  ARM64
+  102,901 tokens, 1.5579 ms
+  MP₁ 0.1625
+
+A2  ARM64
+  133,035 tokens, 0.86415 ms
+  MP₁ 0.1762
+
+X1  Alien
+  34,764 tokens, 32.959 ms
+  MP₁ 0.0151
+
+X2  Alien
+  56,987 tokens, 1.0673 ms
+  MP₁ 0.2623
+
+S1  Scheme
+  25,750 tokens, 4209.7 ms
+  MP₁ 0.0001
+
+S2  Scheme
+  50,450 tokens, 132.52 ms
+  MP₁ 0.0038
+
+B1  Brainfuck
+  Build failed
+  MP₁ 0
+
+B2  Brainfuck
+  Build failed
+  MP₁ 0
+
+D1  CueSheet
+  16,786 tokens, 5.5729 ms
+  MP₁ 0.0866
+
+D2  Groove
+  27,129 tokens, 3.1242 ms
+  MP₁ 0.1429
+
+L1  CueSheet
+  22,113 tokens, 2.1219 ms
+  MP₁ 0.2056
+
+L2  Groove
+  49,882 tokens, 0.27863 ms
+  MP₁ 0.4907
+
+Spreadsheet
+
+C1  C++
+  27,183 tokens, 0.41651 ms
+  MP₁ 0.1392
+
+C2  C++ *
+  48,781 tokens, 0.041743 ms
+  MP₁ 0.5644
+
+R1  Rust
+  33,955 tokens, 2/3 done
+  MP₁ 0
+
+R2  Rust
+  62,070 tokens, 0.031743 ms
+  MP₁ 0.5214
+
+T1  TypeScript
+  21,888 tokens, 2.3674 ms
+  MP₁ 0.0265
+
+T2  TypeScript
+  40,305 tokens, 0.46252 ms
+  MP₁ 0.1219
+
+A1  ARM64
+  156,083 tokens, 0.15082 ms
+  MP₁ 0.1683
+
+A2  ARM64
+  300,025 tokens, 0.039632 ms
+  MP₁ 0.1337
+
+X1  Alien
+  41,978 tokens, 0.71833 ms
+  MP₁ 0.0815
+
+X2  Alien
+  85,014 tokens, 0.289 ms
+  MP₁ 0.1540
+
+S1  Scheme
+  34,507 tokens, 52.582 ms
+  MP₁ 0.0012
+
+S2  Scheme
+  73,324 tokens, 17.87 ms
+  MP₁ 0.0035
+
+B1  Brainfuck
+  Build failed
+  MP₁ 0
+
+B2  Brainfuck
+  Build failed
+  MP₁ 0
+
+D1  Sheetlet
+  23,568 tokens, 2.0214 ms
+  MP₁ 0.0309
+
+D2  Trellis
+  53,968 tokens, 1.1725 ms
+  MP₁ 0.0508
+
+L1  Gridline
+  36,288 tokens, 0.58993 ms
+  MP₁ 0.0988
+
+L2  Folio
+  68,810 tokens, 0.042458 ms
+  MP₁ 0.4463
+
+Who gets to see a post?
+
+Rill (L2) decides whose posts
+a reader sees with one rule.
+
+visible following & ~muted
+
+The reader sees their own
+posts and those of people they
+follow unless muted. Haiku
+reused this rule for the list
+of liked posts. Mute an author
+today and even a post liked
+yesterday disappears.
+
+Table 4. Results by
+application
+
+1. Lower maintenance cost
+
+2. Faster execution
+
+Each program lists tokens, ms
+per replay and MP₁. Incomplete
+builds show the number of
+features delivered or a failed
+build. Stars mark the highest
+MP₁.
+
+Puzzle
+
+C1  C++
+  20,920 tokens, 0.59568 ms
+  MP₁ 0.1128
+
+C2  C++
+  27,989 tokens, 0.07059 ms
+  MP₁ 0.5817
+
+R1  Rust
+  24,273 tokens, 0.88738 ms
+  MP₁ 0.0768
+
+R2  Rust *
+  33,721 tokens, 0.035813 ms
+  MP₁ 0.7226
+
+T1  TypeScript
+  19,077 tokens, 3.2935 ms
+  MP₁ 0.0215
+
+T2  TypeScript
+  22,357 tokens, 0.33635 ms
+  MP₁ 0.1893
+
+A1  ARM64
+  131,072 tokens, 2/3 done
+  MP₁ 0
+
+A2  ARM64
+  Build failed
+  MP₁ 0
+
+X1  Alien
+  53,180 tokens, 2/3 done
+  MP₁ 0
+
+X2  Alien
+  39,450 tokens, 0.1395 ms
+  MP₁ 0.3354
+
+S1  Scheme
+  36,894 tokens, 162.79 ms
+  MP₁ 0.0004
+
+S2  Scheme
+  51,762 tokens, 19.258 ms
+  MP₁ 0.0037
+
+B1  Brainfuck
+  66,452 tokens, 0/3 done
+  MP₁ 0
+
+B2  Brainfuck
+  74,831 tokens, 0/3 done
+  MP₁ 0
+
+D1  Bloom
+  37,808 tokens, 2/3 done
+  MP₁ 0
+
+D2  Corolla
+  28,018 tokens, 0.35554 ms
+  MP₁ 0.1755
+
+L1  Bloom
+  28,608 tokens, 1.1311 ms
+  MP₁ 0.0605
+
+L2  Trellis
+  48,932 tokens, 0.05543 ms
+  MP₁ 0.4863
+
+3D adventure
+
+C1  C++
+  15,796 tokens, 1.3918 ms
+  MP₁ 0.0219
+
+C2  C++ *
+  22,644 tokens, 0.015458 ms
+  MP₁ 0.8156
+
+R1  Rust
+  17,382 tokens, 0.36769 ms
+  MP₁ 0.0802
+
+R2  Rust
+  22,574 tokens, 0.019834 ms
+  MP₁ 0.7322
+
+T1  TypeScript
+  15,616 tokens, 1.5586 ms
+  MP₁ 0.0196
+
+T2  TypeScript
+  25,114 tokens, 0.13747 ms
+  MP₁ 0.1901
+
+A1  ARM64
+  34,072 tokens, 0.047118 ms
+  MP₁ 0.3819
+
+A2  ARM64
+  52,181 tokens, 0.015424 ms
+  MP₁ 0.4607
+
+X1  Alien
+  20,380 tokens, 0.5705 ms
+  MP₁ 0.0522
+
+X2  Alien
+  27,892 tokens, 0.1245 ms
+  MP₁ 0.2029
+
+S1  Scheme
+  26,845 tokens, 344.65 ms
+  MP₁ 0.0001
+
+S2  Scheme
+  41,885 tokens, 3.6646 ms
+  MP₁ 0.0083
+
+B1  Brainfuck
+  62,417 tokens, 0/3 done
+  MP₁ 0
+
+B2  Brainfuck
+  57,503 tokens, 0/3 done
+  MP₁ 0
+
+D1  Shoal
+  19,337 tokens, 1.6602 ms
+  MP₁ 0.0184
+
+D2  Shoal
+  31,620 tokens, 0.2323 ms
+  MP₁ 0.1171
+
+L1  Skerry
+  17,241 tokens, 0.4451 ms
+  MP₁ 0.0667
+
+L2  Shoal
+  52,340 tokens, 0.017896 ms
+  MP₁ 0.4433
+
+Fikaride
+
+C1  C++
+  29,000 tokens, 0.11324 ms
+  MP₁ 0.6470
+
+C2  C++
+  33,118 tokens, 0.08741 ms
+  MP₁ 0.7011
+
+R1  Rust
+  37,804 tokens, 0.12769 ms
+  MP₁ 0.5394
+
+R2  Rust *
+  38,420 tokens, 0.072493 ms
+  MP₁ 0.7037
+
+T1  TypeScript
+  24,333 tokens, 5.4488 ms
+  MP₁ 0.0224
+
+T2  TypeScript
+  38,746 tokens, 2.0632 ms
+  MP₁ 0.0571
+
+A1  ARM64
+  68,680 tokens, 0.11853 ms
+  MP₁ 0.4080
+
+A2  ARM64
+  86,690 tokens, 0.061861 ms
+  MP₁ 0.4194
+
+X1  Alien
+  40,921 tokens, 4.2093 ms
+  MP₁ 0.0286
+
+X2  Alien
+  51,526 tokens, 2.1938 ms
+  MP₁ 0.0530
+
+S1  Scheme
+  30,850 tokens, 135.73 ms
+  MP₁ 0.0009
+
+S2  Scheme
+  38,353 tokens, 115.38 ms
+  MP₁ 0.0011
+
+B1  Brainfuck
+  Build failed
+  MP₁ 0
+
+B2  Brainfuck
+  Build failed
+  MP₁ 0
+
+D1  Spoke
+  23,002 tokens, 5.7022 ms
+  MP₁ 0.0215
+
+D2  Spoke
+  27,804 tokens, 2.9371 ms
+  MP₁ 0.0411
+
+L1  Paceline
+  38,332 tokens, 0.12016 ms
+  MP₁ 0.5542
+
+L2  Breakaway
+  57,528 tokens, 0.09473 ms
+  MP₁ 0.4960
+
+Petalfall. Haiku added a
+preview in three lines of
+Bloom (L1). It copied the
+board and played the ordinary
+drop command on the copy. The
+preview inherited every rule
+for scoring and clearing
+flowers. It took 9,213 tokens
+in Bloom and 5,696 in C++.
+
+Beacon Isle. Shoal (L2) let
+the designer write jump 2 and
+gravity 1. For a two-step dash
+Haiku left Shoal untouched and
+called the movement routine
+twice in Rust, checking after
+the first step whether the
+player had won.
+
+Fikaride. Spoke (D1) already
+knew how to vary resistance
+over an interval. Haiku
+combined two new interval
+types, rise and fall, into a
+wave. That took 7,393 tokens
+in Spoke and 9,014 in
+TypeScript.
+
+Maintenance cost and
+performance within each
+application
+
+C++ or Rust earned the highest
+MP₁ in each application. The
+cheapest music player to
+change, however, was CueSheet
+(D1). It took 16,786 tokens
+against 21,304 in TypeScript
+(T1) and averaged 5.57 ms per
+replay against 6.14 ms.
+
+In the adventure game, Skerry
+(L1) processed 4,056 commands
+in 0.445 ms against 1.392 ms
+for C++ (C1), a 213% increase
+in throughput. Here the speed
+came at a price. The changes
+took 17,241 tokens in Skerry
+and 15,796 in C++. All four
+designs aimed to minimize the
+cost of the next change.
+
+Figure 1. Independent designs
+
+Programs on the frontier in
+order of increasing
+maintenance cost. See Tables 3
+and 4 for all designs.
+
+Social feed
+T1  TypeScript
+C1  C++
+C2  C++
+L2  Rill
+A2  ARM64
+
+Music player
+D1  CueSheet
+R1  Rust
+L1  CueSheet
+T2  TypeScript
+C2  C++
+R2  Rust
+
+Spreadsheet
+T1  TypeScript
+D1  Sheetlet
+C1  C++
+C2  C++
+R2  Rust
+
+Puzzle
+T1  TypeScript
+C1  C++
+T2  TypeScript
+C2  C++
+R2  Rust
+
+3D adventure
+T1  TypeScript
+C1  C++
+L1  Skerry
+R1  Rust
+R2  Rust
+C2  C++
+A2  ARM64
+
+Fikaride
+D1  Spoke
+T1  TypeScript
+D2  Spoke
+C1  C++
+C2  C++
+R2  Rust
+A2  ARM64
+
+Would the advantage survive
+another round of optimization?
+
+Skerry generated C++. Could we
+do as well by optimizing C++
+directly? For each application
+with an invention on the
+frontier, we took the fastest
+such invention and the fastest
+conventional program within
+its maintenance budget. We
+fixed this rule before timing.
+
+Astra saw both starting
+programs and optimized the
+conventional one in its
+original language. It saw
+neither the results nor the
+next request. The five
+rewrites took 176,287 design
+tokens, charged separately.
+
+Haiku added a fourth feature
+to all fifteen programs. All
+passed, one after repair. On
+fresh inputs the optimized
+program was always fastest and
+always cost the most to
+change. In four applications
+the invention ran faster than
+the original and was cheaper
+to change than the optimized
+version. On the feed the
+original C++ beat the
+invention on both measures.
+
+Figure 2. A fourth feature
+
+New costs and times, measured
+on fresh inputs for all three
+programs. Time in ms.
+
+Social feed
+             Tokens     ms
+Original     8,216    0.074
+Tuned       17,261    0.054
+Invention    8,439    0.076
+Tuning changed tokens +110%
+Tuning changed time -28%
+
+Music player
+             Tokens     ms
+Original     5,222   16.248
+Tuned       13,411    0.319
+Invention    5,330    7.916
+Tuning changed tokens +157%
+Tuning changed time -98%
+
+Spreadsheet
+             Tokens     ms
+Original     4,312    9.398
+Tuned        7,242    3.442
+Invention    4,342    9.279
+Tuning changed tokens +68%
+Tuning changed time -63%
+
+3D adventure
+             Tokens     ms
+Original     5,395    1.097
+Tuned        8,822    0.011
+Invention    5,766    0.354
+Tuning changed tokens +64%
+Tuning changed time -99%
+
+Fikaride
+             Tokens     ms
+Original     6,154    5.857
+Tuned        8,262    2.194
+Invention    7,835    2.550
+Tuning changed tokens +34%
+Tuning changed time -63%
+
+Maintenance cost
+
+Command syntax.
+
+Recall the request to skip
+thirty seconds ahead. In
+CueSheet, each command begins
+with an @. The next command
+tells the compiler where this
+one ends. Haiku could write
+the body of skip in TypeScript
+and leave it to CueSheet to
+close the function.
+
+In ordinary TypeScript, Haiku
+left out the closing brace of
+the skip function. Putting
+that one brace back accounted
+for 4,393 of the 4,518 tokens
+we saved with CueSheet.
+
+The cost of a repair.
+
+Scheme was the first language
+this author was taught. Haiku
+eventually delivered all 36
+changes in Scheme, a
+considerably better record
+than the author remembers
+having as a freshman.
+
+We asked Haiku to show the
+player where a pair of letters
+would land. In each of two
+independently written Scheme
+puzzles it left out one
+closing parenthesis. In one,
+Haiku returned the last line,
+corrected. In the other, it
+returned all 280 lines. Which
+cost more?
+
+The one-line answer used
+10,162 output tokens, of which
+10,136 were reported as
+thinking. The entire program
+took 9,603. Counting input as
+well, the two repairs came to
+14,529 and 15,565 tokens. In
+each case we had purchased
+exactly one parenthesis.
+
+A language designed for
+agents.
+
+Haiku delivered 35 of 36
+changes in Alien [20] for
+505,427 tokens. It made all 36
+in C++ for 320,768 and in
+TypeScript for 286,929. Of
+eleven complete Alien
+programs, nine ran faster than
+their TypeScript counterparts.
+All eleven cost more tokens to
+change. In each case either
+C++ or Rust was both faster
+and cheaper.
+
+Consider cell Y40. We asked
+Haiku to replace formulas with
+their values. The faster Alien
+spreadsheet left =9 where we
+wanted 9. Haiku had identified
+formulas by their references
+to other cells. It changed one
+line to look for an equals
+sign instead. Of the 6,049
+output tokens for the repair,
+6,009 were reported as
+thinking.
+
+Runtime performance
+
+Ten native inventions
+generated C++ and two
+generated Rust.
+
+Skerry.
+
+An action takes at most one
+argument. Splitting jump F at
+the first space is sufficient.
+Every reply contains nine
+numbers listed once in a
+report statement. Skerry
+generates C++ to assemble the
+reply directly from those
+fields. The independently
+written C++ program used
+general-purpose string streams
+for both jobs.
+
+CueSheet.
+
+Both original players stopped
+searching after twenty
+matches. Then we asked Haiku
+to let us queue every song by
+an artist. In TypeScript it
+shared the new search routine
+between the two commands. An
+ordinary search now found
+every match and discarded all
+but twenty. In CueSheet it
+added a separate command and
+left search alone. The player
+ran 10% faster overall. Almost
+the entire difference came
+from the version with bulk
+queuing.
+
+Assembly.
+
+Direct assembly was fastest in
+the feed, the adventure game
+and Fikaride. In the adventure
+game, assembly took 15.42 μs
+per replay and C++ took 15.46.
+The three changes cost Haiku
+52,181 tokens in assembly and
+22,644 in C++. In Fikaride,
+assembly processed 17% more
+rides per second than the
+fastest Rust program.
+Maintaining it took more than
+twice as many tokens.
+
+Limitations
+
+The sixteen timing rounds
+repeat the same programs. We
+commissioned each design once.
+The timings cannot tell us how
+often Astra would design an
+equally good language or Haiku
+would need a second attempt.
+
+Three changes tell us little
+about the lifetime cost of a
+compiler. The answer depends
+on how often a future request
+falls outside the language's
+vocabulary, and how much work
+it takes to extend it.
+
+The performance measurements
+include the interfaces the
+programs used. For instance,
+the native Fikaride
+implementations could process
+a whole ride at once, whereas
+TypeScript received one event
+at a time. We measured the
+cost of running each
+implementation on our machine.
+
+Should every app get its own
+programming language?
+
+Sometimes. We believe that
+today it is defensible to
+invent a custom language for a
+new project. We can make an
+application faster, cheaper to
+maintain or, on occasion,
+both, if we tailor the
+language closely to the
+domain.
+
+Consider the three versions of
+Fikaride in Figure 2. We asked
+Haiku to let the rider move a
+few seconds forward or back.
+Suppose we want the cheapest
+change that lets us replay the
+workout in six milliseconds.
+We would choose TypeScript at
+6,154 tokens. At three
+milliseconds we would choose
+Spoke, the language invented
+for the bicycle, at 7,835
+tokens. At two and a half we
+would be back in TypeScript,
+this time the optimized
+version, at 8,262 tokens.
+
+We would start by asking how
+fast the application has to
+be. We would then choose the
+language in which the next
+feature costs least at that
+speed. For some of our
+applications, that language
+did not exist when we started.
+
+Data, code and authorship
+
+The supplement includes the
+prompts, source files,
+individual outcomes, timing
+observations and analysis
+scripts. We logged interrupted
+requests separately. Token
+usage is unknown for five of
+them. Reproducing the results
+from the recorded observations
+requires no model calls.
+Synthetic workouts and an
+independently written
+reference implementation stand
+in for the private Fikaride
+source and player data.
+
+Coding agents assisted Charles
+Lee with experimental design,
+programming, analysis and
+writing. Fable 5.2 provided
+simulated reviews. This draft
+has not undergone formal peer
+review.
+
+References
+
+[1] Jarred Sumner. Rewriting
+Bun in Rust. Bun Blog, 8 July
+2026. See the sections on
+porting and testing.
+
+[2] Scott Chacon. Grit:
+rewriting Git in Rust with
+agents. Butler's Log, 9 June
+2026.
+
+[3] Stephen Toub. Migrating
+the GitHub Copilot runtime to
+Rust, using Copilot. The
+GitHub Blog, 16 September
+2026. Updated 23 September
+2026.
+
+[4] The rscode contributors.
+Visual Studio Code, rebuilt in
+Rust. GitHub, revision
+689638d. Session records
+through 11 December 2026.
+
+[5] erkamyaman. rust-anything.
+GitHub. The repository record
+lists a creation date of 16
+November 2026. 17,651 stars on
+20 December 2026.
+
+[6] Anthropic. Rattle.
+Research preview, initial
+release, 17 December 2026.
+GitHub, revision 3237c14. See
+the supported platform in the
+compiler documentation.
+
+[7] Yariv Sadan. Announcement
+of Alien. LinkedIn, December
+2026. The announcement
+identifies Sadan as
+Engineering Manager at
+Facebook. Alien repository.
+For contemporary coverage see
+Ryan Merket. Alien says
+immutable defaults let its
+compiler extract contracts to
+machine-check code.
+RuntimeWire, 16 December 2026.
+
+[8] Yaakov Belch, Sergey
+Ignatchenko, and Dmytro
+Ivanchykhin. Project-Specific
+Language Dialects. Overload,
+17(94), pp. 17–25, December
+2009.
+
+[9] Aman Sharma, Sushrut
+Thorat, and Paras Chopra.
+Frontier Coding Agents Use
+Metaprogramming to Adapt to
+Unfamiliar Programming
+Languages. arXiv:2606.10933v1,
+9 June 2026, Sections 3.3–3.4.
+
+[10] Charles Lee. Predictive
+Change Cost Forecasting (PCCF)
+— Using Coding Agents to
+Assess Software Architecture.
+Zenodo, version 1.0, 21
+December 2026.
+doi:10.5281/zenodo.25479113.
+
+[11] Tianle Cai, Xuezhi Wang,
+Tengyu Ma, Xinyun Chen, and
+Denny Zhou. Large Language
+Models as Tool Makers. In 12th
+International Conference on
+Learning Representations
+(ICLR), 2024.
+
+[12] Martin P. Ward. Language
+Oriented Programming.
+Software—Concepts and Tools,
+15(4), pp. 147–161, 1994.
+
+[13] Matthias Felleisen,
+Robert Bruce Findler, Matthew
+Flatt, Shriram Krishnamurthi,
+Eli Barzilay, Jay McCarthy,
+and Sam Tobin-Hochstadt. The
+Racket Manifesto. In 1st
+Summit on Advances in
+Programming Languages (SNAPL),
+LIPIcs, vol. 32, pp. 113–128.
+Schloss Dagstuhl, 2015.
+
+[14] Kaiyan Chang, Kun Wang,
+Mengdi Wang, Shengwen Liang,
+Yinhe Han, Huawei Li, Xiaowei
+Li, and Ying Wang. PLPilot:
+Benchmark an Automated
+Programming Language Design
+Framework Enabled by Large
+Language Models. In Machine
+Learning for Systems Workshop
+at NeurIPS, 2023.
+
+[15] Yun-Shiuan Chuang, Yirou
+Ge, Yixi Li, Yiming Bian,
+Zijie Pan, Jenna L. Ballard,
+Uma Kona, Linsey Pang, and
+Prakhar Mehrotra. A
+Self-Improving Agent that
+Grows its Own DSL: Oracle-Free
+Operator Induction for Exact
+Question Answering.
+arXiv:2610.20809v1, 14 October
+2026.
+
+[16] Jia Feng, Alyssa Wu,
+Cuiyun Gao, Yunlong Wang,
+Songyuanyi Lu, and Zhichao Hu.
+Benchmarking Coding Agents
+under Evolving Requirements.
+arXiv:2610.35488v2, 29 October
+2026.
+
+[17] Zixuan Wu, Carolyn Jane
+Anderson, and Arjun Guha. The
+Best Programming Language for
+Tokenmaxxing: An Investigation
+of Coding Agent Behavior
+Across Programming Languages.
+arXiv:2607.22807v2, 21 October
+2026.
+
+[18] Mathieu Acher and
+Jean-Marc Jézéquel. Do
+programming languages still
+matter to your AI coding agent
+teammate? Evidence at scale
+from chess engines.
+arXiv:2606.13763v1, 11 June
+2026.
+
+[19] Lukas Twist, Twm Stone,
+Helen Yannakoudakis, and Jie
+M. Zhang. LangChoiceBench:
+Measuring and Explaining
+Programming-Language Choice in
+LLMs. arXiv:2608.06041v2, 14
+November 2026.
+
+[20] The Alien contributors.
+Alien: Agent Language,
+Immutable, Effect-safe,
+Native. GitHub. Revision
+2e772f1, accessed 18 December
+2026.

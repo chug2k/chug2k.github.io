@@ -247,7 +247,7 @@ class PublishingTests(unittest.TestCase):
     def test_zenodo_preprint_supersedes_draft_without_losing_older_editions(self):
         draft = {"title": "Old draft", "date": "2026-12-20", "archived": True, "phone_edition": True,
                  "supplement": "Draft data", "update": "Tests in progress."}
-        current = {"version": "1.0", "date": "2026-12-21", "title": "New preprint",
+        current = {"version": "1.0", "date": "2026-12-21", "title": "New preprint", "phone_edition": True,
                    "status": "Preprint", "doi": "10.5281/zenodo.12345",
                    "files": {"Paper (PDF)": "New.pdf", "Supplement (ZIP)": "New-data.zip"}}
         older = {"version": "v1", "title": "Original", "date": "2026-11-01", "status": "Preprint",
@@ -261,6 +261,7 @@ class PublishingTests(unittest.TestCase):
         folder = self.root / "research/one"
         (folder / "1.0").mkdir(parents=True)
         (folder / "1.0/New.pdf").write_bytes(b"%PDF-1.4\n%%EOF")
+        (folder / "1.0/phone.txt").write_text("New preprint\n\nAn Author\n\nUpdated paper.\n")
         (folder / "working-draft").mkdir()
         (folder / "working-draft/phone.txt").write_text("Old draft\n\nAn Author\n\nOriginal text.\n")
         site_builder.render_research(self.output)
@@ -273,10 +274,16 @@ class PublishingTests(unittest.TestCase):
             self.assertIn('href="https://doi.org/10.5281/zenodo.12345"', html)
             self.assertIn(f'href="{record}">Preprint 1.0 on Zenodo', html)
             self.assertIn(f'href="{record}/files/New-data.zip?download=1"', html)
+            self.assertIn('href="/research/one/1.0/"', html)
             self.assertNotIn("working-draft", html)
             self.assertNotIn("Tests in progress", html)
         self.assertIn('href="/research/one/1.0/New.pdf" data-read-pdf=', featured)
         self.assertIn(f'href="{record}/files/New.pdf?download=1" download', featured)
+        self.assertIn('href="/research/one/1.0/phone.txt" download', featured)
+        updated = (page / "1.0/index.html").read_text()
+        self.assertIn("Updated paper.", updated)
+        self.assertIn('href="/research/one/#paper"', updated)
+        self.assertIn("10.5281/zenodo.12345", updated)
         self.assertLess(history.index('id="working-draft"'), history.index('id="v1"'))
         self.assertIn('/working-draft/paper.pdf" data-read-pdf=', history)
         self.assertIn('/working-draft/supplement.zip" download', history)
@@ -290,6 +297,31 @@ class PublishingTests(unittest.TestCase):
         catalog.write_text(json.dumps([study]))
         with self.assertRaisesRegex(ValueError, "working draft or at least one published version"):
             site_builder.research_studies(self.root)
+
+    def test_only_the_current_study_page_cites_its_local_preprint_pdf(self):
+        study = {"slug": "one", "author": "An Author", "description": "Current results",
+                 "versions": [{"version": version, "date": "2026-12-21", "title": 'Cost & "time"',
+                               "doi": f"10.5281/zenodo.{record}", "status": "Preprint",
+                               "files": {"Paper (PDF)": "paper.pdf"}}
+                              for version, record in [("2.0", 22), ("1.0", 11)]]}
+        (self.root / "content/research.json").write_text(json.dumps([study]))
+        with self.assertRaisesRegex(ValueError, "sync the published paper PDF"):
+            site_builder.render_research(self.output)
+        folder = self.root / "research/one/2.0"
+        folder.mkdir(parents=True)
+        (folder / "paper.pdf").write_bytes(b"%PDF-1.4\n%%EOF")
+        site_builder.render_research(self.output)
+        index = (self.output / "research/index.html").read_text()
+        self.assertNotIn("citation_", index)
+        detail = (self.output / "research/one/index.html").read_text()
+        self.assertEqual(detail.count('name="citation_'), 5)
+        metadata = {a["name"]: a["content"] for tag, a in RenderedContent(detail).tags
+                    if tag == "meta" and a.get("name", "").startswith("citation_")}
+        self.assertEqual(metadata, {
+            "citation_author": "An Author", "citation_title": 'Cost & "time"',
+            "citation_publication_date": "2026/12/21", "citation_doi": "10.5281/zenodo.22",
+            "citation_pdf_url": "https://clpanic.com/research/one/2.0/paper.pdf",
+        })
 
     def test_zenodo_downloads_require_a_record_doi_and_plain_filename(self):
         for doi, name in [("10.5281/zenodo.123/other", "paper.pdf"), ("example.org", "paper.pdf"),
