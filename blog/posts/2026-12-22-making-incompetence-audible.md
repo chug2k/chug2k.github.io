@@ -5,7 +5,7 @@ show_description: false
 date: 2026-12-22
 tags: Research
 draft: false
-excerpt: They say AI is destroying our ability to think. Well, I haven’t written a line of code by hand in over two years ([Boris Cherny](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/) has stopped, too), and so I found myself wondering if I could still write code, at all.\n\n[Listen to the two stock programs and check your guess](/coda/embed.html?demo=stock)
+excerpt: They say AI is destroying our ability to think. Well, I haven’t written a line of code by hand in over two years ([Boris Cherny](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/) has stopped, too), and so I found myself wondering if I could still write code, at all.\n\nI am a former spelling bee champion (school level, my winning word was *dentifrice*), and I was the first student to ever beat my 4th grade teacher at [Holey Cards](https://www.reddit.com/r/nostalgia/comments/uual8h/math_speed_test_cards_holey_cards/). Things went quickly downhill after middle school, but up until then, I was doing great.\n\nI was smart! Am I still smart?\n\nSo, to try and settle my raging insecurities, I asked Instinct to throw me some whiteboard coding questions. Let’s dust off the ol’ thinkeroo and John Henry this ish.\n\n[Listen to the two stock programs and check your guess](/coda/embed.html?demo=stock)\n\n<!--more-->
 ---
 
 They say AI is destroying our ability to think. Well, I haven’t written a line of code by hand in over two years ([Boris Cherny](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/) has stopped, too), and so I found myself wondering if I could still write code, at all.
