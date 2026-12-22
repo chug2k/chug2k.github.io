@@ -76,7 +76,7 @@ So anyway, perhaps code should be like a beautiful symphony or rap anthem. Behol
 
 [Which one is mine? Both make $7.](/coda/embed.html?demo=stock)
 
-One voice follows the working solution. The other follows the program we’re testing. When they disagree, one voice moves half a step away. My favorite part is that you can hear my program screw up and then get away with it.
+Of course mine is Take B. You can clearly hear something weird a few seconds in. I think that's pretty neat!
 
 And look, there’s another type of error here in another program I wrote, like the idiot I am.
 
