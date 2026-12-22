@@ -89,6 +89,14 @@
   ],
   "apps": [
     {
+      "title": "Coda",
+      "description": "Can you hear a bug? Build a tiny Python program one line at a time and listen for the moment the notes pull apart. Then try your own code in Studio.",
+      "url": "/coda/",
+      "kind": "Interactive experiment",
+      "status": "Project",
+      "notes": ""
+    },
+    {
       "title": "The Rillwake Ferry",
       "description": "The island’s mail is due on the first ferry. Type “hold the red plate” to give Mica the lampkeeper her first order, then find a way through two tide gates together.",
       "url": "https://clpanic.com/rillwake-ferry/",
