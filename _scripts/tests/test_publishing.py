@@ -102,6 +102,19 @@ class PublishingTests(unittest.TestCase):
         for path in ("making/index.html", "blog/2026-10-02-plain/index.html"):
             self.assertNotIn(script, (self.output / path).read_text())
 
+    def test_custom_excerpt_can_feature_a_demo_from_later_in_the_article(self):
+        path = self.post("2026-10-01-coda", "Coda", body="The story.\n\n[Play it](/coda/embed.html?demo=stock)")
+        lead = r"Can you hear it?\n\n[Listen](/coda/embed.html?demo=stock)"
+        path.write_text(path.read_text().replace("title: Coda", f"title: Coda\nexcerpt: {lead}"))
+        blog.main(self.output)
+        home = (self.output / "index.html").read_text()
+        full = (self.output / "blog/2026-10-01-coda/index.html").read_text()
+        self.assertIn("<p>Can you hear it?</p>", home)
+        self.assertIn('href="/coda/embed.html?demo=stock">Listen</a>', home)
+        self.assertNotIn("The story.", home)
+        self.assertIn("The story.", full)
+        self.assertNotIn("Can you hear it?", full)
+
     def test_tag_archives_use_public_excerpts_and_retire_when_empty(self):
         slug = "2026-10-02-study"
         self.post(slug, "Study", tags="Research, research, User studies",

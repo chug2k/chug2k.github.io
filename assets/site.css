@@ -154,6 +154,15 @@ summary span { display: block; font-family: var(--sans); font-size: .75rem; font
 .prose h3 { font-size: 1.7rem; }
 .prose h4 { font-size: 1.4rem; font-family: var(--font-display); }
 .prose img { width: auto; max-height: 760px; margin: var(--space-xl) auto; border-radius: 4px; }
+.prose p:has(> a > img[src^="/blog/assets/holey-cards/"]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 42%), 1fr));
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xs);
+}
+.prose img[src^="/blog/assets/holey-cards/"] { width: 100%; margin: 0; }
+.prose p:has(> a > img[src^="/blog/assets/holey-cards/"]) + p { font-size: .9rem; color: var(--muted); }
 .prose a { color: var(--accent); }
 .prose blockquote { margin-inline: 0; padding: var(--space-lg); background: var(--teal-soft); color: var(--ink); }
 .prose blockquote p:last-child { margin: 0; }

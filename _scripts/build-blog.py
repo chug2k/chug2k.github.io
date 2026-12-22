@@ -66,6 +66,7 @@ def parse_post(path: Path) -> dict:
         "date": meta.get("date", file_date),
         "tags": meta.get("tags", ""),
         "body": body,
+        "excerpt": meta.get("excerpt", "").replace(r"\n", "\n"),
         "source_sha256": hashlib.sha256(source).hexdigest(),
     }
 
@@ -127,7 +128,7 @@ def main(output: Path = ROOT, include_drafts: bool = False) -> int:
 
     rendered = render_requests([{"mode": "template"}] + [
         request for post in posts for request in (
-            {"mode": "excerpt", "body": post["body"]}, {"mode": "post", "post": post},
+            {"mode": "excerpt", "body": post["excerpt"] or post["body"]}, {"mode": "post", "post": post},
             {"mode": "tags", "tags": post["tags"]},
         )
     ])
