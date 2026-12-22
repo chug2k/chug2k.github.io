@@ -94,7 +94,7 @@ export function renderExcerpt(body) {
   return paragraphs.join("");
 }
 
-export function renderPost({ title = "Untitled", description = "", date = "", body = "", url = "/blog/preview/", tags = "" } = {}) {
+export function renderPost({ title = "Untitled", description = "", showDescription = true, date = "", body = "", url = "/blog/preview/", tags = "" } = {}) {
   const when = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T12:00:00Z`) : null;
   const displayDate = when && Number.isFinite(when.getTime())
     ? new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(when)
@@ -105,7 +105,8 @@ export function renderPost({ title = "Untitled", description = "", date = "", bo
     READ_TIME: `${Math.max(1, Math.ceil((body.match(/\S+/g) || []).length / 200))} min`,
     CONTENT: renderMarkdown(body).trimEnd(),
   };
-  return postTemplate.replace(/\{\{([A-Z_]+)\}\}/g, (token, key) => values[key] ?? token);
+  const template = showDescription ? postTemplate : postTemplate.replace('<p class="post-description">{{DESCRIPTION}}</p>', "");
+  return template.replace(/\{\{([A-Z_]+)\}\}/g, (token, key) => values[key] ?? token);
 }
 
 export function renderPreviewDocument({ baseUrl = "https://clpanic.com/", theme = "light", ...post } = {}) {

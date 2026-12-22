@@ -109,6 +109,17 @@ class PublishingTests(unittest.TestCase):
         for path in ("making/index.html", "blog/2026-10-02-plain/index.html"):
             self.assertNotIn(script, (self.output / path).read_text())
 
+    def test_article_can_keep_description_only_in_metadata(self):
+        path = self.post("2026-10-02-tune", "A tune")
+        path.write_text(path.read_text().replace("title: A tune", "title: A tune\nshow_description: false"))
+        self.post("2026-10-01-plain", "Plain")
+        blog.main(self.output)
+        article = (self.output / "blog/2026-10-02-tune/index.html").read_text()
+        self.assertNotIn('class="post-description"', article)
+        self.assertIn('<meta name="description" content="Notes on A tune.">', article)
+        other = (self.output / "blog/2026-10-01-plain/index.html").read_text()
+        self.assertIn('<p class="post-description">Notes on Plain.</p>', other)
+
     def test_custom_excerpt_can_feature_a_demo_from_later_in_the_article(self):
         path = self.post("2026-10-01-coda", "Coda", body="The story.\n\n[Play it](/coda/embed.html?demo=stock)")
         lead = r"Can you hear it?\n\n[Listen](/coda/embed.html?demo=stock)"

@@ -4,18 +4,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Can you hear a bug? — Charles Lee</title>
-  <meta name="description" content="I turned my coding interview mistakes into music. My favorite one passes the test.">
+  <title>Making Incompetence Audible — Charles Lee</title>
+  <meta name="description" content="Two programs look at the same six stock prices and both make $7. Can you hear which one has a bug?">
   <link rel="canonical" href="https://clpanic.com/blog/2026-12-22-can-you-hear-a-bug/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Charles Lee">
-  <meta property="og:title" content="Can you hear a bug? — Charles Lee">
-  <meta property="og:description" content="I turned my coding interview mistakes into music. My favorite one passes the test.">
+  <meta property="og:title" content="Making Incompetence Audible — Charles Lee">
+  <meta property="og:description" content="Two programs look at the same six stock prices and both make $7. Can you hear which one has a bug?">
   <meta property="og:url" content="https://clpanic.com/blog/2026-12-22-can-you-hear-a-bug/">
   <meta name="twitter:card" content="summary">
-  <meta property="article:published_time" content="2026-12-22"><meta name="article-source-sha256" content="b76b124b222eab97257c336ba473112db00efce8d308493b200f16a9523e3dfd">
+  <meta property="article:published_time" content="2026-12-22"><meta name="article-source-sha256" content="09b4998d6e64467194aca7eef5c7d2cb3b3f0b370b14f19d5f99685a6a5c54f1">
   <meta property="article:tag" content="Research">
-  <script defer src="/coda/widgets.js?v=ed0a97ad55d7"></script>
+  <script defer src="/coda/widgets.js?v=1409c0a0fde8"></script>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/site.css?v=44c65290e735">
   <script src="/assets/site.js"></script>
@@ -35,21 +35,30 @@
     <main id="main" tabindex="-1"><article class="post">
   <header class="post-heading">
     <a class="text-link" href="/blog/">← All writing</a>
-    <h1>Can you hear a bug?</h1>
-    <p class="post-meta"><time datetime="2026-12-22">December 22, 2026</time> · 5 min read · Charles Lee · <a class="post-tag" rel="tag" href="/blog/tags/research/">Research</a></p>
-    <p class="post-description">I turned my coding interview mistakes into music. My favorite one passes the test.</p>
+    <h1>Making Incompetence Audible</h1>
+    <p class="post-meta"><time datetime="2026-12-22">December 22, 2026</time> · 6 min read · Charles Lee · <a class="post-tag" rel="tag" href="/blog/tags/research/">Research</a></p>
+
   </header>
   <div class="prose"><p>They say AI is destroying our ability to think. Well, I haven’t written a line of code by hand in over two years (<a href="https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/">Boris Cherny</a> has stopped, too), and so I found myself wondering if I could still write code, at all.</p>
-<p>I am a former spelling bee champion (school level, my winning word was <em>dentifrice</em>). I was the first student to ever beat my 4th grade teacher at <a href="https://www.reddit.com/r/nostalgia/comments/uual8h/math_speed_test_cards_holey_cards/">Holey Cards</a>. Things went quickly downhill after middle school, but up until then, I was doing great.</p>
+<p>I am a former spelling bee champion (school level, my winning word was <em>dentifrice</em>), and I was the first student to ever beat my 4th grade teacher at <a href="https://www.reddit.com/r/nostalgia/comments/uual8h/math_speed_test_cards_holey_cards/">Holey Cards</a>. Things went quickly downhill after middle school, but up until then, I was doing great.</p>
+<p>I was smart! Am I still smart?</p>
 <p><a href="https://www.holeycards.com/product-page/addition-card-0-9"><img src="/blog/assets/holey-cards/addition.jpg" alt="Yellow addition Holey Card with a hole for each answer." loading="lazy"></a> <a href="https://www.holeycards.com/product-page/subtraction-card-0-9"><img src="/blog/assets/holey-cards/subtraction.jpg" alt="Orange subtraction Holey Card with a hole for each answer." loading="lazy"></a> <a href="https://www.holeycards.com/product-page/multiplication-card-0-9"><img src="/blog/assets/holey-cards/multiplication.jpg" alt="Blue multiplication Holey Card with a hole for each answer." loading="lazy"></a> <a href="https://www.holeycards.com/product-page/division-card-0-9"><img src="/blog/assets/holey-cards/division.jpg" alt="Green division Holey Card with a hole for each answer." loading="lazy"></a></p>
 <p><em>Photos from <a href="https://www.holeycards.com/">Holey Cards</a>.</em></p>
-<p>I digress. I asked Instinct to throw me some whiteboard coding questions while I tried to solve them.</p>
-<p>One of the questions was this.</p>
+<p>So, to try and settle my raging insecurities, I asked Instinct to throw me some whiteboard coding questions. Let’s dust off the ol’ thinkeroo and John Henry this ish.</p>
+<p>Okay, so here’s one of the questions.</p>
 <blockquote>
 <p>You’re given a list of stock prices, one per day. You can buy one share and sell it on a later day. What’s the most money you can make? If you can’t make any money, return 0.</p>
 </blockquote>
-<p>I was able to get the brute force version that runs in O(n²) and I managed to get the flash of insight that allowed me to get to O(n). If I’m selling today, all I really need to know is the lowest price I’ve seen so far. But I was slightly off.</p>
-<p>After you write a solution, you need to basically put it through a few test cases and test it out. I found it surprisingly annoying to sit there and evaluate my code against test cases manually. I wondered if there was an easier way.</p>
+<ul>
+<li><code>[1, 4, 2]</code> → <strong>$3</strong>. Buy at $1 on day one and sell at $4 on day two.</li>
+<li><code>[7, 6, 4, 3, 1]</code> → <strong>$0</strong>. The price goes down every day. Stay out of it.</li>
+<li><code>[4, 0, 3, 7, 1, 3]</code> → <strong>$7</strong>. Buy at $0 on day two and sell at $7 on day four.</li>
+</ul>
+<p>I was able to get the brute force version that runs in O(n²). For every day I could buy, I tried every later day I could sell.</p>
+<p>And I managed to get the flash of insight that got me to O(n). If I’m selling today, all I really need to know is the lowest price I’ve seen so far. So I can go through the list once, keeping track of the lowest price and the best profit.</p>
+<p>But I was slightly off.</p>
+<p>After you write a solution, you need to run a few loops by hand to see if you’ll get to the right answer.</p>
+<p>I found it surprisingly annoying to sit there and evaluate my code against test cases manually. I wondered if there was an easier way.</p>
 <p>Here’s what I’d written.</p>
 <pre><code class="language-python">def maxProfit(prices):
     if not prices:
@@ -62,16 +71,19 @@
     return best
 </code></pre>
 <p>I had a bug, but it was too tempting to just ask AI to evaluate my answer (I don’t even have to write test cases). Of course, it was buggy.</p>
-<p>I’d initialized <code>lowest_seen</code> to 0 instead of <code>prices[0]</code>. So if the stock was $4 on the first day, I’d already made $4. Apparently I’d bought it for free.</p>
+<p>Remember the stock that went down every day? I made $7.</p>
+<p>I’d initialized <code>lowest_seen</code> to 0 instead of <code>prices[0]</code>, the first price on the list. So when the stock opened at $7 on day one, I’d already made $7. Apparently I’d bought it for free.</p>
 <p>The funny thing is, on <code>[4, 0, 3, 7, 1, 3]</code> I get the right answer, $7. On day two the stock actually <em>was</em> free.</p>
-<p>I wondered if there would be a more fun way. What if I could <em>hear</em> the right solution?</p>
+<p>Be honest, did you understand that? Maybe you did, because I’m such a great writer, or because my mistake is so glaringly obvious and dumb. But anyway, I wondered how someone with no programming experience could also evaluate my code.</p>
+<p>What if one could <em>hear</em> the answer, like a song?</p>
 <h2>How I got here</h2>
-<p>It’s pretty obvious <a href="/blog/2026-12-21-predictive-change-cost-forecasting/">nobody’s reading code anymore</a>. It’s a little scary, but if you can’t beat ’em, join ’em. I’ve been sitting here pondering ways we could make diffs fun to read. Natural to read?</p>
-<p>I thought about things we write that already have “grammar” rules, like Shakespeare’s iambic pentameter or Ye’s rhymes. When rappers rhyme a word with itself (e.g. in <a href="https://www.youtube.com/watch?v=wuO4_P_8p-Q"><em>Father Stretch My Hands Pt. 1</em></a>), it just sounds intuitively <em>off</em>. But when they make a great rhyme (<em>esophagus</em> and <em>sarcophagus</em>), it sounds just so right. And it just feels so natural.</p>
+<p>It’s pretty obvious <a href="/blog/2026-12-21-predictive-change-cost-forecasting/">nobody’s reading code anymore</a>. It’s a little scary, but if you can’t beat ’em, join ’em. I’ve been sitting here pondering ways we could make diffs fun to read. I still read for fun sometimes, you know.</p>
+<p>I thought about things we write that already have “grammar” rules, like Shakespeare’s iambic pentameter or Ye’s rhymes. When rappers rhyme a word with itself (e.g. in <a href="https://www.youtube.com/watch?v=wuO4_P_8p-Q"><em>Father Stretch My Hands Pt. 1</em></a>), it just sounds intuitively <em>off</em>. But when they make a great rhyme (<em>esophagus</em> / <em>sarcophagus</em>, <em>poopy-di scoop</em> / <em>scoop-diddy-whoop</em>), it sounds just so right. And it just feels so natural.</p>
 <p>I went simpler, and thought hey, when I mess up a note in music, it just sounds wrong. I couldn’t tell you what note I should have played. I just know it wasn’t the right one.</p>
 <p>So anyway, perhaps code should be like a beautiful symphony or rap anthem. Behold, my stock price solution, put to music. Can you tell which one’s mine?</p>
 <p><a href="/coda/embed.html?demo=stock">Which one is mine? Both make $7.</a></p>
-<p>And look, there’s another type of error here in another program.</p>
+<p>One voice follows the working solution. The other follows the program we’re testing. When they disagree, one voice moves half a step away. My favorite part is that you can hear my program screw up and then get away with it.</p>
+<p>And look, there’s another type of error here in another program I wrote, like the idiot I am.</p>
 <p><a href="/coda/embed.html?demo=missing">Listen to the two versions of the matching parentheses program</a></p>
 <p>Without me even explaining it, you might guess what the error is. I forgot to return the value at the end. The song leaves you hanging and it’s <em>just so natural and obvious</em>.</p>
 <p>I’d saved the value in <code>valid</code> and forgotten to return it, so Python returned <code>None</code> (this is the matching parentheses program).</p>

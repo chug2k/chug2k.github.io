@@ -1,6 +1,7 @@
 ---
-title: Can you hear a bug?
-description: I turned my coding interview mistakes into music. My favorite one passes the test.
+title: Making Incompetence Audible
+description: Two programs look at the same six stock prices and both make $7. Can you hear which one has a bug?
+show_description: false
 date: 2026-12-22
 tags: Research
 draft: false
@@ -9,21 +10,33 @@ excerpt: Here's a coding interview question you can do with your eyes closed.\n\
 
 They say AI is destroying our ability to think. Well, I haven’t written a line of code by hand in over two years ([Boris Cherny](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/) has stopped, too), and so I found myself wondering if I could still write code, at all.
 
-I am a former spelling bee champion (school level, my winning word was *dentifrice*). I was the first student to ever beat my 4th grade teacher at [Holey Cards](https://www.reddit.com/r/nostalgia/comments/uual8h/math_speed_test_cards_holey_cards/). Things went quickly downhill after middle school, but up until then, I was doing great.
+I am a former spelling bee champion (school level, my winning word was *dentifrice*), and I was the first student to ever beat my 4th grade teacher at [Holey Cards](https://www.reddit.com/r/nostalgia/comments/uual8h/math_speed_test_cards_holey_cards/). Things went quickly downhill after middle school, but up until then, I was doing great.
+
+I was smart! Am I still smart?
 
 [![Yellow addition Holey Card with a hole for each answer.](/blog/assets/holey-cards/addition.jpg)](https://www.holeycards.com/product-page/addition-card-0-9) [![Orange subtraction Holey Card with a hole for each answer.](/blog/assets/holey-cards/subtraction.jpg)](https://www.holeycards.com/product-page/subtraction-card-0-9) [![Blue multiplication Holey Card with a hole for each answer.](/blog/assets/holey-cards/multiplication.jpg)](https://www.holeycards.com/product-page/multiplication-card-0-9) [![Green division Holey Card with a hole for each answer.](/blog/assets/holey-cards/division.jpg)](https://www.holeycards.com/product-page/division-card-0-9)
 
 *Photos from [Holey Cards](https://www.holeycards.com/).*
 
-I digress. I asked Instinct to throw me some whiteboard coding questions while I tried to solve them.
+So, to try and settle my raging insecurities, I asked Instinct to throw me some whiteboard coding questions. Let’s dust off the ol’ thinkeroo and John Henry this ish.
 
-One of the questions was this.
+Okay, so here’s one of the questions.
 
 > You’re given a list of stock prices, one per day. You can buy one share and sell it on a later day. What’s the most money you can make? If you can’t make any money, return 0.
 
-I was able to get the brute force version that runs in O(n²) and I managed to get the flash of insight that allowed me to get to O(n). If I’m selling today, all I really need to know is the lowest price I’ve seen so far. But I was slightly off.
+* `[1, 4, 2]` → **$3**. Buy at $1 on day one and sell at $4 on day two.
+* `[7, 6, 4, 3, 1]` → **$0**. The price goes down every day. Stay out of it.
+* `[4, 0, 3, 7, 1, 3]` → **$7**. Buy at $0 on day two and sell at $7 on day four.
 
-After you write a solution, you need to basically put it through a few test cases and test it out. I found it surprisingly annoying to sit there and evaluate my code against test cases manually. I wondered if there was an easier way.
+I was able to get the brute force version that runs in O(n²). For every day I could buy, I tried every later day I could sell.
+
+And I managed to get the flash of insight that got me to O(n). If I’m selling today, all I really need to know is the lowest price I’ve seen so far. So I can go through the list once, keeping track of the lowest price and the best profit.
+
+But I was slightly off.
+
+After you write a solution, you need to run a few loops by hand to see if you’ll get to the right answer.
+
+I found it surprisingly annoying to sit there and evaluate my code against test cases manually. I wondered if there was an easier way.
 
 Here’s what I’d written.
 
@@ -41,17 +54,21 @@ def maxProfit(prices):
 
 I had a bug, but it was too tempting to just ask AI to evaluate my answer (I don’t even have to write test cases). Of course, it was buggy.
 
-I’d initialized `lowest_seen` to 0 instead of `prices[0]`. So if the stock was $4 on the first day, I’d already made $4. Apparently I’d bought it for free.
+Remember the stock that went down every day? I made $7.
+
+I’d initialized `lowest_seen` to 0 instead of `prices[0]`, the first price on the list. So when the stock opened at $7 on day one, I’d already made $7. Apparently I’d bought it for free.
 
 The funny thing is, on `[4, 0, 3, 7, 1, 3]` I get the right answer, $7. On day two the stock actually *was* free.
 
-I wondered if there would be a more fun way. What if I could *hear* the right solution?
+Be honest, did you understand that? Maybe you did, because I’m such a great writer, or because my mistake is so glaringly obvious and dumb. But anyway, I wondered how someone with no programming experience could also evaluate my code.
+
+What if one could *hear* the answer, like a song?
 
 # How I got here
 
-It’s pretty obvious [nobody’s reading code anymore](/blog/2026-12-21-predictive-change-cost-forecasting/). It’s a little scary, but if you can’t beat ’em, join ’em. I’ve been sitting here pondering ways we could make diffs fun to read. Natural to read?
+It’s pretty obvious [nobody’s reading code anymore](/blog/2026-12-21-predictive-change-cost-forecasting/). It’s a little scary, but if you can’t beat ’em, join ’em. I’ve been sitting here pondering ways we could make diffs fun to read. I still read for fun sometimes, you know.
 
-I thought about things we write that already have “grammar” rules, like Shakespeare’s iambic pentameter or Ye’s rhymes. When rappers rhyme a word with itself (e.g. in [*Father Stretch My Hands Pt. 1*](https://www.youtube.com/watch?v=wuO4_P_8p-Q)), it just sounds intuitively *off*. But when they make a great rhyme (*esophagus* and *sarcophagus*), it sounds just so right. And it just feels so natural.
+I thought about things we write that already have “grammar” rules, like Shakespeare’s iambic pentameter or Ye’s rhymes. When rappers rhyme a word with itself (e.g. in [*Father Stretch My Hands Pt. 1*](https://www.youtube.com/watch?v=wuO4_P_8p-Q)), it just sounds intuitively *off*. But when they make a great rhyme (*esophagus* / *sarcophagus*, *poopy-di scoop* / *scoop-diddy-whoop*), it sounds just so right. And it just feels so natural.
 
 I went simpler, and thought hey, when I mess up a note in music, it just sounds wrong. I couldn’t tell you what note I should have played. I just know it wasn’t the right one.
 
@@ -59,7 +76,9 @@ So anyway, perhaps code should be like a beautiful symphony or rap anthem. Behol
 
 [Which one is mine? Both make $7.](/coda/embed.html?demo=stock)
 
-And look, there’s another type of error here in another program.
+One voice follows the working solution. The other follows the program we’re testing. When they disagree, one voice moves half a step away. My favorite part is that you can hear my program screw up and then get away with it.
+
+And look, there’s another type of error here in another program I wrote, like the idiot I am.
 
 [Listen to the two versions of the matching parentheses program](/coda/embed.html?demo=missing)
 

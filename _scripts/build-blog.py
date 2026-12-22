@@ -63,6 +63,7 @@ def parse_post(path: Path) -> dict:
         "slug": slug,
         "title": meta.get("title", slug),
         "description": meta.get("description", ""),
+        "showDescription": meta.get("show_description", "true").lower() != "false",
         "date": meta.get("date", file_date),
         "tags": meta.get("tags", ""),
         "body": body,
