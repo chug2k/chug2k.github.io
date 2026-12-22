@@ -5,7 +5,7 @@ show_description: false
 date: 2026-12-22
 tags: Research
 draft: false
-excerpt: Here's a coding interview question you can do with your eyes closed.\n\nI gave two programs the same six stock prices. Both got the right answer, a $7 profit. One has a bug. Can you hear which one?\n\n[Listen to the two stock programs and check your guess](/coda/embed.html?demo=stock)
+excerpt: They say AI is destroying our ability to think. Well, I haven’t written a line of code by hand in over two years ([Boris Cherny](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/) has stopped, too), and so I found myself wondering if I could still write code, at all.\n\n[Listen to the two stock programs and check your guess](/coda/embed.html?demo=stock)
 ---
 
 They say AI is destroying our ability to think. Well, I haven’t written a line of code by hand in over two years ([Boris Cherny](https://lexfridman.com/boris-cherny-katelyn-lesse-transcript/) has stopped, too), and so I found myself wondering if I could still write code, at all.
