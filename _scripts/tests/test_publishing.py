@@ -90,7 +90,13 @@ class PublishingTests(unittest.TestCase):
 
     def test_coda_players_enhance_only_pages_with_demo_links(self):
         demo = "/coda/embed.html?demo=stock"
-        script = '<script defer src="/coda/widgets.js"></script>'
+        for name in ("coda/widgets.js", "assets/site.css"):
+            asset = self.root / name
+            asset.parent.mkdir(exist_ok=True)
+            asset.write_text(name)
+        js = hashlib.sha256(b"coda/widgets.js").hexdigest()[:12]
+        css = hashlib.sha256(b"assets/site.css").hexdigest()[:12]
+        script = f'<script defer src="/coda/widgets.js?v={js}"></script>'
         self.post("2026-10-01-tune", "Listen", tags="Research",
                   body=f"[Play both]({demo})\n\n<!--more-->\n\n[Try a loop](/coda/embed.html?demo=sum)")
         self.post("2026-10-02-plain", "Plain", body=f'An ordinary [link](/coda/).\n\n<a href="{demo}">HTML</a>')
@@ -98,6 +104,7 @@ class PublishingTests(unittest.TestCase):
         for path in ("index.html", "blog/index.html", "blog/tags/research/index.html", "blog/2026-10-01-tune/index.html"):
             html = (self.output / path).read_text()
             self.assertEqual(html.count(script), 1)
+            self.assertIn(f'href="/assets/site.css?v={css}"', html)
             self.assertIn(f'<a href="{demo}">Play both</a>', html)
         for path in ("making/index.html", "blog/2026-10-02-plain/index.html"):
             self.assertNotIn(script, (self.output / path).read_text())

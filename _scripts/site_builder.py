@@ -1,6 +1,7 @@
 """Shared page layout and curated catalog. No runtime or third-party packages."""
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -28,20 +29,31 @@ def safe_url(value: str) -> str:
     return escape(value)
 
 
+def versioned_asset(url: str) -> str:
+    source = ROOT / url.lstrip("/")
+    if not source.is_file():
+        return url
+    return f"{url}?v={hashlib.sha256(source.read_bytes()).hexdigest()[:12]}"
+
+
 def page(title: str, description: str, path: str, content: str, *, active: str = "", article: bool = False, extra_head: str = "", preview: bool = False, large_image: bool = False) -> str:
     # Coda demos start as regular Markdown links, including in the homepage excerpt.
-    if 'href="/coda/embed.html?demo=' in content:
-        extra_head += '\n  <script defer src="/coda/widgets.js"></script>'
+    coda = 'href="/coda/embed.html?demo=' in content
+    if coda:
+        extra_head += f'\n  <script defer src="{versioned_asset("/coda/widgets.js")}"></script>'
     nav = "".join(f'<a href="{url}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, label, url in [
         ("writing", "Blog", "/"), ("research", "Research", "/research/"),
         ("projects", "Projects", "/making/"), ("about", "About", "/about/")])
-    return template("base.html", TITLE=escape(title), DESCRIPTION=escape(description), PATH=escape(path),
+    markup = template("base.html", TITLE=escape(title), DESCRIPTION=escape(description), PATH=escape(path),
                     NAV=nav, CONTENT=content, OG_TYPE="article" if article else "website",
                     CARD="summary_large_image" if large_image else "summary",
                     WRITER_URL="/admin/?edit=" + escape(path.strip("/").split("/")[-1]) if article else "/admin/",
                     WRITER_LABEL="Edit this post" if article else "Write",
                     EXTRA_HEAD=extra_head + ('<meta name="robots" content="noindex,nofollow">' if preview else ''),
                     PREVIEW_BANNER='<div class="preview-banner">Local preview · includes drafts · not published</div>' if preview else '')
+    if coda:
+        markup = markup.replace('href="/assets/site.css"', f'href="{versioned_asset("/assets/site.css")}"', 1)
+    return markup
 
 
 def write_page(output: Path, path: str, markup: str) -> None:
