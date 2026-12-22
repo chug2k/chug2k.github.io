@@ -88,6 +88,20 @@ class PublishingTests(unittest.TestCase):
         self.assertFalse((self.output / "blog/2026-10-03-secret/index.html").exists())
         self.assertFalse((self.output / "feed.xml").exists())
 
+    def test_coda_players_enhance_only_pages_with_demo_links(self):
+        demo = "/coda/embed.html?demo=stock"
+        script = '<script defer src="/coda/widgets.js"></script>'
+        self.post("2026-10-01-tune", "Listen", tags="Research",
+                  body=f"[Play both]({demo})\n\n<!--more-->\n\n[Try a loop](/coda/embed.html?demo=sum)")
+        self.post("2026-10-02-plain", "Plain", body=f'An ordinary [link](/coda/).\n\n<a href="{demo}">HTML</a>')
+        blog.main(self.output)
+        for path in ("index.html", "blog/index.html", "blog/tags/research/index.html", "blog/2026-10-01-tune/index.html"):
+            html = (self.output / path).read_text()
+            self.assertEqual(html.count(script), 1)
+            self.assertIn(f'<a href="{demo}">Play both</a>', html)
+        for path in ("making/index.html", "blog/2026-10-02-plain/index.html"):
+            self.assertNotIn(script, (self.output / path).read_text())
+
     def test_tag_archives_use_public_excerpts_and_retire_when_empty(self):
         slug = "2026-10-02-study"
         self.post(slug, "Study", tags="Research, research, User studies",

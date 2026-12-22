@@ -29,6 +29,9 @@ def safe_url(value: str) -> str:
 
 
 def page(title: str, description: str, path: str, content: str, *, active: str = "", article: bool = False, extra_head: str = "", preview: bool = False, large_image: bool = False) -> str:
+    # Coda demos start as regular Markdown links, including in the homepage excerpt.
+    if 'href="/coda/embed.html?demo=' in content:
+        extra_head += '\n  <script defer src="/coda/widgets.js"></script>'
     nav = "".join(f'<a href="{url}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, label, url in [
         ("writing", "Blog", "/"), ("research", "Research", "/research/"),
         ("projects", "Projects", "/making/"), ("about", "About", "/about/")])
