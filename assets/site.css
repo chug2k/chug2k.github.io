@@ -208,6 +208,8 @@ summary span { display: block; font-family: var(--sans); font-size: .75rem; font
 .blog-entry h2 a:hover { text-decoration: underline; }
 .entry-excerpt.prose { font-size: 1.2rem; margin-top: var(--space-lg); }
 .entry-excerpt.prose p { margin-bottom: var(--space-md); }
+.entry-photo { display: block; width: fit-content; max-width: 100%; margin: var(--space-lg) auto var(--space-md); }
+.entry-excerpt .entry-photo img { width: auto; max-height: min(30rem, 70vh); margin: 0; }
 .archive-articles { max-width: 760px; border-top: var(--border); }
 .blog-entry .text-link { font-size: .8rem; }
 .archive-link { margin-top: var(--space-md); }

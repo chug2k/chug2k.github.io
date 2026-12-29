@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 from datetime import datetime
 from html.parser import HTMLParser
+from urllib.parse import urljoin
 from site_builder import escape, page, render_hubs, write_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,20 +103,34 @@ def render_excerpt(body: str) -> str:
 
 
 class PreviewImage(HTMLParser):
-    """Reuse the first local image in the author's excerpt for shared links."""
-    def __init__(self, excerpt):
+    """Read the first rendered image, ignoring Markdown examples in code blocks."""
+    def __init__(self, markup, *, local_only=False):
         super().__init__()
-        self.url = self.alt = ""
-        self.feed(excerpt)
+        self.local_only = local_only
+        self.src = self.alt = ""
+        self.feed(markup)
 
     def handle_starttag(self, tag, attrs):
-        if tag != "img" or self.url:
+        if tag != "img" or self.src:
             return
         image = dict(attrs)
         src = image.get("src", "")
-        if src.startswith("/") and not src.startswith("//"):
-            self.url = "https://clpanic.com" + src
-            self.alt = image.get("alt", "")
+        if self.local_only and (not src.startswith("/") or src.startswith("//")):
+            return
+        self.src = src
+        self.alt = image.get("alt", "")
+
+
+def listing_image(post):
+    """Keep authored excerpt images in place. Otherwise use one from the article."""
+    if "<img " in post["excerpt_html"]:
+        return None
+    image = PreviewImage(post["article_html"])
+    if image.src:
+        src = urljoin(post["url"], image.src)
+        if src.startswith(("/", "https://", "http://")) and not src.startswith("//"):
+            return {"src": src, "alt": image.alt}
+    return None
 
 
 def main(output: Path = ROOT, include_drafts: bool = False) -> int:
@@ -140,6 +155,8 @@ def main(output: Path = ROOT, include_drafts: bool = False) -> int:
         if post["slug"] == AGENT_LESSON:
             post.update(excerpt_html=f'<p>{escape(post["description"])}</p>',
                         kind="Interactive lesson", read_time="")
+        else:
+            post["listing_image"] = listing_image(post)
 
     # Validate the catalog before producing any article files.
     render_hubs(posts, output, preview=include_drafts)
@@ -149,18 +166,19 @@ def main(output: Path = ROOT, include_drafts: bool = False) -> int:
                       f'<meta name="article-source-sha256" content="{post["source_sha256"]}">')
         for tag in post["tags"]:
             extra_head += f'\n  <meta property="article:tag" content="{escape(tag["label"])}">'
-        image = PreviewImage(post["excerpt_html"])
-        if image.url:
-            extra_head += (f'\n  <meta property="og:image" content="{escape(image.url)}">'
+        image = PreviewImage(post["excerpt_html"], local_only=True)
+        if image.src:
+            image_url = escape("https://clpanic.com" + image.src)
+            extra_head += (f'\n  <meta property="og:image" content="{image_url}">'
                            f'\n  <meta property="og:image:alt" content="{escape(image.alt)}">'
-                           f'\n  <meta name="twitter:image" content="{escape(image.url)}">'
+                           f'\n  <meta name="twitter:image" content="{image_url}">'
                            f'\n  <meta name="twitter:image:alt" content="{escape(image.alt)}">')
         if post["slug"] == AGENT_LESSON:
             extra_head += f'<link rel="stylesheet" href="{escape(content["stylesheet"])}">'
             content = content["content"]
         markup = page(post["title"] + " — Charles Lee", post["description"], post["url"], content,
                       active="writing", article=True, extra_head=extra_head, preview=include_drafts,
-                      large_image=bool(image.url))
+                      large_image=bool(image.src))
         write_page(output, post["url"], markup)
 
     # A previously published post switched to draft must stop serving its old body.

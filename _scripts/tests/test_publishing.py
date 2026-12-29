@@ -133,6 +133,38 @@ class PublishingTests(unittest.TestCase):
         self.assertIn("The story.", full)
         self.assertNotIn("Can you hear it?", full)
 
+    def test_listings_show_first_photo_beyond_the_break_without_more_text(self):
+        slug = "2026-10-02-gallery"
+        self.post(slug, "Gallery", tags="LinkedIn", body=(
+            "Opening.\n\n<!--more-->\n\nFull article only.\n\n"
+            "![Salt & pepper](/blog/assets/first.jpg)\n\n![Another](/blog/assets/second.jpg)"))
+        blog.main(self.output)
+        for name in ("index.html", "blog/index.html", "blog/tags/linkedin/index.html"):
+            html = (self.output / name).read_text()
+            self.assertIn("Opening.", html)
+            self.assertNotIn("Full article only.", html)
+            self.assertEqual(html.count('src="/blog/assets/first.jpg"'), 1)
+            self.assertNotIn("second.jpg", html)
+            self.assertIn(f'class="entry-photo" href="/blog/{slug}/"', html)
+            self.assertIn('alt="Salt &amp; pepper" loading="lazy"', html)
+        article = (self.output / f"blog/{slug}/index.html").read_text()
+        self.assertIn("Full article only.", article)
+        self.assertEqual(article.count('src="/blog/assets/first.jpg"'), 1)
+        self.assertEqual(article.count('src="/blog/assets/second.jpg"'), 1)
+
+    def test_listing_photos_respect_custom_excerpts_and_ignore_code_examples(self):
+        path = self.post("2026-10-02-picture", "Picture", body=(
+            "Article only.\n\n```\n![example](/sample.jpg)\n```\n\n![Real](photos/real.jpg)"))
+        path.write_text(path.read_text().replace("title: Picture", "title: Picture\nexcerpt: Short intro."))
+        self.post("2026-10-01-plain", "Plain", body="No photo here.")
+        blog.main(self.output)
+        html = (self.output / "index.html").read_text()
+        self.assertIn("Short intro.", html)
+        self.assertNotIn("Article only.", html)
+        self.assertNotIn("sample.jpg", html)
+        self.assertEqual(html.count('class="entry-photo"'), 1)
+        self.assertIn('src="/blog/2026-10-02-picture/photos/real.jpg"', html)
+
     def test_tag_archives_use_public_excerpts_and_retire_when_empty(self):
         slug = "2026-10-02-study"
         self.post(slug, "Study", tags="Research, research, User studies",
@@ -146,7 +178,7 @@ class PublishingTests(unittest.TestCase):
             html = path.read_text()
             self.assertEqual(html.count('rel="tag" href="/blog/tags/research/"'), 1)
             self.assertIn('href="/blog/tags/user-studies/"', html)
-            self.assertIn('<img src="/blog/assets/plot.png"', html)
+            self.assertEqual(html.count('<img src="/blog/assets/plot.png"'), 1)
         self.assertTrue((self.output / "blog/tags/user-studies/index.html").exists())
         for text in ("Full text.", "Private study", "Unrelated article"):
             self.assertNotIn(text, archive.read_text())

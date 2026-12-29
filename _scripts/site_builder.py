@@ -100,10 +100,15 @@ def blog_entry(item: dict) -> str:
     for tag in item.get("tags", []):
         meta += ' · ' + tag["link"]
     excerpt = item.get("excerpt_html") or ''.join(f'<p>{escape(p)}</p>' for p in item.get("excerpt", [item["description"]]))
+    url = safe_url(item["url"])
+    image = item.get("listing_image")
+    if image:
+        excerpt += (f'<a class="entry-photo" href="{url}" aria-label="Read {escape(item["title"])}">'
+                    f'<img src="{safe_url(image["src"])}" alt="{escape(image["alt"])}" loading="lazy"></a>')
     return (f'<article class="blog-entry"><p class="row-meta">{meta}</p>'
-            f'<h2><a href="{safe_url(item["url"])}">{escape(item["title"])}</a></h2>'
+            f'<h2><a href="{url}">{escape(item["title"])}</a></h2>'
             f'<div class="entry-excerpt prose">{excerpt}</div>'
-            f'<a class="text-link" href="{safe_url(item["url"])}">Continue reading <span aria-hidden="true">→</span>'
+            f'<a class="text-link" href="{url}">Continue reading <span aria-hidden="true">→</span>'
             f'<span class="sr-only">: {escape(item["title"])}</span></a></article>')
 
 
