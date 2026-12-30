@@ -8,43 +8,50 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;650;750&family=Fraunces:ital,opsz,wght@0,72,580;1,72,560&display=swap');
 * {box-sizing:border-box}
 :root {color:#153e42;background:#fff9ef;font:16px/1.5 'DM Sans',system-ui,sans-serif}
-body {max-width:1040px;margin:0 auto;padding:32px 28px}
-header {border-radius:32px;overflow:hidden;position:relative;isolation:isolate;background:#fce3d9}
-header>div {padding:5% 0 5% 5%}
-header>svg {position:absolute;right:0;bottom:0;width:54%;z-index:-1}
-h1,h2,h3 {font:580 30px/1.1 Fraunces,Georgia,serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
-h1 {font-size:clamp(64px,8.8vw,94px);line-height:.94;margin:22px 0}
+
+body {max-width:850px;margin:auto;padding:24px 18px}
+h1,h2 {font:580 30px/1.1 Fraunces,Georgia,serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
 i {color:#ad4740}
-small,.tag {font-size:12px;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
-.tag {background:#fff9ef;border-radius:30px;padding:7px 14px;display:inline-block}
-p {margin:0;color:#36575a;text-wrap:pretty}
-header p {font-size:clamp(16px,1.86vw,20px);font-weight:500}
-.heart {vertical-align:middle;width:1.2em;transform:rotate(-9deg);margin-left:3px}
-main {margin-top:18px;background:#fffefa;border-radius:26px;border:1px solid #e7dece;overflow:hidden}
-#stayCard {display:flex;align-items:center;gap:18px;padding:26px 32px}
-#stayCard>svg {width:54px;flex:none;transform:rotate(-10deg)}
-#stayCard h2 {font-size:clamp(23px,2.7vw,28px);margin-bottom:6px}
+p {margin:0;text-wrap:pretty}
 a {color:inherit;text-decoration:none}
-a span {font:500 18px 'DM Sans',sans-serif;color:#38716e}
 a:hover {text-decoration:underline;text-underline-offset:4px}
-#days {border-top:1px dashed #deceba;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0 32px;padding:24px 0}
-article {padding:0 22px}
-article:first-child {padding-left:0}
-article:last-child {padding-right:0}
-article+article {border-left:1px solid #ebdfd2}
-.mark {display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.mark svg {width:48px;flex:none}
-small {color:#92514a}
-article h3 {font-size:23px;margin-bottom:6px}
-article p {font-size:16px}
 button {background:#164c4a;color:#fff;font:650 16px 'DM Sans',system-ui;border:0;cursor:pointer;border-radius:30px;padding:14px 22px}
 button:hover {background:#266560}
-button:focus-visible,a:focus-visible {outline:3px solid #aa4740;outline-offset:2px}
-button.tag {color:#153e42;background:#fff9ef;min-height:40px;font:750 12px 'DM Sans',system-ui;text-transform:uppercase}
-button.tag:hover {background:white}
-.tag svg {width:14px;vertical-align:middle;margin-left:6px}
-#open {flex:none;margin-left:auto}
-#price {font-size:14px;margin-top:4px;color:#17655d;font-weight:650}
+button:focus-visible,a:focus-visible,summary:focus-visible {outline:3px solid #aa4740;outline-offset:2px}
+header {border-radius:30px 30px 0 0;overflow:hidden;position:relative;isolation:isolate;background:#fce3d9}
+header>div {padding:4% 0 4% 6%}
+header>svg {overflow:visible;position:absolute;right:0;bottom:0;width:51%;z-index:-1}
+h1 {font-size:clamp(50px,8.9vw,76px);line-height:.94;margin:16px 0}
+#dates,small {font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+#dates {display:inline-block;background:#fff9ef;padding:5px 13px;border-radius:30px}
+header p {font-size:17px;font-weight:500}
+.heart {width:1.1em;transform:rotate(-9deg);vertical-align:middle;margin-left:4px}
+main {background:#fffefa;text-align:center;border-radius:0 0 30px 30px;border:1px solid #efe2d3;border-top:0;padding:22px 28px}
+#proposal small {display:block;color:#9b443c;margin-bottom:5px}
+#proposal h2 a {display:inline-block}
+#proposal p {font-size:17px;max-width:510px;margin:10px auto 18px;color:#345457;text-wrap:balance}
+#proposal b {white-space:nowrap;color:#153e42;font-weight:650}
+#gallery {display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:7px}
+#gallery button {border-radius:14px;overflow:hidden;min-width:0;height:clamp(130px,18vw,160px);padding:0;cursor:zoom-in;background:#e0f1eb}
+#gallery img {display:block;width:100%;height:100%;object-fit:cover}
+#gallery button:hover img {filter:brightness(1.06)}
+#days {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:600px;margin:19px auto 18px}
+article,article button {font-size:16px;line-height:1.3;font-weight:650}
+article button {display:block;color:#153e42;background:none;width:100%;padding:0}
+article button:hover {background:none;color:#9b443c}
+article svg {width:40px;height:40px;display:block;margin:0 auto 5px}
+article small {display:block;font-size:11px;color:#915147;margin-bottom:2px}
+#trip span::after {content:'⌄';font-size:14px;display:inline-block;margin-left:3px;vertical-align:3px}
+#trip[aria-expanded="true"] span::after {transform:rotate(180deg);vertical-align:0}
+#road {margin:0 auto 18px;padding:16px;background:#e2f1e9;border-radius:16px;font-size:15px;text-wrap:balance}
+#road p {text-wrap:balance}
+#road p+p {margin-top:4px}
+#road a,#pavilion a {text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.stayActions {display:flex;gap:16px;justify-content:center;align-items:center;border-top:1px dashed #e7d9c8;padding-top:18px}
+#send {display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 24px}
+#send svg {width:26px;height:25px;transform:rotate(-8deg)}
+#open {color:#16534c;background:none;text-decoration:underline;text-underline-offset:4px;padding:12px}
+#open:hover {color:#9b443c}
 html:has(dialog[open]) {overflow:hidden}
 dialog {background:#fff9ef;border:none;border-radius:26px;width:min(490px,96vw);max-width:none;max-height:94vh;max-height:94dvh;padding:0;color:inherit}
 dialog::backdrop {background:#0e34376b;backdrop-filter:blur(4px)}
@@ -75,91 +82,23 @@ dialog[open] {display:flex;flex-direction:column}
 .alt {display:inline-block;padding:2px 6px;background:#ffebda;color:#924132;font-weight:650;font-size:11px;border-radius:6px;margin-left:6px}
 #terms {font-size:13px;margin-top:10px;text-align:center}
 .actions {background:#e1f2e9;padding-block:14px}
-#summary b,#summary span {display:block}
-#summary b {font-size:19px}
-#summary span {font-size:13px}
-#save {padding:13px 18px}
-@media(max-width:850px){
-  body {padding:20px}
-  #stayCard {padding:22px}
-  #days {margin:0 22px;grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:26px}
-  article {padding:0}
-  article+article {border:0}
-  .mark {margin-bottom:4px}
-  header p {max-width:46%}
-}
-@media(max-width:680px){
-  body {max-width:525px;padding:14px}
-  header {text-align:center;border-radius:24px}
-  header>div {padding:24px 6px 0}
-  header>svg {display:block;position:relative;width:100%;margin-top:0}
-  button.tag {font-size:11px;letter-spacing:.09em;padding:6px 10px}
-  h1 {font-size:clamp(48px,15vw,79px);margin:14px 0}
-  header p {font-size:clamp(14px,4.2vw,19px);max-width:none;text-wrap:balance}
-  main {margin-top:12px;border-radius:22px}
-  #stayCard {flex-direction:column;padding:20px 14px;gap:12px;text-align:center;justify-content:center}
-  #stayCard>svg {display:none}
-  #stayCard h2 {font-size:23px}
-  #stayCard p {font-size:14px}
-  #days {margin:0 18px;display:block;padding:6px 0}
-  article {display:flex;align-items:center;padding:14px 0;gap:15px}
-  article+article {border-top:1px solid #efe7da}
-  article h3 {font-size:21px;margin-bottom:3px}
-  article p {font-size:15px;line-height:1.4}
-  .mark {flex:none;flex-direction:column;gap:2px;margin:0;width:50px}
-  .mark svg {width:44px}
-  small {font-size:10px;letter-spacing:.06em}
-  #open {margin:0 auto;font-size:15px;padding:12px 18px}
-}
-@media(max-width:365px){
-  header p {font-size:13px}
-  button.tag {font-size:10px}
-  #days {margin:0 12px}
-  article {gap:10px}
-  #stayCard p {font-size:13px}
-}
 
-@media(max-width:460px) {
-  .dialogTop,.actions {padding:8px 14px}
-  .options {padding:3px 12px 8px}
-  .dialogTop h2 {font-size:23px}
-  #rooms b,#rooms .diff {font-size:13px}
-  #rooms strong {font-size:16px}
-  #stays .pick {padding:5px 10px}
-  #stays .info {font-size:11px}
-  #save {font-size:15px;padding:13px}
-  #summary span {font-size:12px}
-  #summary b {font-size:17px}
-  #terms {font-size:12px}
-}
-@media(max-width:360px) {
-  #rooms b,#rooms .diff,.diff {font-size:12px}
-  #rooms strong {font-size:15px}
-  #stays b {font-size:14px}
-  .alt {margin-left:3px;font-size:10px;padding:2px 3px}
-  #save {font-size:14px;padding:12px 9px}
-  #summary span {font-size:11px}
-  .dialogTop h2 {font-size:21px}
-}
-.stayActions {display:flex;align-items:center;gap:10px;margin-left:auto}
-.stayActions button {padding:13px 17px;font-size:15px}
-button.send {background:#ffe0dc;color:#8b343b;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
-button.send:hover {background:#ffc9c5}
-.send svg {width:25px;height:23px;transform:rotate(-8deg);transition:transform .2s}
-.send:hover svg {transform:rotate(5deg)}
-#pavilion {font-size:13px;margin:12px 0 2px;line-height:1.45;text-align:center;text-wrap:balance}
-#pavilion a,.roadNote a {font-weight:750;color:#135e58;text-decoration:underline;text-underline-offset:3px}
-#road {background:#e2f1e9}
-#road summary {cursor:pointer;list-style:none;display:flex;align-items:center;gap:18px;padding:20px 32px}
-#road summary::-webkit-details-marker {display:none}
-#road summary:focus-visible {outline:3px solid #aa4740;outline-offset:-4px}
-#road summary::after {content:'+';font:500 25px system-ui;margin-left:auto}
-#road[open] summary::after {content:'−'}
-#road svg {width:48px;flex:none}
-#road strong {display:block;font:580 22px/1.3 Fraunces,Georgia,serif;letter-spacing:-.025em}
-#road .line {display:block;font-size:15px;margin-top:2px}
-.roadNote {padding:0 48px 22px 98px;max-width:880px;font-size:15px}
-.roadNote p+p {margin-top:8px}
+#summary b,#summary span {display:block}
+#summary b {font-size:18px}
+#summary span {font-size:13px}
+#save {font-size:15px;padding:12px 20px}
+#pavilion {font-size:13px;margin-top:10px;text-align:center}
+#calendar summary {list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:650;cursor:pointer;padding:14px;background:#fffefa;border-radius:14px;border:1px solid #e8decd;margin-bottom:10px}
+#calendar summary::-webkit-details-marker {display:none}
+#calendar summary::after {content:'Change ↓';font-size:14px;color:#146155}
+#calendar[open] summary::after {content:'Close ↑'}
+#stays {margin-bottom:12px}
+#reset {font-size:13px}
+#terms {text-wrap:balance}
+#length {display:flex;background:#f6efe5;border-radius:18px;padding:4px;margin-bottom:10px}
+#length button {flex:1;background:transparent;font-size:15px;min-height:44px;color:#174844;padding:8px}
+#length button[aria-pressed=true] {background:#fff;box-shadow:inset 0 0 0 1.5px #348177;border-radius:15px}
+#length button[aria-pressed=true]::before {content:'✓ '}
 #letter {max-width:420px;background:#fff9ef;padding:20px 22px;gap:14px}
 #letter .dialogTop {padding:0}
 #letter textarea {width:100%;resize:none;min-height:186px;border-radius:16px;border:1px solid #e7dece;background:#fffefa;color:#153e42;padding:14px;font:16px/1.45 'DM Sans',system-ui}
@@ -168,59 +107,6 @@ button.send:hover {background:#ffc9c5}
 #letter button#dismiss {background:transparent;color:#174844;font-size:27px;padding:0;width:38px;height:38px}
 #letter[open] {overflow-y:auto}
 #letter>* {flex-shrink:0}
-#edit .actions {flex-wrap:wrap;gap:8px 10px;padding-block:10px}
-#edit .actions button {flex:1}
-#summary {flex-basis:100%;text-align:center}
-#summary b,#summary span {display:inline}
-#summary span::before {content:' · '}
-#edit .send {padding:10px 13px}
-@media(max-width:960px) {
-  .stayActions {flex-direction:column;align-items:stretch}
-  #open {margin:0}
-}
-@media(max-width:680px) {
-  .stayActions {margin:4px auto 0;display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
-  #open,.stayActions button {padding:11px 6px;font-size:14px}
-  #open .compare {display:none}
-  #open::first-letter {text-transform:uppercase}
-  #road summary {padding:18px;gap:12px}
-  #road strong {font-size:20px}
-  #road .line {font-size:14px}
-  #road svg {width:44px}
-  .roadNote {padding:0 20px 18px;font-size:14px}
-}
-@media(max-width:460px) {
-  #edit .actions {gap:5px 10px}
-  #edit #save {padding:12px 10px}
-  #edit .send {padding:10px 12px;font-size:15px}
-}
-@media(max-width:365px) {
-  #open,.stayActions button {font-size:13px;gap:4px}
-  .stayActions .send svg {width:21px}
-  #edit .actions button {font-size:13px;padding:8px 5px}
-  #edit .send {gap:5px}
-}
-@media print {.stayActions,dialog,.tag svg,#road summary::after {display:none}article {break-inside:avoid}}
-
-.length {display:grid;grid-template-columns:1fr 1fr;background:#f6efe5;border-radius:20px;padding:4px;gap:4px}
-.length button {font-size:15px;min-height:43px;padding:7px 12px;color:#244949;background:transparent;border-radius:16px}
-.length button:hover {background:#fffaf3}
-.length button[aria-pressed=true] {background:#fff;box-shadow:0 2px 8px #5137261a,inset 0 0 0 1.5px #348177;color:#104941}
-.length button span {font-size:13px;display:block;font-weight:500}
-#quick {margin-top:12px;max-width:345px}
-#quick button b {font-size:15px}
-#quick button[aria-pressed=true] b::before,#length button[aria-pressed=true]::before {content:'✓ '}
-#stayCard #price {font-size:13px;font-weight:500;line-height:1.35;margin-top:7px}
-#stayCard {padding-block:22px 18px}
-#length {margin-bottom:10px}
-#length button {padding:5px 10px}
-#days {border:none}
-#gallery {margin:0 30px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
-#gallery button {border-radius:16px;position:relative;overflow:hidden;padding:0;min-width:0;background:#e0f1eb;aspect-ratio:auto;height:clamp(165px,19vw,212px);cursor:zoom-in}
-#gallery img {width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
-#gallery button:hover img {transform:scale(1.04)}
-#gallery button span {position:absolute;bottom:0;left:0;right:0;padding:35px 12px 10px;text-align:left;font-size:14px;background:linear-gradient(transparent,rgba(11,37,41,.72));color:#fff}
-#gallery button span::after {content:'⤢';float:right;font-size:17px}
 #lightbox {width:min(96vw,1120px);border-radius:18px;overflow:hidden;background:#fff9ef}
 #lightbox::backdrop {background:#0b282de0}
 #lightbox img {display:block;width:100%;height:auto;max-height:calc(94dvh - 85px);object-fit:contain;background:#102524}
@@ -229,37 +115,66 @@ button.send:hover {background:#ffc9c5}
 #lightbox #exitPhoto {position:absolute;right:10px;top:10px;background:#fff9ef;color:#153e42}
 #photoLabel {text-align:center;font-weight:650;font-size:16px}
 #source {display:block;text-align:center;font-size:13px;text-underline-offset:3px;text-decoration:underline}
-@media(max-width:850px) {
-  #gallery {margin:0 20px}
-  #gallery button span {font-size:13px}
-}
+
 @media(max-width:680px) {
-  #quick {margin-inline:auto}
-  #stayCard>div:first-of-type {width:100%}
-  #gallery {margin:0 14px 8px;grid-template-columns:1fr 1fr;gap:6px}
-  #gallery button {height:auto;aspect-ratio:1.35}
-  #gallery button:first-child {grid-column:1/-1;aspect-ratio:1.92}
-  #gallery button span {font-size:12px;padding:28px 8px 8px}
-  #gallery button span::after {display:none}
+  body {padding:12px;max-width:515px}
+  header {border-radius:22px 22px 0 0}
+  header>div {padding:24px 0 24px 5%}
+  header>svg {width:52%}
+  #dates {font-size:10px;padding:4px 8px}
+  h1 {font-size:clamp(31px,9.6vw,49px);margin:11px 0}
+  header p {font-size:clamp(12px,3.6vw,16px);max-width:49%;text-wrap:balance}
+  main {padding:19px 13px 16px;border-radius:0 0 22px 22px}
+  #proposal small {font-size:10px}
+  #proposal h2 {font-size:clamp(22px,6vw,27px)}
+  #proposal p {font-size:15px;line-height:1.42;margin:8px auto 16px}
+  #gallery {gap:4px;grid-template-columns:1.24fr 1fr 1fr}
+  #gallery button {border-radius:10px;height:clamp(85px,27vw,135px)}
+  #days {margin:18px auto}
+  article,article button {font-size:clamp(12px,3.4vw,15px)}
+  article small {font-size:10px;letter-spacing:.05em}
+  article svg {width:36px;height:36px}
+  #trip span::after {font-size:11px;margin-left:2px}
+  .stayActions {gap:7px;padding-top:14px}
+  #send,#open {font-size:15px}
+  #send {padding:11px 19px}
+  #road {font-size:14px;padding:12px}
   #photoLabel {font-size:14px}
-  #pavilion {font-size:12px}
+}
+@media(max-width:460px) {
+  .dialogTop,.actions {padding:8px 14px}
+  .options {padding:3px 12px 8px}
+  .dialogTop h2 {font-size:24px}
+  #rooms b,#rooms .diff {font-size:13px}
+  #rooms strong {font-size:16px}
+  #stays .pick {padding:5px 10px}
+  #stays .info {font-size:11px}
+  #save {padding:13px}
+  #summary span {font-size:12px}
+  #summary b {font-size:17px}
+  #terms {font-size:12px}
 }
 @media(max-width:365px) {
-  .length button {padding:6px 2px}
-  .length button span {font-size:12px}
-  #gallery button span {font-size:11px}
+  #rooms b,#rooms .diff,.diff {font-size:12px}
+  #rooms strong {font-size:15px}
+  #stays b {font-size:14px}
+  .alt {margin-left:3px;font-size:10px;padding:2px 3px}
+  #save,#open,#send {font-size:14px;padding:11px 9px}
+  #summary span {font-size:11px}
+  .dialogTop h2 {font-size:21px}
+  #trip span::after {margin-left:0}
+  article,article button {font-size:11.5px;letter-spacing:-.03em}
+  main {padding-inline:9px}
+  #proposal p {font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){#gallery img {transition:none}}
-
+@media print {.stayActions,dialog {display:none}}
 </style>
 <body>
 <header>
   <div>
-    <button type="button" id="change" class="tag" aria-haspopup="dialog">Cam Ranh &nbsp;✦&nbsp; <span id="dates">8–11 Jan 2027</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 15L17 2L22 7L9 20L2 22Z M14 5L19 10 M4 15L9 20"/></svg>
-    </button>
+    <span id="dates">8–11 Jan 2027</span>
     <h1>Donut’s<br><i>babymoon</i></h1>
-    <p>You, me &amp; Chuon Chuon, of course.<svg class="heart" viewBox="0 0 28 26" aria-hidden="true"><path d="M14 23Q-4 10 4 4Q10 0 14 10Q20 -2 25 5Q29 11 14 23Z" fill="#eb756a"/></svg></p>
+    <p>You, me &amp; <span style="white-space:nowrap">Chuon Chuon.<svg class="heart" viewBox="0 0 28 26" aria-hidden="true"><path d="M14 23Q-4 10 4 4Q10 0 14 10Q20 -2 25 5Q29 11 14 23Z" fill="#eb756a"/></svg></span></p>
   </div>
 <svg viewBox="0 0 550 470" role="img" aria-label="Chuon Chuon in a strawberry donut float on the waves of Cam Ranh">
 <defs>
@@ -294,46 +209,30 @@ button.send:hover {background:#ffc9c5}
 <path d="M112 370q22 14 49 5m244 19q26 5 51 -12M227 418q39 9 100 2" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
 </svg></header>
 <main>
-  <section id="stayCard" aria-label="Our stay">
-    <svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="16" fill="none" stroke="#d99252" stroke-width="17"/><circle cx="25" cy="23" r="16" fill="none" stroke="#ff9da8" stroke-width="14"/><path d="M14 11l4 4m13-6 4 2m5 12-4 3M22 38l6 2M9 26l4-2" stroke="#fff9ef" stroke-width="3" stroke-linecap="round"/></svg>
-    <div>
-      <h2><a href="https://www.melia.com/en/hotels/vietnam/cam-ranh/hotel-serenity-cam-ranh-5743">Meliá Serenity Cam Ranh&nbsp;<span aria-hidden="true">↗</span></a></h2>
-      <p><span id="choice">Premium Sea View</span> · Breakfast for two</p>
-      <div id="quick" class="length" role="group" aria-label="Length of stay">
-          <button type="button" data-nights="2">2 nights</button>
-          <button type="button" data-nights="3">3 nights</button>
-        </div>
-      <p id="price" aria-live="polite"></p>
-    </div>
-    <div class="stayActions">
-      <button type="button" id="open" aria-haspopup="dialog"><span class="compare">Compare </span>dates &amp; rooms</button>
-      <button type="button" id="send" class="send"><svg aria-hidden="true" viewBox="0 0 36 30"><rect width="32" height="22" x="2" y="5" rx="4" fill="#fffdf4" stroke="#a1434a" stroke-width="2"/><path d="M3 7L18 18L33 7M4 25L15 15M32 25L21 15" stroke="#a1434a" stroke-width="1.8" fill="none"/><path d="M18 23C1 12 14 6 18 12C22 6 35 12 18 23Z" fill="#ea625e"/></svg>Send my pick</button>
-    </div>
+  <section id="proposal">
+    <small id="intro">My pick for us</small>
+    <h2><a href="https://www.melia.com/en/hotels/vietnam/cam-ranh/hotel-serenity-cam-ranh-5743">Meliá Serenity Cam Ranh</a></h2>
+    <p id="noteText"></p>
   </section>
   <section id="gallery" aria-label="Photos from Meliá">
-    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""><span></span></button>
-    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""><span></span></button>
-    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""><span></span></button>
+    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""></button>
+    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""></button>
+    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""></button>
   </section>
   <section id="days" aria-label="Our little getaway"></section>
-  <details id="road">
-    <summary>
-      <svg aria-hidden="true" viewBox="0 0 52 52"><use href="#ride"/></svg>
-      <span>
-        <strong>Saigon ↔ Cam Ranh</strong>
-        <span class="line">Our own van · 6–7 hours each way, with breaks</span>
-      </span>
-    </summary>
-    <div class="roadNote">
-      <p id="rideDates"></p>
-      <p>We’ll stop for coffee, lunch and a little walk with Chuon Chuon.</p>
-      <p><a href="https://www.vietnamlimo.com/thue-xe-limousine-nha-trang/">Vietnam Limo ↗</a> · Estimated ₫11–13M round trip including driver, fuel and tolls. We’ll confirm the resort fare and Chuon Chuon’s spot before booking.</p>
-    </div>
-  </details>
+  <section id="road" hidden aria-label="Our drive">
+    <p id="rideDates"></p>
+    <p>6–7 hours each way, with stops for coffee, lunch and a walk with Chuon Chuon.</p>
+    <p><a href="https://www.vietnamlimo.com/thue-xe-limousine-nha-trang/">Vietnam Limo ↗</a> · About ₫11–13M round trip. Fare and pet arrangements to confirm.</p>
+  </section>
+  <div class="stayActions">
+    <button type="button" id="send" class="send"><svg aria-hidden="true" viewBox="0 0 36 30"><rect width="32" height="22" x="2" y="5" rx="4" fill="#fffdf4" stroke="#a1434a" stroke-width="2"/><path d="M3 7L18 18L33 7M4 25L15 15M32 25L21 15" stroke="#a1434a" stroke-width="1.8" fill="none"/><path d="M18 23C1 12 14 6 18 12C22 6 35 12 18 23Z" fill="#ea625e"/></svg><span id="sendText">I’m in!</span></button>
+    <button type="button" id="open" aria-haspopup="dialog">Tweak the plan</button>
+  </div>
 </main>
 <dialog id="edit" aria-labelledby="title">
   <div class="dialogTop">
-    <h2 id="title">Dates &amp; rooms <i>♡</i></h2>
+    <h2 id="title">Make it yours <i>♡</i></h2>
     <button type="button" id="close" aria-label="Cancel changes">×</button>
   </div>
   <div class="options">
@@ -341,22 +240,21 @@ button.send:hover {background:#ffc9c5}
           <button type="button" data-nights="2">2 nights</button>
           <button type="button" data-nights="3">3 nights</button>
         </div>
+    <details id="calendar">
+      <summary><span id="stayRange"></span></summary>
+      <div id="stays" role="group" aria-label="Price change from our selected stay"></div>
+    </details>
     <div id="rooms" role="group" aria-label="Room for the whole stay">
       <button class="pick" data-room="standard"></button>
       <button class="pick" data-room="sea"></button>
     </div>
     <p id="pavilion"><a href="https://www.melia.com/en/hotels/vietnam/cam-ranh/hotel-serenity-cam-ranh-5743/rooms/sea-view-pavilion">Pavilion ↗</a> · A 62 m² king room overlooking the sea and gardens, 8 m² larger than Premium.</p>
-    <div class="dateHeading">
-      <b>Our dates</b>
-      <button type="button" id="reset">Original plan</button>
-    </div>
-    <div id="stays" role="group" aria-label="Price change from our selected stay"></div>
-    <p id="terms">≈ uses the same room’s average nightly rate. Breakfast for two included. Pet and local fees extra.</p>
+    <p id="terms">Breakfast for two included. Pet and local fees extra.</p>
+    <button type="button" id="reset">Back to the original plan</button>
   </div>
   <div class="actions">
     <div id="summary" aria-live="polite"></div>
-    <button type="button" id="save">Keep my pick</button>
-    <button type="button" id="sendDraft" class="send"><svg aria-hidden="true" viewBox="0 0 36 30"><rect width="32" height="22" x="2" y="5" rx="4" fill="#fffdf4" stroke="#a1434a" stroke-width="2"/><path d="M3 7L18 18L33 7M4 25L15 15M32 25L21 15" stroke="#a1434a" stroke-width="1.8" fill="none"/><path d="M18 23C1 12 14 6 18 12C22 6 35 12 18 23Z" fill="#ea625e"/></svg>Send my pick</button>
+    <button type="button" id="save">Use this plan ♡</button>
   </div>
 </dialog>
 <dialog id="lightbox" aria-labelledby="photoLabel">
@@ -447,34 +345,15 @@ function withLength(i,n) {
   return base + (n === quotes[base][1] ? 0 : quotes.length)
 }
 const original = {room:'sea', stay:5}
-const storageKey = 'cam-ranh-getaway-v2'
 let plan = {...original}
 let draft
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey))
-  if (saved && ['standard','sea'].includes(saved.room) && /^(?:[0-9]|1[0-3])$/.test(saved.stay)) {
-    plan = {room:saved.room, stay:Number(saved.stay)}
-  }
-} catch {}
+function recommended() {
+  return plan.stay === original.stay && plan.room === original.room
+}
 const money = n => '₫' + Math.round(n).toLocaleString('en-US')
 const nights = i => dates[i].length - 2
 function amountLabel(i,room) {
   return (rates[i].estimate ? '≈ ' : '') + money(rates[i][room])
-}
-function drawLengths(target, selection) {
-  const {stay,room} = selection
-  for (const btn of $(target).children) {
-    const n = Number(btn.dataset.nights)
-    const id = withLength(stay,n)
-    btn.setAttribute('aria-pressed', String(id===stay))
-    if (target === 'quick') btn.innerHTML = '<b>'+n+' nights</b><span>'+amountLabel(id,room)+'</span>'
-  }
-}
-for (const btn of $('quick').children) {
-  btn.onclick = () => {
-    draft = {...plan, stay:withLength(plan.stay,Number(btn.dataset.nights))}
-    choose()
-  }
 }
 for (const btn of $('length').children) {
   btn.onclick = () => { draft.stay = withLength(draft.stay,Number(btn.dataset.nights)); compare() }
@@ -494,7 +373,7 @@ const dateButtons = quotes.map((_, i) => {
   const btn = document.createElement('button')
   btn.type = 'button'
   btn.className = 'pick'
-  btn.onclick = () => { draft.stay = withLength(i,nights(draft.stay)); compare() }
+  btn.onclick = () => { draft.stay = withLength(i,nights(draft.stay)); compare(); $('calendar').open = false }
   $('stays').appendChild(btn)
   return btn
 })
@@ -503,7 +382,14 @@ roomButtons.forEach(btn => {
 })
 function compare() {
   const {stay,room} = draft
-  drawLengths('length', draft)
+  for (const btn of $('length').children) {
+    btn.setAttribute('aria-pressed',String(nights(stay) === Number(btn.dataset.nights)))
+  }
+  $('stayRange').textContent = dates[stay][0]
+  $('pavilion').hidden = !rates[stay].pavilion
+  $('reset').hidden = stay === original.stay && room === original.room
+  $('terms').textContent = (rates[stay].estimate ? 'Estimate based on the ' + rates[stay].count + '-night rate. ' : '') +
+    'Breakfast for two included. Pet and local fees extra.'
   const total = rates[stay][room]
   const approx = rates[stay].estimate
   roomButtons.forEach(btn => {
@@ -548,7 +434,7 @@ function displayGallery() {
     const image = button.querySelector('img')
     if (image.src !== src) image.src = src
     image.alt = alt
-    button.querySelector('span').textContent = label
+    button.setAttribute('aria-label','View photos · ' + label)
     button.onclick = () => { showPhoto(i); $('lightbox').showModal() }
   })
 }
@@ -577,40 +463,47 @@ $('photo').ontouchend = e => {
 
 function render() {
   const [range, ...days] = dates[plan.stay]
+  const room = type(plan.stay, plan.room)
   $('dates').textContent = range
-  $('choice').textContent = type(plan.stay, plan.room)
-  drawLengths('quick', plan)
+  $('intro').textContent = recommended() ? 'My pick for us' : 'Your version'
+  $('sendText').textContent = recommended() ? 'I’m in!' : 'Send my pick'
+  $('noteText').innerHTML = recommended()
+    ? '<b>Three nights</b> in <b>Premium Sea View</b>.<br>I want two whole days with you, starting with coffee on our balcony.'
+    : '<b>' + nights(plan.stay) + ' nights</b> · <b>' + room + '</b> · Breakfast for two'
   displayGallery()
-  const selected = rates[plan.stay]
-  $('price').textContent = range + ' · ' + (selected.estimate ? 'Estimate from the ' + selected.count + '-night rate' : 'Room quote')
   const first = days[0] + (plan.stay % quotes.length === 0 ? ' Dec' : ' Jan')
   const last = days.at(-1) + ' Jan'
-  $('rideDates').textContent = 'A private nine-seater from home to Meliá on ' + first +
-    ', and a ride back on ' + last + '.'
+  $('rideDates').textContent = 'A private van from Saigon to Meliá on ' + first + ' and back on ' + last + '.'
+  $('road').hidden = true
   const items = [
-    ['ride', 'Off we go', 'To the coast for dinner by the sea.'],
-    ['swim', 'No alarms', 'A slow breakfast, a swim and a nap.'],
-    ['sunset', 'Date night', 'Sunset. One dessert, two spoons.'],
-    ['coffee', 'One last coffee', 'A final beach walk, then home.']
+    ['ride', 'Road trip'],
+    ['swim', 'Pool day'],
+    ['sunset', 'Sunset date'],
+    ['coffee', 'Home']
   ]
-  if (days.length === 3) {
-    items.splice(2, 1)
-    items[1][2] = 'Slow breakfast, a swim and a sunset date.'
+  if (days.length === 3) items.splice(1,1)
+  $('days').innerHTML = items.map(([icon,title],i) => {
+    const content = '<svg viewBox="0 0 52 52" aria-hidden="true"><use href="#' + icon + '"/></svg>' +
+      '<small>' + days[i] + '</small><span>' + title + '</span>'
+    return '<article>' + (i === 0 ?
+      '<button id="trip" type="button" aria-controls="road" aria-expanded="false">' + content + '</button>'
+      : content) + '</article>'
+  }).join('')
+  $('trip').onclick = () => {
+    $('road').hidden = !$('road').hidden
+    $('trip').setAttribute('aria-expanded',String(!$('road').hidden))
   }
-  $('days').innerHTML = items.map(([icon,title,copy],i) =>
-    '<article><div class="mark"><svg viewBox="0 0 52 52" aria-hidden="true"><use href="#' + icon + '"/></svg>' +
-    '<small>' + days[i] + '</small></div><div><h3>' + title + '</h3><p>' + copy + '</p></div></article>'
-  ).join('')
 }
 function openChoices() {
   draft = {...plan}
+  $('calendar').open = false
   compare()
   $('edit').showModal()
   document.querySelector('.options').scrollTop = 0
 }
-$('open').onclick = $('change').onclick = openChoices
+$('open').onclick = openChoices
 $('close').onclick = () => $('edit').close()
-$('reset').onclick = () => { draft = {...original}; compare() }
+$('reset').onclick = () => { draft = {...original}; $('calendar').open = false; compare() }
 
 // Keep the room and dates in a link that opens the same invitation for the recipient.
 function pickHash({stay,room}) {
@@ -626,7 +519,6 @@ function linkedPick() {
 }
 function choose() {
   plan = {...draft}
-  try { localStorage.setItem(storageKey, JSON.stringify(plan)) } catch {}
   try { history.replaceState(null, '', pickHash(plan)) } catch {}
   render()
   if ($('edit').open) $('edit').close()
@@ -634,7 +526,7 @@ function choose() {
 function message() {
   const {stay,room} = plan
   const url = 'https://clpanic.com/donut-babymoon/' + pickHash(plan)
-  return 'My babymoon pick 💌\n' + dates[stay][0] + ' · ' + nights(stay) + ' nights\n' +
+  return (recommended() ? 'Yes, let’s go! 💌\n' : 'My babymoon pick 💌\n') + dates[stay][0] + ' · ' + nights(stay) + ' nights\n' +
     type(stay,room) + ' at Meliá Serenity Cam Ranh\nYou, me & Chuon Chuon ♡\n' + url
 }
 async function sendPick() {
@@ -669,9 +561,8 @@ $('copy').onclick = async () => {
 $('dismiss').onclick = () => $('letter').close()
 $('save').onclick = choose
 $('send').onclick = sendPick
-$('sendDraft').onclick = () => { choose(); sendPick() }
 function showLinkedPick() {
-  plan = linkedPick() || plan
+  plan = linkedPick() || {...original}
   render()
 }
 window.addEventListener('hashchange', showLinkedPick)
