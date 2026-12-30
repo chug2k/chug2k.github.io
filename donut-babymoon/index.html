@@ -141,7 +141,66 @@ dialog[open] {display:flex;flex-direction:column}
   #summary span {font-size:11px}
   .dialogTop h2 {font-size:21px}
 }
-@media print {#open,dialog,.tag svg {display:none}article {break-inside:avoid}}
+.stayActions {display:flex;align-items:center;gap:10px;margin-left:auto}
+.stayActions button {padding:13px 17px;font-size:15px}
+button.send {background:#ffe0dc;color:#8b343b;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+button.send:hover {background:#ffc9c5}
+.send svg {width:25px;height:23px;transform:rotate(-8deg);transition:transform .2s}
+.send:hover svg {transform:rotate(5deg)}
+#pavilion {font-size:13px;margin:12px 0 2px;line-height:1.45;text-align:center;text-wrap:balance}
+#pavilion a,.roadNote a {font-weight:750;color:#135e58;text-decoration:underline;text-underline-offset:3px}
+#road {background:#e2f1e9}
+#road summary {cursor:pointer;list-style:none;display:flex;align-items:center;gap:18px;padding:20px 32px}
+#road summary::-webkit-details-marker {display:none}
+#road summary:focus-visible {outline:3px solid #aa4740;outline-offset:-4px}
+#road summary::after {content:'+';font:500 25px system-ui;margin-left:auto}
+#road[open] summary::after {content:'−'}
+#road svg {width:48px;flex:none}
+#road strong {display:block;font:580 22px/1.3 Fraunces,Georgia,serif;letter-spacing:-.025em}
+#road .line {display:block;font-size:15px;margin-top:2px}
+.roadNote {padding:0 48px 22px 98px;max-width:880px;font-size:15px}
+.roadNote p+p {margin-top:8px}
+#letter {max-width:420px;background:#fff9ef;padding:20px 22px;gap:14px}
+#letter .dialogTop {padding:0}
+#letter textarea {width:100%;resize:none;min-height:186px;border-radius:16px;border:1px solid #e7dece;background:#fffefa;color:#153e42;padding:14px;font:16px/1.45 'DM Sans',system-ui}
+#letter nav {display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
+#letter nav a {font-size:15px;font-weight:650;color:#17655d;padding:8px}
+#letter button#dismiss {background:transparent;color:#174844;font-size:27px;padding:0;width:38px;height:38px}
+#letter[open] {overflow-y:auto}
+#letter>* {flex-shrink:0}
+#edit .actions {flex-wrap:wrap;gap:8px 10px;padding-block:10px}
+#edit .actions button {flex:1}
+#summary {flex-basis:100%;text-align:center}
+#summary b,#summary span {display:inline}
+#summary span::before {content:' · '}
+#edit .send {padding:10px 13px}
+@media(max-width:960px) {
+  .stayActions {flex-direction:column;align-items:stretch}
+  #open {margin:0}
+}
+@media(max-width:680px) {
+  .stayActions {margin:4px auto 0;display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  #open,.stayActions button {padding:11px 6px;font-size:14px}
+  #open .compare {display:none}
+  #open::first-letter {text-transform:uppercase}
+  #road summary {padding:18px;gap:12px}
+  #road strong {font-size:20px}
+  #road .line {font-size:14px}
+  #road svg {width:44px}
+  .roadNote {padding:0 20px 18px;font-size:14px}
+}
+@media(max-width:460px) {
+  #edit .actions {gap:5px 10px}
+  #edit #save {padding:12px 10px}
+  #edit .send {padding:10px 12px;font-size:15px}
+}
+@media(max-width:365px) {
+  #open,.stayActions button {font-size:13px;gap:4px}
+  .stayActions .send svg {width:21px}
+  #edit .actions button {font-size:13px;padding:8px 5px}
+  #edit .send {gap:5px}
+}
+@media print {.stayActions,dialog,.tag svg,#road summary::after {display:none}article {break-inside:avoid}}
 </style>
 <body>
 <header>
@@ -192,9 +251,26 @@ dialog[open] {display:flex;flex-direction:column}
       <p><span id="choice">Premium Sea View</span> · Breakfast for two</p>
       <p id="price"></p>
     </div>
-    <button type="button" id="open" aria-haspopup="dialog">Compare dates &amp; rooms ♡</button>
+    <div class="stayActions">
+      <button type="button" id="open" aria-haspopup="dialog"><span class="compare">Compare </span>dates &amp; rooms</button>
+      <button type="button" id="send" class="send"><svg aria-hidden="true" viewBox="0 0 36 30"><rect width="32" height="22" x="2" y="5" rx="4" fill="#fffdf4" stroke="#a1434a" stroke-width="2"/><path d="M3 7L18 18L33 7M4 25L15 15M32 25L21 15" stroke="#a1434a" stroke-width="1.8" fill="none"/><path d="M18 23C1 12 14 6 18 12C22 6 35 12 18 23Z" fill="#ea625e"/></svg>Send my pick</button>
+    </div>
   </section>
   <section id="days" aria-label="Our little getaway"></section>
+  <details id="road">
+    <summary>
+      <svg aria-hidden="true" viewBox="0 0 52 52"><use href="#ride"/></svg>
+      <span>
+        <strong>Saigon ↔ Cam Ranh</strong>
+        <span class="line">Our own van · 6–7 hours each way, with breaks</span>
+      </span>
+    </summary>
+    <div class="roadNote">
+      <p id="rideDates"></p>
+      <p>We’ll stop for coffee, lunch and a little walk with Chuon Chuon.</p>
+      <p><a href="https://www.vietnamlimo.com/thue-xe-limousine-nha-trang/">Vietnam Limo ↗</a> · Estimated ₫11–13M round trip including driver, fuel and tolls. We’ll confirm the resort fare and Chuon Chuon’s spot before booking.</p>
+    </div>
+  </details>
 </main>
 <dialog id="edit" aria-labelledby="title">
   <div class="dialogTop">
@@ -206,6 +282,7 @@ dialog[open] {display:flex;flex-direction:column}
       <button class="pick" data-room="standard"></button>
       <button class="pick" data-room="sea"></button>
     </div>
+    <p id="pavilion"><a href="https://www.melia.com/en/hotels/vietnam/cam-ranh/hotel-serenity-cam-ranh-5743/rooms/sea-view-pavilion">Pavilion ↗</a> · A 62 m² king room overlooking the sea and gardens, 8 m² larger than Premium.</p>
     <div class="dateHeading">
       <b>Our dates</b>
       <button type="button" id="reset">Original plan</button>
@@ -215,8 +292,18 @@ dialog[open] {display:flex;flex-direction:column}
   </div>
   <div class="actions">
     <div id="summary" aria-live="polite"></div>
-    <button type="button" id="save">Love this plan ♡</button>
+    <button type="button" id="save">Keep my pick</button>
+    <button type="button" id="sendDraft" class="send"><svg aria-hidden="true" viewBox="0 0 36 30"><rect width="32" height="22" x="2" y="5" rx="4" fill="#fffdf4" stroke="#a1434a" stroke-width="2"/><path d="M3 7L18 18L33 7M4 25L15 15M32 25L21 15" stroke="#a1434a" stroke-width="1.8" fill="none"/><path d="M18 23C1 12 14 6 18 12C22 6 35 12 18 23Z" fill="#ea625e"/></svg>Send my pick</button>
   </div>
+</dialog>
+<dialog id="letter" aria-labelledby="letterTitle">
+  <div class="dialogTop">
+    <h2 id="letterTitle">A little love note <i>♡</i></h2>
+    <button id="dismiss" type="button" aria-label="Close note">×</button>
+  </div>
+  <textarea id="note" aria-label="My babymoon pick" readonly></textarea>
+  <button type="button" id="copy" aria-live="polite">Copy my note ♡</button>
+  <nav><a id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a id="email">Email ↗</a></nav>
 </dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -333,6 +420,10 @@ function render() {
   $('dates').textContent = range
   $('choice').textContent = type(plan.stay, plan.room)
   $('price').textContent = money(rates[plan.stay][plan.room]) + ' for ' + nights(plan.stay) + ' nights'
+  const first = days[0] + (plan.stay === 0 ? ' Dec' : ' Jan')
+  const last = days.at(-1) + ' Jan'
+  $('rideDates').textContent = 'A private nine-seater from home to Meliá on ' + first +
+    ', and a ride back on ' + last + '.'
   const items = [
     ['ride', 'Off we go', 'To the coast for dinner by the sea.'],
     ['swim', 'No alarms', 'A slow breakfast, a swim and a nap.'],
@@ -354,13 +445,72 @@ function openChoices() {
 $('open').onclick = $('change').onclick = openChoices
 $('close').onclick = () => $('edit').close()
 $('reset').onclick = () => { draft = {...original}; compare() }
-$('save').onclick = () => {
+
+// Keep the room and dates in a link that opens the same invitation for the recipient.
+const startDays = ['dec-31','jan-01','jan-04','jan-05','jan-07','jan-08','jan-11']
+function pickHash({stay,room}) {
+  const label = type(stay, room).toLowerCase().replaceAll(' ', '-')
+  return '#' + startDays[stay] + '-' + label
+}
+function linkedPick() {
+  for (let stay = 0; stay < dates.length; stay++) {
+    for (const room of ['standard','sea']) {
+      if (location.hash === pickHash({stay,room})) return {stay,room}
+    }
+  }
+}
+function choose() {
   plan = {...draft}
   try { localStorage.setItem(storageKey, JSON.stringify(plan)) } catch {}
+  try { history.replaceState(null, '', pickHash(plan)) } catch {}
   render()
   $('edit').close()
 }
-render()
+function message() {
+  const {stay,room} = plan
+  const url = 'https://clpanic.com/donut-babymoon/' + pickHash(plan)
+  return 'My babymoon pick 💌\n' + dates[stay][0] + ' · ' + nights(stay) + ' nights\n' +
+    type(stay,room) + ' at Meliá Serenity Cam Ranh\nYou, me & Chuon Chuon ♡\n' + url
+}
+async function sendPick() {
+  const text = message()
+  if (navigator.share) {
+    try {
+      await navigator.share({text})
+      return
+    } catch (err) {
+      if (err.name === 'AbortError') return
+    }
+  }
+  $('note').value = text
+  $('copy').textContent = 'Copy my note ♡'
+  $('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(text)
+  $('email').href = 'mailto:?subject=' + encodeURIComponent('Our babymoon 💌') + '&body=' + encodeURIComponent(text)
+  $('letter').showModal()
+  $('note').style.height = 'auto'
+  $('note').style.height = ($('note').scrollHeight + 3) + 'px'
+}
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('note').value)
+    $('copy').textContent = 'Copied ♡'
+  } catch {
+    $('note').focus()
+    $('note').select()
+    $('note').setSelectionRange(0, $('note').value.length)
+    $('copy').textContent = 'Select & copy ♡'
+  }
+}
+$('dismiss').onclick = () => $('letter').close()
+$('save').onclick = choose
+$('send').onclick = sendPick
+$('sendDraft').onclick = () => { choose(); sendPick() }
+function showLinkedPick() {
+  plan = linkedPick() || plan
+  render()
+}
+window.addEventListener('hashchange', showLinkedPick)
+showLinkedPick()
 </script>
 </body>
 </html>
