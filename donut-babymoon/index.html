@@ -201,6 +201,56 @@ button.send:hover {background:#ffc9c5}
   #edit .send {gap:5px}
 }
 @media print {.stayActions,dialog,.tag svg,#road summary::after {display:none}article {break-inside:avoid}}
+
+.length {display:grid;grid-template-columns:1fr 1fr;background:#f6efe5;border-radius:20px;padding:4px;gap:4px}
+.length button {font-size:15px;min-height:43px;padding:7px 12px;color:#244949;background:transparent;border-radius:16px}
+.length button:hover {background:#fffaf3}
+.length button[aria-pressed=true] {background:#fff;box-shadow:0 2px 8px #5137261a,inset 0 0 0 1.5px #348177;color:#104941}
+.length button span {font-size:13px;display:block;font-weight:500}
+#quick {margin-top:12px;max-width:345px}
+#quick button b {font-size:15px}
+#quick button[aria-pressed=true] b::before,#length button[aria-pressed=true]::before {content:'✓ '}
+#stayCard #price {font-size:13px;font-weight:500;line-height:1.35;margin-top:7px}
+#stayCard {padding-block:22px 18px}
+#length {margin-bottom:10px}
+#length button {padding:5px 10px}
+#days {border:none}
+#gallery {margin:0 30px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+#gallery button {border-radius:16px;position:relative;overflow:hidden;padding:0;min-width:0;background:#e0f1eb;aspect-ratio:auto;height:clamp(165px,19vw,212px);cursor:zoom-in}
+#gallery img {width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
+#gallery button:hover img {transform:scale(1.04)}
+#gallery button span {position:absolute;bottom:0;left:0;right:0;padding:35px 12px 10px;text-align:left;font-size:14px;background:linear-gradient(transparent,rgba(11,37,41,.72));color:#fff}
+#gallery button span::after {content:'⤢';float:right;font-size:17px}
+#lightbox {width:min(96vw,1120px);border-radius:18px;overflow:hidden;background:#fff9ef}
+#lightbox::backdrop {background:#0b282de0}
+#lightbox img {display:block;width:100%;height:auto;max-height:calc(94dvh - 85px);object-fit:contain;background:#102524}
+#lightbox nav {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px}
+#lightbox button {padding:0;width:44px;height:44px;font-size:23px;flex:none}
+#lightbox #exitPhoto {position:absolute;right:10px;top:10px;background:#fff9ef;color:#153e42}
+#photoLabel {text-align:center;font-weight:650;font-size:16px}
+#source {display:block;text-align:center;font-size:13px;text-underline-offset:3px;text-decoration:underline}
+@media(max-width:850px) {
+  #gallery {margin:0 20px}
+  #gallery button span {font-size:13px}
+}
+@media(max-width:680px) {
+  #quick {margin-inline:auto}
+  #stayCard>div:first-of-type {width:100%}
+  #gallery {margin:0 14px 8px;grid-template-columns:1fr 1fr;gap:6px}
+  #gallery button {height:auto;aspect-ratio:1.35}
+  #gallery button:first-child {grid-column:1/-1;aspect-ratio:1.92}
+  #gallery button span {font-size:12px;padding:28px 8px 8px}
+  #gallery button span::after {display:none}
+  #photoLabel {font-size:14px}
+  #pavilion {font-size:12px}
+}
+@media(max-width:365px) {
+  .length button {padding:6px 2px}
+  .length button span {font-size:12px}
+  #gallery button span {font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#gallery img {transition:none}}
+
 </style>
 <body>
 <header>
@@ -249,12 +299,21 @@ button.send:hover {background:#ffc9c5}
     <div>
       <h2><a href="https://www.melia.com/en/hotels/vietnam/cam-ranh/hotel-serenity-cam-ranh-5743">Meliá Serenity Cam Ranh&nbsp;<span aria-hidden="true">↗</span></a></h2>
       <p><span id="choice">Premium Sea View</span> · Breakfast for two</p>
-      <p id="price"></p>
+      <div id="quick" class="length" role="group" aria-label="Length of stay">
+          <button type="button" data-nights="2">2 nights</button>
+          <button type="button" data-nights="3">3 nights</button>
+        </div>
+      <p id="price" aria-live="polite"></p>
     </div>
     <div class="stayActions">
       <button type="button" id="open" aria-haspopup="dialog"><span class="compare">Compare </span>dates &amp; rooms</button>
       <button type="button" id="send" class="send"><svg aria-hidden="true" viewBox="0 0 36 30"><rect width="32" height="22" x="2" y="5" rx="4" fill="#fffdf4" stroke="#a1434a" stroke-width="2"/><path d="M3 7L18 18L33 7M4 25L15 15M32 25L21 15" stroke="#a1434a" stroke-width="1.8" fill="none"/><path d="M18 23C1 12 14 6 18 12C22 6 35 12 18 23Z" fill="#ea625e"/></svg>Send my pick</button>
     </div>
+  </section>
+  <section id="gallery" aria-label="Photos from Meliá">
+    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""><span></span></button>
+    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""><span></span></button>
+    <button type="button" aria-haspopup="dialog"><img referrerpolicy="no-referrer" alt=""><span></span></button>
   </section>
   <section id="days" aria-label="Our little getaway"></section>
   <details id="road">
@@ -278,6 +337,10 @@ button.send:hover {background:#ffc9c5}
     <button type="button" id="close" aria-label="Cancel changes">×</button>
   </div>
   <div class="options">
+    <div id="length" class="length" role="group" aria-label="Length of stay">
+          <button type="button" data-nights="2">2 nights</button>
+          <button type="button" data-nights="3">3 nights</button>
+        </div>
     <div id="rooms" role="group" aria-label="Room for the whole stay">
       <button class="pick" data-room="standard"></button>
       <button class="pick" data-room="sea"></button>
@@ -288,13 +351,22 @@ button.send:hover {background:#ffc9c5}
       <button type="button" id="reset">Original plan</button>
     </div>
     <div id="stays" role="group" aria-label="Price change from our selected stay"></div>
-    <p id="terms">Room quotes with breakfast for two. Pet and local fees extra.</p>
+    <p id="terms">≈ uses the same room’s average nightly rate. Breakfast for two included. Pet and local fees extra.</p>
   </div>
   <div class="actions">
     <div id="summary" aria-live="polite"></div>
     <button type="button" id="save">Keep my pick</button>
     <button type="button" id="sendDraft" class="send"><svg aria-hidden="true" viewBox="0 0 36 30"><rect width="32" height="22" x="2" y="5" rx="4" fill="#fffdf4" stroke="#a1434a" stroke-width="2"/><path d="M3 7L18 18L33 7M4 25L15 15M32 25L21 15" stroke="#a1434a" stroke-width="1.8" fill="none"/><path d="M18 23C1 12 14 6 18 12C22 6 35 12 18 23Z" fill="#ea625e"/></svg>Send my pick</button>
   </div>
+</dialog>
+<dialog id="lightbox" aria-labelledby="photoLabel">
+  <button id="exitPhoto" type="button" aria-label="Close photos">×</button>
+  <img id="photo" alt="" referrerpolicy="no-referrer">
+  <nav>
+    <button type="button" id="previous" aria-label="Previous photo">‹</button>
+    <div><div id="photoLabel" aria-live="polite"></div><a id="source" target="_blank" rel="noopener noreferrer">Photos by Meliá ↗</a></div>
+    <button type="button" id="next" aria-label="Next photo">›</button>
+  </nav>
 </dialog>
 <dialog id="letter" aria-labelledby="letterTitle">
   <div class="dialogTop">
@@ -338,53 +410,91 @@ button.send:hover {background:#ffc9c5}
 </svg>
 <script>
 const $ = id => document.getElementById(id)
-const dates = [
-  ['31 Dec 2026 – 3 Jan 2027', 'Thu 31', 'Fri 1', 'Sat 2', 'Sun 3'],
-  ['1–3 Jan 2027', 'Fri 1', 'Sat 2', 'Sun 3'],
-  ['4–7 Jan 2027', 'Mon 4', 'Tue 5', 'Wed 6', 'Thu 7'],
-  ['5–8 Jan 2027', 'Tue 5', 'Wed 6', 'Thu 7', 'Fri 8'],
-  ['7–10 Jan 2027', 'Thu 7', 'Fri 8', 'Sat 9', 'Sun 10'],
-  ['8–11 Jan 2027', 'Fri 8', 'Sat 9', 'Sun 10', 'Mon 11'],
-  ['11–14 Jan 2027', 'Mon 11', 'Tue 12', 'Wed 13', 'Thu 14']
+// Each pair of rates is from one direct member quote for the indicated number of nights.
+const quotes = [
+  ['2026-12-31', 3, 16660850, 18550910],
+  ['2027-01-01', 2, 10808600, 12068640],
+  ['2027-01-04', 3, 12217475, 14107535],
+  ['2027-01-05', 3, 11885125, 15602386, true],
+  ['2027-01-07', 3, 11552775, 15270036, true],
+  ['2027-01-08', 3, 11552775, 13442835],
+  ['2027-01-11', 3, 11552775, 13442835]
 ]
-// Meliá member quotes in VND for the entire stay, with breakfast and national taxes.
-const rates = [
-  {standard:16660850, sea:18550910},
-  {standard:10808600, sea:12068640},
-  {standard:12217475, sea:14107535},
-  {standard:11885125, sea:15602386, pavilion:true},
-  {standard:11552775, sea:15270036, pavilion:true},
-  {standard:11552775, sea:13442835},
-  {standard:11552775, sea:13442835}
-]
+const dates = [], rates = [], startDays = []
+const formats = options => new Intl.DateTimeFormat('en-GB', {...options, timeZone:'UTC'})
+const fullDate = formats({year:'numeric',month:'short',day:'numeric'})
+const monthLabel = formats({month:'short'})
+const weekday = formats({weekday:'short'})
+for (const [start,count,standard,sea,pavilion] of quotes) {
+  const first = new Date(start)
+  startDays.push(monthLabel.format(first).toLowerCase() + '-' + start.slice(-2))
+  // Keep original IDs for saved plans and shared links. The other length uses IDs 7–13.
+  for (const n of [count, 5-count]) {
+    const i = startDays.length-1 + (n===count ? 0 : quotes.length)
+    const days = Array.from({length:n+1}, (_,j) => new Date(first.getTime()+j*86400000))
+    const last = days.at(-1)
+    const label = first.getUTCMonth() === last.getUTCMonth()
+      ? first.getUTCDate() + '–' + fullDate.format(last)
+      : fullDate.format(first) + ' – ' + fullDate.format(last)
+    dates[i] = [label,...days.map(d => weekday.format(d)+' '+d.getUTCDate())]
+    const estimate = n !== count
+    const amount = price => estimate ? Math.round(price*n/count/10000)*10000 : price
+    rates[i] = {standard:amount(standard), sea:amount(sea), pavilion, estimate, count}
+  }
+}
+function withLength(i,n) {
+  const base = i % quotes.length
+  return base + (n === quotes[base][1] ? 0 : quotes.length)
+}
 const original = {room:'sea', stay:5}
 const storageKey = 'cam-ranh-getaway-v2'
 let plan = {...original}
 let draft
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey))
-  if (saved && ['standard','sea'].includes(saved.room) && /^[0-6]$/.test(saved.stay)) {
+  if (saved && ['standard','sea'].includes(saved.room) && /^(?:[0-9]|1[0-3])$/.test(saved.stay)) {
     plan = {room:saved.room, stay:Number(saved.stay)}
   }
 } catch {}
 const money = n => '₫' + Math.round(n).toLocaleString('en-US')
 const nights = i => dates[i].length - 2
+function amountLabel(i,room) {
+  return (rates[i].estimate ? '≈ ' : '') + money(rates[i][room])
+}
+function drawLengths(target, selection) {
+  const {stay,room} = selection
+  for (const btn of $(target).children) {
+    const n = Number(btn.dataset.nights)
+    const id = withLength(stay,n)
+    btn.setAttribute('aria-pressed', String(id===stay))
+    if (target === 'quick') btn.innerHTML = '<b>'+n+' nights</b><span>'+amountLabel(id,room)+'</span>'
+  }
+}
+for (const btn of $('quick').children) {
+  btn.onclick = () => {
+    draft = {...plan, stay:withLength(plan.stay,Number(btn.dataset.nights))}
+    choose()
+  }
+}
+for (const btn of $('length').children) {
+  btn.onclick = () => { draft.stay = withLength(draft.stay,Number(btn.dataset.nights)); compare() }
+}
 function type(i, room) {
   if (room === 'standard') return 'Standard'
   return rates[i].pavilion ? 'Sea View Pavilion' : 'Premium Sea View'
 }
-function difference(delta, selected) {
+function difference(delta, selected, estimate) {
   if (selected) return '<span class="diff chosen">✓ Our pick</span>'
-  if (!delta) return '<span class="diff equal">Same price</span>'
+  if (!delta) return '<span class="diff equal">' + (estimate ? '≈ Same price' : 'Same price') + '</span>'
   const [style, sign] = delta < 0 ? ['less','−'] : ['more','+']
-  return '<span class="diff ' + style + '">' + sign + money(Math.abs(delta)) + '</span>'
+  return '<span class="diff ' + style + '">' + (estimate ? '≈ ' : '') + sign + money(Math.abs(delta)) + '</span>'
 }
 const roomButtons = [...$('rooms').children]
-const dateButtons = dates.map((_, i) => {
+const dateButtons = quotes.map((_, i) => {
   const btn = document.createElement('button')
   btn.type = 'button'
   btn.className = 'pick'
-  btn.onclick = () => { draft.stay = i; compare() }
+  btn.onclick = () => { draft.stay = withLength(i,nights(draft.stay)); compare() }
   $('stays').appendChild(btn)
   return btn
 })
@@ -393,34 +503,87 @@ roomButtons.forEach(btn => {
 })
 function compare() {
   const {stay,room} = draft
+  drawLengths('length', draft)
   const total = rates[stay][room]
+  const approx = rates[stay].estimate
   roomButtons.forEach(btn => {
     const option = btn.dataset.room
     const price = rates[stay][option]
     const active = room === option
     btn.setAttribute('aria-pressed', String(active))
-    btn.innerHTML = '<b>' + type(stay, option) + '</b><strong>' + money(price) + '</strong>' +
-      difference(price - total, active)
+    btn.innerHTML = '<b>' + type(stay, option) + '</b><strong>' + amountLabel(stay,option) + '</strong>' +
+      difference(price - total, active, approx)
   })
-  dateButtons.forEach((btn, i) => {
+  dateButtons.forEach((btn, base) => {
+    const i = withLength(base,nights(stay))
     const [range, ...days] = dates[i]
-    const label = i === 0 ? '31 Dec–3 Jan' : range.replace(' 2027','')
+    const label = range.replace(' 2026','').replace(' 2027','').replace(' – ','–')
     const week = days[0].slice(0,3) + '–' + days.at(-1).slice(0,3)
     const active = i === stay
     const alternate = room === 'sea' && Boolean(rates[stay].pavilion) !== Boolean(rates[i].pavilion)
     const tag = alternate ? '<span class="alt">' + (rates[i].pavilion ? 'Pavilion' : 'Premium') + '</span>' : ''
     btn.setAttribute('aria-pressed', String(active))
     btn.innerHTML = '<span><b>' + label + '</b>' + tag + '<span class="info">' +
-      week + ' · ' + nights(i) + ' nights</span></span>' + difference(rates[i][room] - total, active)
+      week + (rates[i].estimate ? ' · est.' : ' · quoted') + '</span></span>' +
+      difference(rates[i][room] - total, active, approx || rates[i].estimate)
   })
-  $('summary').innerHTML = '<b>' + money(total) + '</b><span>' + money(total/nights(stay)) + ' avg / night</span>'
+  $('summary').innerHTML = '<b>' + amountLabel(stay,room) + '</b><span>' +
+    (approx ? 'estimated stay' : money(total/nights(stay)) + ' avg / night') + '</span>'
 }
+const hotelURL = 'https://www.melia.com/en/hotels/vietnam/cam-ranh/hotel-serenity-cam-ranh-5743'
+const photos = {
+  resort: ['https://dam.melia.com/melia/file/xqH8TbrSRmdLx9386foJ.jpg', 'Our hideaway', 'Meliá Serenity Cam Ranh, its pool and the sea', ''],
+  beach: ['https://dam.melia.com/melia/file/Vxe5XGjn3ybKMuBwdU8Z.jpg', 'The shore', 'The beach beyond the curved villa roofs at Meliá Serenity Cam Ranh', ''],
+  premium: ['https://dam.melia.com/melia/file/TNpQL52b8NQuu2hqBktW.jpg', 'Premium Sea View', 'Bedroom and balcony facing the sea', '/rooms/premium-room-sea-view'],
+  standard: ['https://dam.melia.com/melia/file/n52VFzfw2d6KbBeD2fGp.jpg', 'Standard', 'Meliá Room with a seating area and balcony', '/rooms/melia-room'],
+  pavilion: ['https://dam.melia.com/melia/file/DnQJsqc37QzNnzMo44Zv.jpg', 'Pavilion bath', 'Bathtub and vanity in the Sea View Pavilion gallery', '/rooms/sea-view-pavilion']
+}
+const thumbs = [...$('gallery').children]
+let album, slide
+function displayGallery() {
+  const room = plan.room === 'standard' ? 'standard' : rates[plan.stay].pavilion ? 'pavilion' : 'premium'
+  album = [...new Set(['resort',room,'beach','standard','premium','pavilion'])]
+  thumbs.forEach((button,i) => {
+    const [src,label,alt] = photos[album[i]]
+    const image = button.querySelector('img')
+    if (image.src !== src) image.src = src
+    image.alt = alt
+    button.querySelector('span').textContent = label
+    button.onclick = () => { showPhoto(i); $('lightbox').showModal() }
+  })
+}
+function showPhoto(index) {
+  slide = (index + album.length) % album.length
+  const [src,label,alt,path] = photos[album[slide]]
+  $('photo').src = src
+  $('photo').alt = alt
+  $('photoLabel').textContent = label + ' · ' + (slide+1) + '/' + album.length
+  $('source').href = hotelURL + path
+}
+$('exitPhoto').onclick = () => $('lightbox').close()
+$('previous').onclick = () => showPhoto(slide-1)
+$('next').onclick = () => showPhoto(slide+1)
+$('lightbox').onkeydown = e => {
+  if(e.key === 'ArrowLeft') showPhoto(slide-1)
+  if(e.key === 'ArrowRight') showPhoto(slide+1)
+}
+let finger
+$('photo').ontouchstart = e => { finger = e.touches.length === 1 ? e.touches[0].clientX : null }
+$('photo').ontouchend = e => {
+  if(finger === null) return
+  const dx = e.changedTouches[0].clientX - finger
+  if(Math.abs(dx)>45) showPhoto(slide + (dx<0 ? 1 : -1))
+}
+
 function render() {
   const [range, ...days] = dates[plan.stay]
   $('dates').textContent = range
   $('choice').textContent = type(plan.stay, plan.room)
-  $('price').textContent = money(rates[plan.stay][plan.room]) + ' for ' + nights(plan.stay) + ' nights'
-  const first = days[0] + (plan.stay === 0 ? ' Dec' : ' Jan')
+  drawLengths('quick', plan)
+  displayGallery()
+  const selected = rates[plan.stay]
+  $('price').textContent = range + ' · ' + (selected.estimate ? 'Estimate from the ' + selected.count + '-night rate' : 'Room quote')
+  const first = days[0] + (plan.stay % quotes.length === 0 ? ' Dec' : ' Jan')
   const last = days.at(-1) + ' Jan'
   $('rideDates').textContent = 'A private nine-seater from home to Meliá on ' + first +
     ', and a ride back on ' + last + '.'
@@ -430,7 +593,10 @@ function render() {
     ['sunset', 'Date night', 'Sunset. One dessert, two spoons.'],
     ['coffee', 'One last coffee', 'A final beach walk, then home.']
   ]
-  if (days.length === 3) items.splice(2, 1)
+  if (days.length === 3) {
+    items.splice(2, 1)
+    items[1][2] = 'Slow breakfast, a swim and a sunset date.'
+  }
   $('days').innerHTML = items.map(([icon,title,copy],i) =>
     '<article><div class="mark"><svg viewBox="0 0 52 52" aria-hidden="true"><use href="#' + icon + '"/></svg>' +
     '<small>' + days[i] + '</small></div><div><h3>' + title + '</h3><p>' + copy + '</p></div></article>'
@@ -447,10 +613,9 @@ $('close').onclick = () => $('edit').close()
 $('reset').onclick = () => { draft = {...original}; compare() }
 
 // Keep the room and dates in a link that opens the same invitation for the recipient.
-const startDays = ['dec-31','jan-01','jan-04','jan-05','jan-07','jan-08','jan-11']
 function pickHash({stay,room}) {
   const label = type(stay, room).toLowerCase().replaceAll(' ', '-')
-  return '#' + startDays[stay] + '-' + label
+  return '#' + startDays[stay % quotes.length] + '-' + label + (rates[stay].estimate ? '-' + nights(stay) + 'n' : '')
 }
 function linkedPick() {
   for (let stay = 0; stay < dates.length; stay++) {
@@ -464,7 +629,7 @@ function choose() {
   try { localStorage.setItem(storageKey, JSON.stringify(plan)) } catch {}
   try { history.replaceState(null, '', pickHash(plan)) } catch {}
   render()
-  $('edit').close()
+  if ($('edit').open) $('edit').close()
 }
 function message() {
   const {stay,room} = plan
