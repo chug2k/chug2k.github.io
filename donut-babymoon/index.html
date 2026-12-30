@@ -37,30 +37,51 @@ article+article {border-left:1px solid #ebdfd2}
 small {color:#92514a}
 article h3 {font-size:23px;margin-bottom:6px}
 article p {font-size:16px}
-footer {background:#e0f2e9;padding:22px 32px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-footer p {color:inherit;font-size:17px}
 button {background:#164c4a;color:#fff;font:650 16px 'DM Sans',system-ui;border:0;cursor:pointer;border-radius:30px;padding:14px 22px}
 button:hover {background:#266560}
-button svg {width:18px;vertical-align:middle;margin-right:6px}
-button:focus-visible,select:focus-visible,a:focus-visible {outline:3px solid #aa4740;outline-offset:3px}
-#open {flex:none}
-dialog {background:#fff9ef;border:none;border-radius:26px;width:min(430px,94vw);padding:28px;color:inherit}
+button:focus-visible,a:focus-visible {outline:3px solid #aa4740;outline-offset:2px}
+button.tag {color:#153e42;background:#fff9ef;min-height:40px;font:750 12px 'DM Sans',system-ui;text-transform:uppercase}
+button.tag:hover {background:white}
+.tag svg {width:14px;vertical-align:middle;margin-left:6px}
+#open {flex:none;margin-left:auto}
+#price {font-size:14px;margin-top:4px;color:#17655d;font-weight:650}
+html:has(dialog[open]) {overflow:hidden}
+dialog {background:#fff9ef;border:none;border-radius:26px;width:min(490px,96vw);max-width:none;max-height:94vh;max-height:94dvh;padding:0;color:inherit}
 dialog::backdrop {background:#0e34376b;backdrop-filter:blur(4px)}
-dialog h2 {margin:0 35px 12px 0}
-label {display:block;font-weight:650;font-size:15px;margin:15px 0 6px}
-select {font:inherit;background:#fffefa;border:1px solid #cfdbd2;padding:12px 10px;border-radius:12px;color:inherit;width:100%;min-width:0}
-.times {display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.times>div {min-width:0}
-#close,#reset {color:#164c4a;background:none}
-#close {font-size:26px;width:44px;height:44px;padding:0;position:absolute;right:12px;top:14px}
+dialog[open] {display:flex;flex-direction:column}
+.dialogTop,.actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:10px 20px}
+.dialogTop h2 {font-size:26px}
+#close,#reset {color:#164c4a;background:none;padding:0;min-height:42px}
+#close {font-size:26px;width:42px;margin-right:-10px}
 #close:hover {background:#fce3d9}
-#reset {text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:12px}
-#save {width:100%;margin-top:24px}
-.actions {text-align:center}
-#saveNote {text-align:center;font-size:13px}
+#reset {font-size:13px;text-underline-offset:3px;text-decoration:underline}
+.options {overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 8px}
+#rooms {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick {text-align:left;color:inherit;font:500 15px/1.25 'DM Sans',system-ui;border:1px solid #e8decd;background:#fffefa;border-radius:14px;font-variant-numeric:tabular-nums;min-height:46px}
+.pick:hover {border-color:#53827e;background:#fff}
+.pick[aria-pressed=true] {background:#def1e9;border-color:#17645d;box-shadow:inset 0 0 0 1px #17645d}
+#rooms button {display:flex;flex-direction:column;align-items:center;padding:11px 4px;gap:3px;text-align:center;justify-content:space-between}
+#rooms strong {font-size:17px}
+#rooms b {font-size:14px}
+.diff {white-space:nowrap;font-size:14px;font-weight:650}
+.less,.chosen {color:#146155}
+.more {color:#a04738}
+.equal {color:#56666a}
+.dateHeading {display:flex;align-items:center;justify-content:space-between}
+.dateHeading b {font-size:15px}
+#stays {display:grid;gap:5px}
+#stays .pick {padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+#stays .info {font-size:12px;display:block;color:#4b6161}
+.alt {display:inline-block;padding:2px 6px;background:#ffebda;color:#924132;font-weight:650;font-size:11px;border-radius:6px;margin-left:6px}
+#terms {font-size:13px;margin-top:10px;text-align:center}
+.actions {background:#e1f2e9;padding-block:14px}
+#summary b,#summary span {display:block}
+#summary b {font-size:19px}
+#summary span {font-size:13px}
+#save {padding:13px 18px}
 @media(max-width:850px){
   body {padding:20px}
-  #stayCard,footer {padding:22px}
+  #stayCard {padding:22px}
   #days {margin:0 22px;grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:26px}
   article {padding:0}
   article+article {border:0}
@@ -72,11 +93,11 @@ select {font:inherit;background:#fffefa;border:1px solid #cfdbd2;padding:12px 10
   header {text-align:center;border-radius:24px}
   header>div {padding:24px 6px 0}
   header>svg {display:block;position:relative;width:100%;margin-top:0}
-  .tag {font-size:11px;letter-spacing:.09em;padding:6px 10px}
+  button.tag {font-size:11px;letter-spacing:.09em;padding:6px 10px}
   h1 {font-size:clamp(48px,15vw,79px);margin:14px 0}
   header p {font-size:clamp(14px,4.2vw,19px);max-width:none;text-wrap:balance}
   main {margin-top:12px;border-radius:22px}
-  #stayCard {padding:20px 14px;gap:12px;text-align:center;justify-content:center}
+  #stayCard {flex-direction:column;padding:20px 14px;gap:12px;text-align:center;justify-content:center}
   #stayCard>svg {display:none}
   #stayCard h2 {font-size:23px}
   #stayCard p {font-size:14px}
@@ -88,23 +109,46 @@ select {font:inherit;background:#fffefa;border:1px solid #cfdbd2;padding:12px 10
   .mark {flex:none;flex-direction:column;gap:2px;margin:0;width:50px}
   .mark svg {width:44px}
   small {font-size:10px;letter-spacing:.06em}
-  footer {flex-direction:column;text-align:center;padding:20px}
-  footer p {font-size:16px;text-wrap:balance}
-  dialog {padding:22px 18px}
+  #open {margin:0 auto;font-size:15px;padding:12px 18px}
 }
 @media(max-width:365px){
   header p {font-size:13px}
-  .tag {font-size:10px}
+  button.tag {font-size:10px}
   #days {margin:0 12px}
   article {gap:10px}
   #stayCard p {font-size:13px}
 }
-@media print {footer,dialog {display:none}article {break-inside:avoid}}
+
+@media(max-width:460px) {
+  .dialogTop,.actions {padding:8px 14px}
+  .options {padding:3px 12px 8px}
+  .dialogTop h2 {font-size:23px}
+  #rooms b,#rooms .diff {font-size:13px}
+  #rooms strong {font-size:16px}
+  #stays .pick {padding:5px 10px}
+  #stays .info {font-size:11px}
+  #save {font-size:15px;padding:13px}
+  #summary span {font-size:12px}
+  #summary b {font-size:17px}
+  #terms {font-size:12px}
+}
+@media(max-width:360px) {
+  #rooms b,#rooms .diff,.diff {font-size:12px}
+  #rooms strong {font-size:15px}
+  #stays b {font-size:14px}
+  .alt {margin-left:3px;font-size:10px;padding:2px 3px}
+  #save {font-size:14px;padding:12px 9px}
+  #summary span {font-size:11px}
+  .dialogTop h2 {font-size:21px}
+}
+@media print {#open,dialog,.tag svg {display:none}article {break-inside:avoid}}
 </style>
 <body>
 <header>
   <div>
-    <span class="tag">Cam Ranh &nbsp;✦&nbsp; <span id="dates">8–11 Jan 2027</span></span>
+    <button type="button" id="change" class="tag" aria-haspopup="dialog">Cam Ranh &nbsp;✦&nbsp; <span id="dates">8–11 Jan 2027</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 15L17 2L22 7L9 20L2 22Z M14 5L19 10 M4 15L9 20"/></svg>
+    </button>
     <h1>Donut’s<br><i>babymoon</i></h1>
     <p>You, me &amp; Chuon Chuon, of course.<svg class="heart" viewBox="0 0 28 26" aria-hidden="true"><path d="M14 23Q-4 10 4 4Q10 0 14 10Q20 -2 25 5Q29 11 14 23Z" fill="#eb756a"/></svg></p>
   </div>
@@ -146,38 +190,33 @@ select {font:inherit;background:#fffefa;border:1px solid #cfdbd2;padding:12px 10
     <div>
       <h2><a href="https://www.melia.com/en/hotels/vietnam/cam-ranh/hotel-serenity-cam-ranh-5743">Meliá Serenity Cam Ranh&nbsp;<span aria-hidden="true">↗</span></a></h2>
       <p><span id="choice">Premium Sea View</span> · Breakfast for two</p>
+      <p id="price"></p>
     </div>
+    <button type="button" id="open" aria-haspopup="dialog">Compare dates &amp; rooms ♡</button>
   </section>
   <section id="days" aria-label="Our little getaway"></section>
-  <footer>
-    <p>Psst… later start or a different view?</p>
-    <button type="button" id="open" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 15L17 2L22 7L9 20L2 22Z M14 5L19 10 M4 15L9 20"/></svg>
-      Tweak the plan
-    </button>
-  </footer>
 </main>
 <dialog id="edit" aria-labelledby="title">
-  <form method="dialog" id="settings">
-    <h2 id="title">As you like it <i>♡</i></h2>
+  <div class="dialogTop">
+    <h2 id="title">Dates &amp; rooms <i>♡</i></h2>
     <button type="button" id="close" aria-label="Cancel changes">×</button>
-    <label for="room">Our room</label>
-    <select id="room">
-      <option value="sea">Premium Sea View</option>
-      <option value="standard">Standard</option>
-    </select>
-    <div class="times">
-      <div><label for="out">Leave home</label><select id="out"></select></div>
-      <div><label for="back">Leave resort</label><select id="back"></select></div>
+  </div>
+  <div class="options">
+    <div id="rooms" role="group" aria-label="Room for the whole stay">
+      <button class="pick" data-room="standard"></button>
+      <button class="pick" data-room="sea"></button>
     </div>
-    <label for="stay">Our dates</label>
-    <select id="stay"></select>
-    <div class="actions">
-      <button id="save">Love this plan ♡</button>
-      <button type="button" id="reset">Back to the original plan</button>
+    <div class="dateHeading">
+      <b>Our dates</b>
+      <button type="button" id="reset">Original plan</button>
     </div>
-    <p id="saveNote">Saved on this device only</p>
-  </form>
+    <div id="stays" role="group" aria-label="Price change from our selected stay"></div>
+    <p id="terms">Room quotes with breakfast for two. Pet and local fees extra.</p>
+  </div>
+  <div class="actions">
+    <div id="summary" aria-live="polite"></div>
+    <button type="button" id="save">Love this plan ♡</button>
+  </div>
 </dialog>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -221,39 +260,84 @@ const dates = [
   ['8–11 Jan 2027', 'Fri 8', 'Sat 9', 'Sun 10', 'Mon 11'],
   ['11–14 Jan 2027', 'Mon 11', 'Tue 12', 'Wed 13', 'Thu 14']
 ]
-dates.forEach(([title], i) => $('stay').add(new Option(title, i)))
-function time(minutes) {
-  const hours = Math.floor(minutes / 60)
-  return (hours % 12 || 12) + (minutes % 60 ? ':30' : '') + (hours >= 12 ? ' pm' : ' am')
-}
-for (let m = 360; m <= 720; m += 30) {
-  $('out').add(new Option(time(m), m))
-  $('back').add(new Option(time(m), m))
-}
-const original = {room:'sea', stay:'5', out:'480', back:'630'}
-const fields = Object.keys(original)
+// Meliá member quotes in VND for the entire stay, with breakfast and national taxes.
+const rates = [
+  {standard:16660850, sea:18550910},
+  {standard:10808600, sea:12068640},
+  {standard:12217475, sea:14107535},
+  {standard:11885125, sea:15602386, pavilion:true},
+  {standard:11552775, sea:15270036, pavilion:true},
+  {standard:11552775, sea:13442835},
+  {standard:11552775, sea:13442835}
+]
+const original = {room:'sea', stay:5}
 const storageKey = 'cam-ranh-getaway-v2'
-let plan = original
+let plan = {...original}
+let draft
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey))
-  if (saved && fields.every(id => [...$(id).options].some(o => o.value === saved[id]))) plan = saved
+  if (saved && ['standard','sea'].includes(saved.room) && /^[0-6]$/.test(saved.stay)) {
+    plan = {room:saved.room, stay:Number(saved.stay)}
+  }
 } catch {}
-function updateRoom() {
-  $('room').options[0].text = ['3','4'].includes($('stay').value) ? 'Sea View Pavilion' : 'Premium Sea View'
+const money = n => '₫' + Math.round(n).toLocaleString('en-US')
+const nights = i => dates[i].length - 2
+function type(i, room) {
+  if (room === 'standard') return 'Standard'
+  return rates[i].pavilion ? 'Sea View Pavilion' : 'Premium Sea View'
 }
-function fill(data) {
-  fields.forEach(id => $(id).value = data[id])
-  updateRoom()
+function difference(delta, selected) {
+  if (selected) return '<span class="diff chosen">✓ Our pick</span>'
+  if (!delta) return '<span class="diff equal">Same price</span>'
+  const [style, sign] = delta < 0 ? ['less','−'] : ['more','+']
+  return '<span class="diff ' + style + '">' + sign + money(Math.abs(delta)) + '</span>'
+}
+const roomButtons = [...$('rooms').children]
+const dateButtons = dates.map((_, i) => {
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.className = 'pick'
+  btn.onclick = () => { draft.stay = i; compare() }
+  $('stays').appendChild(btn)
+  return btn
+})
+roomButtons.forEach(btn => {
+  btn.onclick = () => { draft.room = btn.dataset.room; compare() }
+})
+function compare() {
+  const {stay,room} = draft
+  const total = rates[stay][room]
+  roomButtons.forEach(btn => {
+    const option = btn.dataset.room
+    const price = rates[stay][option]
+    const active = room === option
+    btn.setAttribute('aria-pressed', String(active))
+    btn.innerHTML = '<b>' + type(stay, option) + '</b><strong>' + money(price) + '</strong>' +
+      difference(price - total, active)
+  })
+  dateButtons.forEach((btn, i) => {
+    const [range, ...days] = dates[i]
+    const label = i === 0 ? '31 Dec–3 Jan' : range.replace(' 2027','')
+    const week = days[0].slice(0,3) + '–' + days.at(-1).slice(0,3)
+    const active = i === stay
+    const alternate = room === 'sea' && Boolean(rates[stay].pavilion) !== Boolean(rates[i].pavilion)
+    const tag = alternate ? '<span class="alt">' + (rates[i].pavilion ? 'Pavilion' : 'Premium') + '</span>' : ''
+    btn.setAttribute('aria-pressed', String(active))
+    btn.innerHTML = '<span><b>' + label + '</b>' + tag + '<span class="info">' +
+      week + ' · ' + nights(i) + ' nights</span></span>' + difference(rates[i][room] - total, active)
+  })
+  $('summary').innerHTML = '<b>' + money(total) + '</b><span>' + money(total/nights(stay)) + ' avg / night</span>'
 }
 function render() {
   const [range, ...days] = dates[plan.stay]
   $('dates').textContent = range
-  $('choice').textContent = $('room').selectedOptions[0].text
+  $('choice').textContent = type(plan.stay, plan.room)
+  $('price').textContent = money(rates[plan.stay][plan.room]) + ' for ' + nights(plan.stay) + ' nights'
   const items = [
-    ['ride', 'Off we go', 'Pickup at ' + time(+plan.out) + '. Dinner by the sea.'],
+    ['ride', 'Off we go', 'To the coast for dinner by the sea.'],
     ['swim', 'No alarms', 'A slow breakfast, a swim and a nap.'],
     ['sunset', 'Date night', 'Sunset. One dessert, two spoons.'],
-    ['coffee', 'One last coffee', 'Head home at ' + time(+plan.back) + '.']
+    ['coffee', 'One last coffee', 'A final beach walk, then home.']
   ]
   if (days.length === 3) items.splice(2, 1)
   $('days').innerHTML = items.map(([icon,title,copy],i) =>
@@ -261,20 +345,21 @@ function render() {
     '<small>' + days[i] + '</small></div><div><h3>' + title + '</h3><p>' + copy + '</p></div></article>'
   ).join('')
 }
-$('open').onclick = () => {
-  fill(plan)
+function openChoices() {
+  draft = {...plan}
+  compare()
   $('edit').showModal()
+  document.querySelector('.options').scrollTop = 0
 }
+$('open').onclick = $('change').onclick = openChoices
 $('close').onclick = () => $('edit').close()
-$('stay').onchange = updateRoom
-$('reset').onclick = () => fill(original)
-$('settings').onsubmit = () => {
-  plan = Object.fromEntries(fields.map(id => [id, $(id).value]))
-  try { localStorage.setItem(storageKey, JSON.stringify(plan)) }
-  catch { $('saveNote').textContent = 'Changes last until you leave this page.' }
+$('reset').onclick = () => { draft = {...original}; compare() }
+$('save').onclick = () => {
+  plan = {...draft}
+  try { localStorage.setItem(storageKey, JSON.stringify(plan)) } catch {}
   render()
+  $('edit').close()
 }
-fill(plan)
 render()
 </script>
 </body>
